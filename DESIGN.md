@@ -35,7 +35,7 @@ Keep this file short, direct, and self-evident so a physicist can audit every de
 ## Targets and Controls
 
 ### T1 — Affine Equivalence, Simplex Factorisation, Real-Qubit Embedding (`Contextuality/Results/T1_AffineQubit.lean`)
-1. `nc_subset_qubit`, `qubit_subset_quantum`, `quantum_subset_operational`: $\mathcal{NC}(\mathbb{S}) \subseteq \mathcal{Q}_{\mathbb{C}^2}(\mathbb{S}) \subseteq \mathcal{Q}(\mathbb{S}) \subseteq \mathcal{C}(\mathbb{S})$.
+1. `nc_subset_quantum`, `qubit_subset_quantum`, `quantum_subset_operational`: $\mathcal{NC}(\mathbb{S}) \subseteq \mathcal{Q}(\mathbb{S}) \subseteq \mathcal{C}(\mathbb{S})$ and $\mathcal{Q}_{\mathbb{C}^2}(\mathbb{S}) \subseteq \mathcal{Q}(\mathbb{S})$ (note $\mathcal{NC} \not\subseteq \mathcal{Q}_{\mathbb{C}^2}$ in general, e.g. 3 distinguishable preparations).
 2. `operational_iff_affineMap`: `p ∈ S.OperationalSet` iff there exists an affine map `Φ : S.prepQuot →ᵃ[ℝ] (EffectIdx S → ℝ)` with `Φ '' S.SigmaP ⊆ S.XiM` and `∀ x, Φ (S.prepVec x) = p x`.
 3. `noncontextual_iff_simplex_factor`: `p ∈ S.NoncontextualSet` iff the corresponding affine map factors through a finite standard simplex $\Delta_\Lambda$.
 4. `disk_factor_mem_qubitSet`: if there exist affine maps `α : S.prepQuot →ᵃ[ℝ] (ℝ × ℝ)` mapping `S.SigmaP` into `unitDisk := {z | z.1^2 + z.2^2 ≤ 1}` and `β : (ℝ × ℝ) →ᵃ[ℝ] (EffectIdx S → ℝ)` mapping `unitDisk` into `S.XiM`, then `fun x => β (α (S.prepVec x)) ∈ S.QubitSet`.
@@ -62,7 +62,7 @@ Keep this file short, direct, and self-evident so a physicist can audit every de
 ### T3 — Main Theorem: Resolution of Problem #36 (`Contextuality/Results/T3_MainTheorem.lean`)
 1. `non_simplex_implies_qubit_contextual`: assuming `S.XiM.Nonempty`, `¬ IsGeometricSimplex S.SigmaP`, and `¬ IsGeometricSimplex S.XiM`, constructs `α : S.prepQuot →ᵃ[ℝ] (ℝ × ℝ)` into `unitDisk`, `β_τ : (ℝ × ℝ) →ᵃ[ℝ] (EffectIdx S → ℝ)` into `S.XiM` (with `c * √τ` transverse width), and the explicit linear noncontextuality inequality `I(Φ) ≤ 0` for all `Φ ∈ S.NoncontextualSet` with `I(Φ_{τ*}) > 0`, proving `∃ p ∈ S.QubitSet, p ∉ S.NoncontextualSet`.
 2. **`main_theorem_problem36` (Theorem 1):** Equivalence of all four conditions:
-   `S.NoncontextualSet = S.OperationalSet ↔ S.QuantumSet = S.NoncontextualSet ↔ S.QubitSet = S.NoncontextualSet ↔ (S.XiM = ∅ ∨ IsGeometricSimplex S.SigmaP ∨ IsGeometricSimplex S.XiM)`.
+   `S.NoncontextualSet = S.OperationalSet ↔ S.QuantumSet = S.NoncontextualSet ↔ S.QubitSet ⊆ S.NoncontextualSet ↔ (S.XiM = ∅ ∨ IsGeometricSimplex S.SigmaP ∨ IsGeometricSimplex S.XiM)`.
 
 ### T4 — Direct Algebraic Criterion in Terms of $(\mathcal{E}_P, \mathcal{E}_M)$ (`Contextuality/Results/T4_DirectCriterion.lean`)
 1. `sigmaP_isSimplex_iff`: `IsGeometricSimplex S.SigmaP` iff there exists `B : Finset (Fin S.nP)` of cardinality `S.nP - finrank ℝ S.prepSubspace` such that every `x ∉ B` is equivalent modulo `S.prepSubspace` to a convex combination of `{Pi.single i 1 | i ∈ B}`.

@@ -19,7 +19,7 @@ Define the two polytopes associated with $\mathbb{S}$:
 For every finite prepare-and-measure contextuality scenario $\mathbb{S} = (P, M, \mathcal{E}_P, \mathcal{E}_M)$, the following four conditions are equivalent:
 1. $\mathcal{NC}(\mathbb{S}) = \mathcal{C}(\mathbb{S})$ ($\mathbb{S}$ admits no contextuality in any generalized probabilistic theory);
 2. $\mathcal{Q}(\mathbb{S}) = \mathcal{NC}(\mathbb{S})$ ($\mathbb{S}$ admits no contextuality in quantum theory);
-3. $\mathcal{Q}_{\mathbb{C}^2}(\mathbb{S}) = \mathcal{NC}(\mathbb{S})$ ($\mathbb{S}$ admits no contextuality on a single qubit, or even a single real qubit);
+3. $\mathcal{Q}_{\mathbb{C}^2}(\mathbb{S}) \subseteq \mathcal{NC}(\mathbb{S})$ ($\mathbb{S}$ admits no contextuality on a single qubit, or even a single real qubit);
 4. $\Xi_M = \emptyset$, or $\Sigma_P$ is a simplex, or $\Xi_M$ is a simplex.
 
 In particular:
