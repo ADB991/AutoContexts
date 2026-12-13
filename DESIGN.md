@@ -2,15 +2,16 @@
 
 Formalises our complete resolution of [OpenContexts Problem #36](https://www.open-contexts.com/problems/which-scenarios-do-not-admit-contextuality-at-all) (*Which scenarios do not admit contextuality at all?*). Full mathematical proof: `source/proof.md`. Independent numerical verification: `scripts/verify_controls.py`.
 
-## Audit-layer definitions (~212 lines total)
+## Audit-layer definitions (~274 lines total)
 
-Every load-bearing definition appearing in the exported statements of Theorems 1–2 and Lemma 1 lives in four short locations for human audit:
+Every load-bearing definition appearing in the exported statements of Theorems 1–2, Lemma 1, and the infinite-dimensional / measurable extensions lives in five short locations for human audit:
 1. `Contextuality/Scenario/Defs.lean` (126 lines): D1–D5 (`ContextualityScenario`, `OperationalSet`, `NoncontextualSet`, `QuantumSetOfDim`, `QuantumSet`, `QubitSet`, `SigmaP`, `XiM`).
-2. `Contextuality/Math/PolytopeDefs.lean` (49 lines): D6 (`IsVPolytope`, `IsGeometricSimplex`, `unitDisk`).
-3. `Contextuality/Results/T4_DirectCriterion.lean:375–405` (~30 lines): the Theorem 2 effect-space definitions (`effectRelSubspace`, `nullEffects`, `nullSpan`, `effectQuot`, `effectClass`, `unitEffect`).
-4. `Contextuality/Math/PolytopeFaces.lean:790–796` (~7 lines): the Lemma 1 face definitions (`IsPolytopeFace`, `minimalFace`).
+2. `Contextuality/Scenario/Extensions.lean` (62 lines): D7–D8 (`MeasurableNoncontextualSet` over arbitrary measurable ontic spaces `(Λ, Σ)` and `QuantumSetArbDim` over arbitrary complex Hilbert spaces `H`).
+3. `Contextuality/Math/PolytopeDefs.lean` (49 lines): D6 (`IsVPolytope`, `IsGeometricSimplex`, `unitDisk`).
+4. `Contextuality/Results/T4_DirectCriterion.lean:375–405` (~30 lines): the Theorem 2 effect-space definitions (`effectRelSubspace`, `nullEffects`, `nullSpan`, `effectQuot`, `effectClass`, `unitEffect`).
+5. `Contextuality/Math/PolytopeFaces.lean:790–796` (~7 lines): the Lemma 1 face definitions (`IsPolytopeFace`, `minimalFace`).
 
-Scope note on formalised vs unformalised extensions: `QuantumSet` uses finite-dimensional `Matrix (Fin d) (Fin d) ℂ` and `NoncontextualSet` uses finite ontic spaces `Fin Λ`. Both extend to arbitrary (including infinite-dimensional) Hilbert spaces and arbitrary measurable ontic spaces by the two short unformalised arguments recorded in `source/proof.md` §6.
+Scope note: Both extensions (arbitrary measurable ontic spaces and arbitrary, possibly infinite-dimensional / non-separable complex Hilbert spaces) are **fully formalised in Lean 4** (`T6a_MeasurableOntic.lean`, `T6b_InfiniteHilbert.lean`, `T6_GeneralTheorem.lean`). Only the polynomial-time LP complexity remark (`source/proof.md` §6.3) remains unformalised.
 
 Definitions D1–D6:
 
@@ -84,3 +85,17 @@ All concrete scenarios proved as standalone Lean theorems (no hidden assumptions
 3. **Empty-$\Xi_M$ control:** $n_M = 2$, $o_1 = 3$, $o_2 = 2$, with $[0|1] \simeq [1|1] \simeq [2|1] \simeq \frac{1}{2}[0|2] + \frac{1}{2}[1|2]$ has `S.XiM = ∅`, hence `NC = C`.
 4. **Deliberately asymmetric contextual control (single measurement, 5 preparations):** 3D bipyramid preparation equivalence $\frac{1}{2} P_0 + \frac{1}{2} P_1 \simeq \frac{1}{3} P_2 + \frac{1}{3} P_3 + \frac{1}{3} P_4$ (`nP = 5`, `rP = 1`) with **one single 4-outcome measurement** (`nM = 1`, `o 0 = 4`) and `[0|1] + [2|1] ≃ [1|1] + [3|1]`: explicit $2\times 2$ qubit matrices `ρ_x`, `E_b` satisfy exact operator identities and achieve exact violation `1/36 > 0` of the NC inequality (verified numerically in `scripts/verify_controls.py`).
 5. **Deliberately asymmetric 4-preparation control:** unequal weights $\frac{1}{3} P_0 + \frac{2}{3} P_1 \simeq \frac{1}{5} P_2 + \frac{4}{5} P_3$ with two binary measurements (`rM = 0`): strictly contextual in `S.QubitSet`.
+
+### T6 — Infinite-Dimensional Hilbert Spaces & Arbitrary Measurable Ontic Spaces (`T6a_MeasurableOntic.lean`, `T6b_InfiniteHilbert.lean`, `T6_GeneralTheorem.lean`)
+1. **T6a (`T6a_MeasurableOntic.lean`):**
+   - `nc_subset_measurableNC`: `S.NoncontextualSet ⊆ S.MeasurableNoncontextualSet` (finite Dirac mixtures on discrete `Fin Λ`).
+   - `measurableNC_subset_closure_nc`: `S.MeasurableNoncontextualSet ⊆ closure S.NoncontextualSet` (finite `N`-grid measurable partition of `[0, 1]^{N_E}` with `1/N` oscillation bound).
+   - `isCompact_noncontextualSet`, `isClosed_noncontextualSet`: `S.NoncontextualSet` is compact (and hence closed), via Minkowski–Weyl vertex representations of the preparation-cone slice `K₁` and `Ξ_M`.
+   - **`measurableNC_eq_nc`:** `S.MeasurableNoncontextualSet = S.NoncontextualSet` unconditionally for every finite scenario `S`, yielding `non_simplex_implies_real_qubit_linear_witness_measurable`, `measurableNC_eq_operational_iff`, `quantum_eq_measurableNC_iff`, and `qubit_subset_measurableNC_iff`.
+   - *Control (`continuous_ontic_control`):* explicit uncountable continuous model on `Λ = ℝ` with restricted Lebesgue measure on `[0, 1]` and continuous response `ξ(λ, (0, 0)) = clamp(λ, 0, 1)` giving `(1/2, 1/2)`.
+2. **T6b (`T6b_InfiniteHilbert.lean`):**
+   - `trace_comp_hasSum_sqrt`, `trace_comp_basis_independent`, `trace_pos_comp_pos_nonneg`: via `CFC.sqrt ρ`, Parseval, and AM-GM absolute summability, proves unconditional summability, arbitrary-basis independence, and positivity of `Tr(ρ E)` for every positive trace-1 `ρ` and bounded positive `E` on an arbitrary (possibly non-separable) complex Hilbert space `H`.
+   - `quantumOfDim_subset_quantumArb`, `quantum_subset_quantumArb`, `qubit_subset_quantumArb`, `quantumArb_subset_operational`, `quantumArb_eq_nc_iff`.
+   - *Control (`infinite_dim_hilbert_control`):* explicit injective infinite-rank trace-1 density operator `ρ = ∑_{n=0}^∞ 2^{-(n+1)} |e_n⟩⟨e_n|` (`¬ FiniteDimensional ℂ (LinearMap.range ρ.toLinearMap)`) and nontrivial binary POVM `(E₀, E₁)` on `ℓ²(ℕ)` (`¬ FiniteDimensional ℂ (lp (fun _ : ℕ => ℂ) 2)`), realizing `(1/2, 1/2)` via the Born rule.
+3. **T6 (`T6_GeneralTheorem.lean`):**
+   - **`main_theorem_problem36_general`:** full 6-way equivalence of `MeasurableNoncontextualSet = OperationalSet`, `NoncontextualSet = OperationalSet`, `QuantumSetArbDim = MeasurableNoncontextualSet`, `QuantumSet = NoncontextualSet`, `QubitSet ⊆ MeasurableNoncontextualSet`, and `XiM = ∅ ∨ IsGeometricSimplex SigmaP ∨ IsGeometricSimplex XiM`, plus `quantumArb_eq_measurableNC_iff_direct_criterion`.
