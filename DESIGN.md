@@ -2,11 +2,11 @@
 
 Formalises our complete resolution of [OpenContexts Problem #36](https://www.open-contexts.com/problems/which-scenarios-do-not-admit-contextuality-at-all) (*Which scenarios do not admit contextuality at all?*). Full mathematical proof: `source/proof.md`. Independent numerical verification: `scripts/verify_controls.py`.
 
-## Audit-layer definitions (~274 lines total)
+## Audit-layer definitions (~276 lines total)
 
 Every load-bearing definition appearing in the exported statements of Theorems 1–2, Lemma 1, and the infinite-dimensional / measurable extensions lives in five short locations for human audit:
 1. `Contextuality/Scenario/Defs.lean` (126 lines): D1–D5 (`ContextualityScenario`, `OperationalSet`, `NoncontextualSet`, `QuantumSetOfDim`, `QuantumSet`, `QubitSet`, `SigmaP`, `XiM`).
-2. `Contextuality/Scenario/Extensions.lean` (62 lines): D7–D8 (`MeasurableNoncontextualSet` over arbitrary measurable ontic spaces `(Λ, Σ)` and `QuantumSetArbDim` over arbitrary complex Hilbert spaces `H`).
+2. `Contextuality/Scenario/Extensions.lean` (64 lines): D7–D8 (`MeasurableNoncontextualSet` over arbitrary measurable ontic spaces `(Λ, Σ)` and `QuantumSetArbDim` over arbitrary complex Hilbert spaces `H`).
 3. `Contextuality/Math/PolytopeDefs.lean` (49 lines): D6 (`IsVPolytope`, `IsGeometricSimplex`, `unitDisk`).
 4. `Contextuality/Results/T4_DirectCriterion.lean:375–405` (~30 lines): the Theorem 2 effect-space definitions (`effectRelSubspace`, `nullEffects`, `nullSpan`, `effectQuot`, `effectClass`, `unitEffect`).
 5. `Contextuality/Math/PolytopeFaces.lean:790–796` (~7 lines): the Lemma 1 face definitions (`IsPolytopeFace`, `minimalFace`).
