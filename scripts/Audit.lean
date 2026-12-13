@@ -45,3 +45,15 @@ import Contextuality
 #print axioms Contextuality.trapezoid_not_isGeometricSimplex
 #print axioms Contextuality.trapezoid_antipodal_nonface
 #print axioms Contextuality.trapezoid_explicit_diagonal_witness
+#print axioms Contextuality.isVPolytope_sigmaP
+#print axioms Contextuality.isVPolytope_xiM
+#print axioms Contextuality.non_simplex_implies_qubit_contextual
+#print axioms Contextuality.nc_eq_operational_iff
+#print axioms Contextuality.quantum_eq_nc_iff
+#print axioms Contextuality.qubit_subset_nc_iff
+#print axioms Contextuality.contextual_iff_qubit_contextual
+#print axioms Contextuality.main_theorem_problem36
+#print axioms Contextuality.xiM_nonempty_iff_finrank_effectQuot_pos
+#print axioms Contextuality.xiM_isSimplex_iff_direct
+#print axioms Contextuality.nc_eq_operational_iff_direct_criterion
+#print axioms Contextuality.quantum_eq_nc_iff_direct_criterion
