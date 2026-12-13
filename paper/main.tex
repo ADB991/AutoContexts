@@ -1,0 +1,427 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\I}{\mathbb{I}}
+\newcommand{\Scen}{\mathbb{S}}
+\newcommand{\Cset}{\mathcal{C}}
+\newcommand{\NC}{\mathcal{NC}}
+\newcommand{\NCmeas}{\mathcal{NC}_{\mathrm{meas}}}
+\newcommand{\Qset}{\mathcal{Q}}
+\newcommand{\Qinf}{\mathcal{Q}_{\infty}}
+\newcommand{\Qbit}{\mathcal{Q}_{\C^2}}
+\newcommand{\Hilb}{\mathcal{H}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\lin}{\operatorname{lin}}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\pos}{\operatorname{pos}}
+\newcommand{\Aff}{\operatorname{Aff}}
+\newcommand{\interior}{\operatorname{int}}
+
+\title{Autoresearched Solution to Open Contexts problem \#36}
+\author{Andrea Di Biagio}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We present a complete, Lean~4--formalised solution to OpenContexts Problem~\#36 (\emph{Which scenarios do not admit contextuality at all?}), posed by Emmanuel Zambrini Cruzeiro on 29~November 2026. For every finite prepare-and-measure contextuality scenario $\Scen = (P, M, \mathcal{E}_P, \mathcal{E}_M)$ with associated preparation polytope $\Sigma_P$ and measurement response polytope $\Xi_M$, we first prove unconditionally that arbitrary measurable ontic spaces yield no additional noncontextual behaviours beyond finite ontic spaces, $\NCmeas(\Scen) = \NC(\Scen)$. We then establish the equivalence of six conditions: (1)~$\NCmeas(\Scen) = \Cset(\Scen)$, (2)~$\NC(\Scen) = \Cset(\Scen)$, (3)~$\Qinf(\Scen) = \NCmeas(\Scen)$ over arbitrary (possibly infinite-dimensional or non-separable) Hilbert spaces, (4)~$\Qset(\Scen) = \NC(\Scen)$ over finite-dimensional Hilbert spaces, (5)~$\Qbit(\Scen) \subseteq \NCmeas(\Scen)$ on a single qubit, and (6)~$\Xi_M = \emptyset$, or $\Sigma_P$ is a geometric simplex, or $\Xi_M$ is a geometric simplex. In particular, every scenario admitting operational contextuality admits a quantum contextual behaviour realised on a single real qubit ($\Hilb = \C^2$ with real symmetric operators obeying exact operator-level equivalences), witnessed by an explicit linear noncontextuality inequality. The geometric core is an elementary \emph{Antipodal Non-Face Lemma} for arbitrary non-simplex convex polytopes. We also give a direct algebraic characterisation of the three noncontextual cases in terms of $(\mathcal{E}_P, \mathcal{E}_M)$, including a null-effect quotient and parent-measurement post-processing criterion. All mathematical results are machine-checked in Lean~4 + Mathlib (\texttt{v4.36.0}) with zero \texttt{sorry} and only the three standard axioms; Section~\ref{sec:methods} records the AI-assisted autoresearch workflow and verification boundary.
+\end{abstract}
+
+%==============================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+%==============================================================================
+
+OpenContexts (\url{https://www.open-contexts.com/}) is an open-problem registry for quantum contextuality and generalised probabilistic theories (GPTs). Problem~\#36~\cite{OpenContexts36} asks which finite prepare-and-measure contextuality scenarios admit no generalised contextuality~\cite{Spekkens2005} at all, and whether every scenario admitting operational contextuality also admits quantum contextuality.
+
+Let $\Scen = (P, M, \mathcal{E}_P, \mathcal{E}_M)$ be a finite prepare-and-measure contextuality scenario consisting of $n_P \ge 1$ preparations $P_1, \dots, P_{n_P}$, $n_M \ge 1$ measurements $M_1, \dots, M_{n_M}$ with $o_y \ge 1$ outcomes each (setting $N_E := \sum_{y=1}^{n_M} o_y$), and finite sets $\mathcal{E}_P, \mathcal{E}_M$ of linear operational equivalences:
+\begin{itemize}[nosep]
+  \item each preparation equivalence in $\mathcal{E}_P$ has the form $\sum_{x=1}^{n_P} d_x P_x \simeq 0$ with $\sum_{x=1}^{n_P} d_x = 0$ (encoding $\sum_x \alpha_x P_x \simeq \sum_x \beta_x P_x$ via $d = \alpha - \beta$);
+  \item each measurement effect equivalence in $\mathcal{E}_M$ has the form $\sum_{y,b} c_{b,y} [b \mid y] \simeq 0$ with $c_{b,y} \in \R$.
+\end{itemize}
+A \emph{behaviour} is an array $p = (p(b \mid x, y))_{x \in [n_P],\, y \in [n_M],\, b \in [o_y]} \in \R^{n_P \times N_E}$. We consider the following sets of behaviours:
+\begin{itemize}[nosep]
+  \item $\Cset(\Scen)$: \emph{operational behaviours} satisfying $p(b \mid x, y) \ge 0$, $\sum_{b=1}^{o_y} p(b \mid x, y) = 1$, $\sum_x d_x p(b \mid x, y) = 0$ for all $d \in \mathcal{E}_P$, and $\sum_{y,b} c_{b,y} p(b \mid x, y) = 0$ for all $c \in \mathcal{E}_M$.
+  \item $\NC(\Scen)$: \emph{finite-ontic noncontextual behaviours}, admitting a finite ontic space $\Lambda$, probability distributions $\mu_x \in \Delta_\Lambda$ satisfying $\sum_x d_x \mu_x(\lambda) = 0$, and response vectors $\xi(\lambda) \in \Xi_M$ (defined below) with $p(b \mid x, y) = \sum_{\lambda \in \Lambda} \mu_x(\lambda)\,\xi(\lambda; b \mid y)$.
+  \item $\NCmeas(\Scen)$: \emph{measurable-ontic noncontextual behaviours}, admitting an arbitrary measurable space $(\Lambda, \Sigma)$, probability measures $\mu_x$ satisfying $\sum_x d_x \mu_x(A) = 0$ for all $A \in \Sigma$, and measurable response functions $\xi(\cdot; b \mid y) : \Lambda \to \R$ with $\xi(\lambda) \in \Xi_M$ for all $\lambda \in \Lambda$ and $p(b \mid x, y) = \int_\Lambda \xi(\lambda; b \mid y)\,d\mu_x(\lambda)$.
+  \item $\Qset(\Scen)$ and $\Qbit(\Scen)$: \emph{finite-dimensional} and \emph{single-qubit} ($\Hilb = \C^2$) quantum behaviours, realised by density operators $\rho_x \succeq 0$ ($\Tr(\rho_x) = 1$) and POVM effects $E_{b|y} \succeq 0$ ($\sum_b E_{b|y} = \I$) satisfying exact operator identities $\sum_x d_x \rho_x = 0$ and $\sum_{y,b} c_{b,y} E_{b|y} = 0$, with $p(b \mid x, y) = \Tr(\rho_x E_{b|y})$.
+  \item $\Qinf(\Scen)$: \emph{arbitrary-dimensional quantum behaviours}, defined identically on an arbitrary (possibly infinite-dimensional or non-separable) complex Hilbert space $\Hilb$, with positive bounded trace-$1$ trace-class operators $\rho_x \in \mathcal{B}(\Hilb)$ and positive bounded POVM effects $E_{b|y} \in \mathcal{B}(\Hilb)$ obeying the exact operator identities and $p(b \mid x, y) = \Tr(\rho_x E_{b|y})$.
+\end{itemize}
+
+\begin{definition}[Associated polytopes $\Sigma_P$ and $\Xi_M$]
+Let $V_P := \operatorname{span}\{d : d \in \mathcal{E}_P\} \subseteq \{v \in \R^{n_P} : \sum_x v_x = 0\}$ with $r_P := \dim(V_P)$, let $\pi_P : \R^{n_P} \to \R^{n_P}/V_P$ be the quotient map, and set $p_x := \pi_P(e_x)$. The \emph{preparation polytope} and \emph{measurement response polytope} are
+\begin{align}
+  \Sigma_P &:= \conv\{p_1, \dots, p_{n_P}\} \subseteq \R^{n_P}/V_P, \qquad \dim(\Sigma_P) = d_P := n_P - 1 - r_P, \\
+  \Xi_M &:= \left\{ \xi \in \R_{\ge 0}^{N_E} \;\middle|\; \forall y \in [n_M],\, \sum_{b=1}^{o_y} \xi(b \mid y) = 1,\ \text{and } \forall c \in \mathcal{E}_M,\, \sum_{y,b} c_{b,y}\,\xi(b \mid y) = 0 \right\}.
+\end{align}
+\end{definition}
+
+Note that $\Sigma_P$ is always nonempty, whereas $\Xi_M$ may be empty if the prescribed effect equivalences $\mathcal{E}_M$ are inconsistent with positivity and normalisation (in which case $\Cset(\Scen) = \Qinf(\Scen) = \NCmeas(\Scen) = \emptyset$).
+
+\begin{theorem}[Complete resolution of OpenContexts Problem~\#36]
+\label{thm:main}
+For every finite prepare-and-measure contextuality scenario $\Scen = (P, M, \mathcal{E}_P, \mathcal{E}_M)$, arbitrary measurable ontic spaces add no noncontextual behaviours beyond finite ontic spaces:
+\begin{equation}
+  \NCmeas(\Scen) = \NC(\Scen).
+\end{equation}
+Moreover, the following six conditions are equivalent:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item $\NCmeas(\Scen) = \Cset(\Scen)$ (no operational contextuality against arbitrary measurable ontic spaces);
+  \item $\NC(\Scen) = \Cset(\Scen)$ (no operational contextuality against finite ontic spaces);
+  \item $\Qinf(\Scen) = \NCmeas(\Scen)$ (no quantum contextuality in arbitrary Hilbert-space dimension);
+  \item $\Qset(\Scen) = \NC(\Scen)$ (no finite-dimensional quantum contextuality);
+  \item $\Qbit(\Scen) \subseteq \NCmeas(\Scen)$ (no single-qubit contextuality);
+  \item $\Xi_M = \emptyset$, or $\Sigma_P$ is a geometric simplex, or $\Xi_M$ is a geometric simplex.
+\end{enumerate}
+Whenever $\Xi_M \neq \emptyset$ and neither $\Sigma_P$ nor $\Xi_M$ is a simplex, there exists an explicit linear noncontextuality inequality
+\begin{equation}
+  \sum_{x=1}^{n_P} \sum_{y=1}^{n_M} \sum_{b=1}^{o_y} c_{x;b,y}\, p(b \mid x, y) \le b \qquad \forall p \in \NCmeas(\Scen)
+\end{equation}
+strictly violated by a single-qubit behaviour $p \in \Qbit(\Scen)$ realised with real symmetric $2 \times 2$ density operators and POVM effects obeying $\mathcal{E}_P$ and $\mathcal{E}_M$ as exact operator identities.
+\end{theorem}
+
+\begin{theorem}[Direct algebraic criterion in terms of $\mathcal{E}_P$ and $\mathcal{E}_M$]
+\label{thm:direct}
+Let $r_P := \dim(V_P)$, and define the effect-relation subspace
+\begin{equation}
+  W_M := \operatorname{span}\!\left( \left\{ \sum_{b=1}^{o_y} e_{b,y} - \sum_{b=1}^{o_1} e_{b,1} \right\}_{y=2}^{n_M} \cup \{ c : c \in \mathcal{E}_M \} \right) \subseteq \R^{N_E},
+\end{equation}
+the set of \emph{null effects} $Z := \{(b,y) : \exists w \in W_M \cap \R_{\ge 0}^{N_E} \text{ with } w_{b,y} > 0\}$, and the operational effect space
+\begin{equation}
+  V_{\mathrm{eff}} := \R^{N_E} \big/ \bigl(W_M + \operatorname{span}\{e_{b,y} : (b,y) \in Z\}\bigr), \qquad k_M := \dim(V_{\mathrm{eff}}),
+\end{equation}
+writing $[b \mid y] \in V_{\mathrm{eff}}$ for the class of effect $(b, y)$. Then:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item $\Sigma_P$ is a simplex if and only if there exists $B_P \subseteq [n_P]$ of size $n_P - r_P$ such that every $P_x$ ($x \notin B_P$) is operationally equivalent modulo $\mathcal{E}_P$ to a convex mixture of $\{P_i : i \in B_P\}$.
+  \item $\Xi_M = \emptyset$ if and only if $W_M$ contains an entrywise strictly positive vector $w \in \R_{>0}^{N_E}$ (equivalently $k_M = 0$).
+  \item $\Xi_M$ is a nonempty simplex if and only if $k_M \ge 1$ and there exist $k_M$ active effects $(b_1, y_1), \dots, (b_{k_M}, y_{k_M}) \notin Z$ whose classes form a basis of $V_{\mathrm{eff}}$ and generate every effect $[b \mid y]$ nonnegatively in $V_{\mathrm{eff}}$. Equivalently, rescaling these $k_M$ effects to sum to the unit effect $u := \sum_b [b \mid 1]$ produces a single $k_M$-outcome parent measurement of which every $M_y$ is a classical stochastic post-processing.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Relation to prior work.}
+The unnormalised cone version of the simplex dichotomy ($K_1^* \otimes_{\min} K_2 = K_1^* \otimes_{\max} K_2$ if and only if $K_1$ or $K_2$ is simplicial) is due to Aubrun, Lami, Palazuelos, and Pl\'avala~\cite{Aubrun2021} (Theorem~A, Corollary~1). Problem~\#36~\cite{OpenContexts36} notes that imposing normalisation changes the question; Theorem~\ref{thm:main} resolves the normalised (channel) version together with the existential single-qubit separation. We did not find the normalised channel theorem or the universal real-qubit separation in~\cite{Aubrun2021,Aubrun2022,Bluhm2023,Aubrun2026} (note that~\cite{Aubrun2026} studies the complementary universal question of when \emph{every} positive map factors through a direct sum of Lorentz cones). Pl\'avala's theorem~\cite{Plavala2016} corresponds to the special case of Theorem~\ref{thm:main} where $\Xi_M$ is a square (two binary measurements with no effect equivalences). Theorem~\ref{thm:direct} makes precise the geometric criteria summarised in the background of Problem~\#36, adding the null-effect quotient $Z$ and the parent-measurement / linear-programming form.
+
+%==============================================================================
+\section{Affine-Map Formulation and Real-Qubit Embedding}
+\label{sec:prelim}
+%==============================================================================
+
+Any $p \in \Cset(\Scen)$ defines points $p_x^{\mathrm{beh}} := (p(b \mid x, y))_{b,y} \in \Xi_M$ satisfying $\sum_x d_x p_x^{\mathrm{beh}} = 0$ for all $d \in V_P$, hence factors uniquely through an affine map $\Phi : \Sigma_P \to \Xi_M$ with $\Phi(p_x) = p_x^{\mathrm{beh}}$. Conversely, any $\Phi \in \Aff(\Sigma_P, \Xi_M)$ yields $p(b \mid x, y) := \Phi(p_x)_{b,y} \in \Cset(\Scen)$. Under this bijection $\Cset(\Scen) \cong \Aff(\Sigma_P, \Xi_M)$:
+\begin{itemize}[nosep]
+  \item $\Phi \in \NC(\Scen)$ if and only if $\Phi(s) = \sum_{\lambda \in \Lambda} \mu_\lambda(s)\,\xi_\lambda$ for a finite set $\Lambda$, affine functions $\mu_\lambda : \Sigma_P \to [0, 1]$ with $\sum_\lambda \mu_\lambda \equiv 1$, and $\xi_\lambda \in \Xi_M$ (equivalently, $\Phi$ factors affinely through a finite simplex $\Delta_\Lambda$).
+  \item Let $D_2 := \{(u, w) \in \R^2 : u^2 + w^2 \le 1\}$ be the closed unit disk. Suppose $\Phi = \beta \circ \alpha$ for affine maps $\alpha : \Sigma_P \to D_2$ and $\beta : D_2 \to \Xi_M$. Writing $\alpha(p_x) = (u_x, w_x) \in D_2$ and $\beta_{b,y}(u, w) = c_{b,y} + a_{b,y} u + b_{b,y} w$, define the real symmetric $2 \times 2$ operators on $\C^2$:
+  \begin{equation}
+    \rho_x := \frac{1}{2}\bigl(\I_2 + u_x \sigma_x + w_x \sigma_z\bigr), \qquad
+    E_{b|y} := c_{b,y}\,\I_2 + a_{b,y}\,\sigma_x + b_{b,y}\,\sigma_z.
+  \end{equation}
+  Then: (i)~$\Tr(\rho_x) = 1$, $\rho_x$ has eigenvalues $\frac{1}{2}(1 \pm \sqrt{u_x^2 + w_x^2}) \ge 0$, and $\sum_x d_x P_x \simeq 0$ implies $\sum_x d_x = \sum_x d_x u_x = \sum_x d_x w_x = 0$, hence $\sum_x d_x \rho_x = 0$; (ii)~$\min_{(u,w) \in D_2} \beta_{b,y}(u, w) = c_{b,y} - \sqrt{a_{b,y}^2 + b_{b,y}^2} \ge 0$ gives $E_{b|y} \succeq 0$, while matching constant, $u$-, and $w$-coefficients in $\sum_b \beta_{b,y} \equiv 1$ and $\sum_{y,b} c_{b,y}^{(s)} \beta_{b,y} \equiv 0$ on $D_2$ yields $\sum_b E_{b|y} = \I_2$ and $\sum_{y,b} c_{b,y}^{(s)} E_{b|y} = 0$; (iii)~$\Tr(\rho_x E_{b|y}) = c_{b,y} + a_{b,y} u_x + b_{b,y} w_x = (\beta \circ \alpha)(p_x)_{b,y}$.
+\end{itemize}
+Thus every affine factorisation $\Sigma_P \to D_2 \to \Xi_M$ belongs to $\Qbit(\Scen) \subseteq \Qset(\Scen)$ and is realised by real symmetric $2 \times 2$ operators.
+
+%==============================================================================
+\section{The Antipodal Non-Face Lemma}
+\label{sec:lemma}
+%==============================================================================
+
+\begin{lemma}[Antipodal Non-Face Lemma]
+\label{lem:antipodal}
+Let $P \subset \R^d$ ($d \ge 2$) be a $d$-dimensional convex polytope that is not a $d$-simplex. Then there exists a nonconstant affine functional $X : P \to [-1, 1]$ with $\min_{s \in P} X(s) = -1$ and $\max_{s \in P} X(s) = +1$ such that, setting
+\begin{equation}
+  F_- := P \cap \{X = -1\}, \qquad F_+ := P \cap \{X = +1\},
+\end{equation}
+and letting $G$ be the minimal face of $P$ containing $F_- \cup F_+$, we have
+\begin{equation}
+  G \not\subseteq \aff(F_- \cup F_+).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $d \ge 2$, working in $\aff(P) = \R^d$. Fix any facet $H = P \cap \{n_0 \cdot x = b_0\}$ ($n_0 \cdot x \le b_0$ on $P$), let $F_1, \dots, F_r$ be its facets (ridges of $P$ in $H$), and for each $i \in \{1, \dots, r\}$ let $H_i = P \cap \{n_i \cdot x = b_i\}$ ($n_i \cdot x \le b_i$ on $P$) be the unique other facet of $P$ containing $F_i$.
+
+\medskip
+\noindent\textbf{Claim A.} \emph{$\bigcap_{i=1}^r \aff(H_i)$ contains at most one point.}
+
+\emph{Proof of Claim A.} Pick $z \in \relint(H)$, so $n_0 \cdot z = b_0$ and $n_i \cdot z < b_i$ for all $i$. Because $H$ is a bounded $(d-1)$-polytope in $\aff(H)$ with facets $\{x \in \aff(H) : n_i \cdot x = b_i\}$, the restrictions of $n_1, \dots, n_r$ to $\lin(H) = \ker(n_0)$ positively span $\lin(H)^*$. Hence $\{n_0, n_1, \dots, n_r\}$ spans $(\R^d)^*$, and there exist $\lambda_1, \dots, \lambda_r > 0$ and $\mu \in \R$ with $\sum_{i=1}^r \lambda_i n_i = \mu n_0$. If $p \neq q \in \bigcap_i \aff(H_i)$ and $v := p - q \neq 0$, then $n_i \cdot v = 0$ for all $i$, so $n_0 \cdot v \neq 0$ (else $v \perp \{n_0, \dots, n_r\}$, giving $v = 0$). The line $p + \R v \subseteq \bigcap_i \aff(H_i)$ therefore meets $\aff(H)$ at a point $x^*$. Then $x^* - z \in \ker(n_0)$ while $n_i \cdot (x^* - z) = b_i - n_i \cdot z > 0$, giving
+\[
+  0 < \sum_{i=1}^r \lambda_i\, n_i \cdot (x^* - z) = \mu\, n_0 \cdot (x^* - z) = 0,
+\]
+a contradiction.
+
+\medskip
+\noindent\textbf{Claim B.} \emph{If there exists $v_0 \in (P \setminus H) \cap \bigcap_{i=1}^r H_i$, then $P = \conv(H \cup \{v_0\})$.}
+
+\emph{Proof of Claim B.} With $z \in \relint(H)$ and $\sum_i \lambda_i n_i = \mu n_0$ ($\lambda_i > 0$) as above, we have $n_0 \cdot (v_0 - z) < 0$ and $n_i \cdot (v_0 - z) = b_i - n_i \cdot z > 0$ for all $i$, forcing $\mu < 0$. Set $Q_0 := \{x \in \R^d : n_0 \cdot x \le b_0 \text{ and } n_i \cdot x \le b_i \ \forall i\} \supseteq P \supseteq \conv(H \cup \{v_0\})$. For any $x \in Q_0$, $n_i \cdot (x - v_0) \le 0$ implies $\mu\, n_0 \cdot (x - v_0) = \sum_i \lambda_i n_i \cdot (x - v_0) \le 0$, hence $n_0 \cdot x \ge n_0 \cdot v_0$.
+\begin{itemize}[nosep]
+  \item If $n_0 \cdot x = n_0 \cdot v_0$, then $n_i \cdot x = b_i$ for all $i$, so $x = v_0$ by Claim~A.
+  \item If $n_0 \cdot x = b_0$, then $x \in H$.
+  \item If $n_0 \cdot v_0 < n_0 \cdot x < b_0$, setting $t := \frac{n_0 \cdot x - n_0 \cdot v_0}{b_0 - n_0 \cdot v_0} \in (0, 1)$ and $y := v_0 + \frac{1}{t}(x - v_0)$ gives $n_0 \cdot y = b_0$ and $n_i \cdot y = b_i + \frac{1}{t}(n_i \cdot x - b_i) \le b_i$, so $y \in H$ and $x = (1 - t)v_0 + t y \in \conv(H \cup \{v_0\})$.
+\end{itemize}
+Thus $Q_0 \subseteq \conv(H \cup \{v_0\})$, proving $P = \conv(H \cup \{v_0\})$.
+
+\medskip
+Now let $E := \arg\min_{x \in P}(n_0 \cdot x)$, a nonempty face disjoint from $H$.
+
+\textbf{Case 1: $E \not\subseteq H_i$ for some $i$.} For $\varepsilon > 0$ sufficiently small, $c := n_0 + \varepsilon n_i$ satisfies $\arg\max_P(c \cdot x) = H \cap H_i = F_i$ and $\arg\min_P(c \cdot x) = \arg\min_E(n_i \cdot x) =: E_i \subseteq E$. Since $n_0, n_i$ are linearly independent and constant on both $F_i$ and $E_i$, $\lin(E_i) \subseteq \ker(n_0) \cap \ker(n_i) = \lin(F_i)$, so
+\[
+  \dim \aff(E_i \cup F_i) \le \dim(F_i) + 1 = (d - 2) + 1 = d - 1 < d.
+\]
+If the minimal face $G$ containing $E_i \cup F_i$ satisfied $G \subseteq \aff(E_i \cup F_i)$, then $G$ would be a proper face strictly containing the ridge $F_i$ (as $E_i \cap H = \emptyset$), forcing $G \in \{H, H_i\}$. Both are impossible: $E_i \cap H = \emptyset$, and $E \not\subseteq H_i$ implies $\min_E n_i < b_i$, so $E_i \cap H_i = \emptyset$. Rescaling $c \cdot x$ onto $[-1, 1]$ yields $X$.
+
+\textbf{Case 2: $E \subseteq H_i$ for all $i$.} By Claims~A and~B, $E = \{v_0\}$ and $P = \conv(H \cup \{v_0\})$. Since $P$ is not a $d$-simplex, $d = 2$ is impossible (a triangle); hence $d \ge 3$ and $H$ is not a $(d-1)$-simplex. Applying the induction hypothesis to $H$ yields $X_H : H \to [-1, 1]$ with $G_H \not\subseteq \aff(F_{H,-} \cup F_{H,+})$. Extending $X_H$ affinely to $\R^d$ by $X(v_0) := 0$ preserves $\min_P X = -1$, $\max_P X = +1$, $F_\pm = F_{H,\pm}$, and minimal containing face $G = G_H$.
+\end{proof}
+
+%==============================================================================
+\section{Proof of Theorem~\ref{thm:main} (Finite Case and Real-Qubit Construction)}
+\label{sec:proof-main}
+%==============================================================================
+
+We first prove the finite-dimensional / finite-ontic equivalence $(2) \Leftrightarrow (4) \Leftrightarrow (5') \Leftrightarrow (6)$, where $(5')$ is $\Qbit(\Scen) \subseteq \NC(\Scen)$; the extensions to $\NCmeas(\Scen)$ and $\Qinf(\Scen)$ are proved in Section~\ref{sec:extensions}.
+
+\begin{itemize}[nosep]
+  \item $(6) \Rightarrow (2)$: If $\Xi_M = \emptyset$, then $\Cset(\Scen) = \NC(\Scen) = \emptyset$. If $\Sigma_P$ or $\Xi_M$ is a $k$-simplex, it is affinely isomorphic to $\Delta_{k+1}$, so every affine map $\Sigma_P \to \Xi_M$ factors through $\Delta_{k+1}$.
+  \item $(2) \Rightarrow (4) \Rightarrow (5')$: Immediate from $\NC(\Scen) \subseteq \Qset(\Scen) \subseteq \Cset(\Scen)$ and $\Qbit(\Scen) \subseteq \Qset(\Scen)$. (Note that $\NC(\Scen) \not\subseteq \Qbit(\Scen)$ in general, e.g.\ for three perfectly distinguishable preparations.)
+\end{itemize}
+
+For $(5') \Rightarrow (6)$, suppose $\Xi_M \neq \emptyset$ and neither $P := \Sigma_P$ nor $Q := \Xi_M$ is a simplex (hence $\dim P, \dim Q \ge 2$).
+
+\paragraph{Step 1: Preparation map $\alpha : P \to D_2$.}
+Apply Lemma~\ref{lem:antipodal} to $P$ to obtain $X : P \to [-1, 1]$, $F_\pm = P \cap \{X = \pm 1\}$, and minimal face $G_P \not\subseteq \aff(F_- \cup F_+)$. Pick $x_\pm \in \relint(F_\pm)$, so $m_P := \frac{1}{2}(x_- + x_+) \in \relint(G_P)$, and pick $t_1 \in G_P \setminus \aff(F_- \cup F_+)$. Extending from $t_1$ through $m_P$ inside $G_P$ gives $t_2 \in G_P$ and $\delta \in (0, 1)$ with
+\begin{equation}
+  \delta t_1 + (1 - \delta) t_2 = m_P = \frac{1}{2} x_- + \frac{1}{2} x_+.
+\end{equation}
+Choose an affine functional $Y : P \to \R$ vanishing identically on $\aff(F_- \cup F_+)$ with $Y(t_1) = 1$. On the finite vertex set $V(P)$, every vertex $s$ with $Y(s) \neq 0$ satisfies $|X(s)| < 1$. Setting
+\begin{equation}
+  \eta_1 := \min\left\{ \frac{\sqrt{1 - X(s)^2}}{|Y(s)|} \;\middle|\; s \in V(P),\ Y(s) \neq 0 \right\} \in (0, \infty)
+\end{equation}
+and $\alpha(s) := (X(s),\, \eta_1 Y(s))$ maps $V(P)$ — hence $P$ by convexity — into $D_2$, with $\alpha(x_\pm) = (\pm 1, 0)$ and $\alpha(t_1) = (X(t_1), \eta_1)$.
+
+\paragraph{Step 2: Measurement map $\beta_\tau : D_2 \to Q$.}
+Apply Lemma~\ref{lem:antipodal} to $Q$ to obtain $\widehat{X} : Q \to [-1, 1]$, $H_\pm = Q \cap \{\widehat{X} = \pm 1\}$, and $G_Q \not\subseteq \aff(H_- \cup H_+)$. Pick $q_\pm \in \relint(H_\pm)$, $m_Q := \frac{1}{2}(q_- + q_+) \in \relint(G_Q)$, $w \in G_Q \setminus \aff(H_- \cup H_+)$, and $v := w - m_Q$. Write $G_Q = \{q \in \aff(G_Q) : h_j(q) \ge 0,\ j = 1, \dots, r\}$ using the facet functionals $h_j$ of $G_Q$, with linear parts $\tilde{h}_j(v) := h_j(m_Q + v) - h_j(m_Q)$. Since $h_j(m_Q) > 0$ for all $j$ and $G_Q$ is bounded,
+\begin{equation}
+  c := \min\left\{ \frac{h_j(m_Q)}{|\tilde{h}_j(v)|} \;\middle|\; 1 \le j \le r,\ \tilde{h}_j(v) \neq 0 \right\} \in (0, \infty).
+\end{equation}
+For $\tau \in (0, 1)$, define $\beta_\tau : D_2 \to \aff(G_Q)$ by
+\begin{equation}
+  \beta_\tau(u, w) := m_Q + (1 - \tau)\, u\, \frac{q_+ - q_-}{2} + c\sqrt{\tau}\, w\, v.
+\end{equation}
+Since $\left|\frac{h_j(q_+) - h_j(q_-)}{2}\right| \le h_j(m_Q)$ and $c|\tilde{h}_j(v)| \le h_j(m_Q)$, minimising over $(u, w) \in D_2$ gives
+\begin{equation}
+  \min_{(u,w) \in D_2} h_j(\beta_\tau(u, w)) \ge h_j(m_Q)\Bigl(1 - \sqrt{(1 - \tau)^2 + \tau}\Bigr) > 0
+\end{equation}
+because $(1 - \tau)^2 + \tau = 1 - \tau + \tau^2 < 1$ on $(0, 1)$. Hence $\beta_\tau(D_2) \subseteq G_Q \subseteq Q$, and $\Phi_\tau := \beta_\tau \circ \alpha \in \Qbit(\Scen)$ is realised by real symmetric $2 \times 2$ operators for every $\tau \in (0, 1)$.
+
+\paragraph{Step 3: Explicit linear noncontextuality inequality and violation.}
+Define $h_-(q) := 1 + \widehat{X}(q) \ge 0$ and $h_+(q) := 1 - \widehat{X}(q) \ge 0$, and choose an affine functional $z : Q \to \R$ vanishing on $\aff(H_- \cup H_+)$ with $z(w) = 1$ (so $\tilde{z}(v) = 1$). On the vertex set $V(Q)$, define
+\begin{equation}
+  C := \max\left( \max_{\xi \in V(Q)\setminus H_-} \frac{|z(\xi)|}{h_-(\xi)},\; \max_{\xi \in V(Q)\setminus H_+} \frac{|z(\xi)|}{h_+(\xi)} \right) \in (0, \infty).
+\end{equation}
+By convexity of $Q$, $|z(\xi)| \le C\, h_-(\xi)$ and $|z(\xi)| \le C\, h_+(\xi)$ for all $\xi \in Q$. For any $\Phi(s) = \sum_\lambda \mu_\lambda(s)\,\xi_\lambda \in \NC(\Scen)$, the identity $\delta t_1 + (1 - \delta)t_2 = \frac{1}{2}x_- + \frac{1}{2}x_+$ yields $\delta \mu_\lambda(t_1) \le \frac{1}{2}\mu_\lambda(x_-) + \frac{1}{2}\mu_\lambda(x_+)$, hence
+\begin{align}
+  \delta\, z\bigl(\Phi(t_1)\bigr)
+  &\le \sum_\lambda \delta \mu_\lambda(t_1)\, |z(\xi_\lambda)|
+   \le \frac{1}{2}\sum_\lambda \mu_\lambda(x_-)\, |z(\xi_\lambda)| + \frac{1}{2}\sum_\lambda \mu_\lambda(x_+)\, |z(\xi_\lambda)| \notag \\
+  &\le \frac{C}{2} h_-\bigl(\Phi(x_-)\bigr) + \frac{C}{2} h_+\bigl(\Phi(x_+)\bigr).
+\end{align}
+Writing $t_1, x_-, x_+$ as convex combinations of $\{p_x\}$ converts $\mathcal{I}(\Phi) := \delta z(\Phi(t_1)) - \frac{C}{2} h_-(\Phi(x_-)) - \frac{C}{2} h_+(\Phi(x_+)) \le 0$ into an explicit linear inequality $\sum_{x,e} c_{x,e} p(e \mid x) \le b$ valid on all of $\NC(\Scen)$. On $\Phi_\tau$, direct evaluation gives $h_-(\Phi_\tau(x_-)) = h_+(\Phi_\tau(x_+)) = \tau$ and $z(\Phi_\tau(t_1)) = c\,\eta_1 \sqrt{\tau}$, so
+\begin{equation}
+  \mathcal{I}(\Phi_\tau) = \delta c \eta_1 \sqrt{\tau} - C \tau.
+\end{equation}
+At $\tau^* := \min\!\left(\frac{1}{2},\, \left(\frac{\delta c \eta_1}{2C}\right)^2\right) \in (0, 1)$, we have $\mathcal{I}(\Phi_{\tau^*}) = \frac{(\delta c \eta_1)^2}{4C} > 0$ when $\delta c \eta_1 < \sqrt{2}\,C$, and $\mathcal{I}(\Phi_{\tau^*}) \ge C/2 > 0$ otherwise. Thus $\Phi_{\tau^*} \in \Qbit(\Scen) \setminus \NC(\Scen)$.
+
+%==============================================================================
+\section{Infinite-Dimensional Hilbert Spaces and Measurable Ontic Spaces}
+\label{sec:extensions}
+%==============================================================================
+
+We now remove both finiteness restrictions, completing the proof of Theorem~\ref{thm:main}.
+
+\begin{proposition}[Measurable ontic spaces equal finite ontic spaces]
+\label{prop:measurable}
+For every finite contextuality scenario $\Scen$, $\NCmeas(\Scen) = \NC(\Scen)$.
+\end{proposition}
+
+\begin{proof}
+The inclusion $\NC(\Scen) \subseteq \NCmeas(\Scen)$ is immediate by equipping $\Lambda = [k]$ with the discrete $\sigma$-algebra and setting $\mu_x := \sum_\lambda \mu_x(\lambda)\,\delta_\lambda$.
+
+For $\NCmeas(\Scen) \subseteq \overline{\NC(\Scen)}$, let $p \in \NCmeas(\Scen)$ be realised by $(\Lambda, \Sigma, \mu, \xi)$. Since $n_P \ge 1$ and $\mu_1(\Lambda) = 1$, $\Lambda$ is nonempty, so pick $\xi_0 \in \Xi_M$. Given $\varepsilon > 0$, choose $N \in \N$ with $1/N < \varepsilon$. Every coordinate satisfies $\xi(\lambda; e) \in [0, 1]$; map $\lambda \in \Lambda$ to its $N$-grid cell $g(\lambda) \in \{0, \dots, N\}^{N_E}$ defined by $g(\lambda)_e := \min(N, \lfloor N \xi(\lambda; e) \rfloor)$. The preimages $A_\gamma := g^{-1}(\{\gamma\})$ form a finite measurable partition of $\Lambda$. For each $\gamma$, choose $\xi_\gamma^{\mathrm{fin}} := \xi(\lambda_\gamma) \in \Xi_M$ for some $\lambda_\gamma \in A_\gamma$ if $A_\gamma \neq \emptyset$ (else $\xi_0$), and set $\mu_x^{\mathrm{fin}}(\gamma) := \mu_x(A_\gamma)$. Then $\sum_x d_x \mu_x^{\mathrm{fin}}(\gamma) = \sum_x d_x \mu_x(A_\gamma) = 0$ by hypothesis, so $p^{\mathrm{fin}}(e \mid x) := \sum_\gamma \mu_x^{\mathrm{fin}}(\gamma)\,\xi_\gamma^{\mathrm{fin}}(e) \in \NC(\Scen)$. On each $A_\gamma$, $|\xi(\lambda; e) - \xi_\gamma^{\mathrm{fin}}(e)| \le 1/N$, whence
+\[
+  |p(e \mid x) - p^{\mathrm{fin}}(e \mid x)|
+  = \left|\sum_\gamma \int_{A_\gamma} \bigl(\xi(\lambda; e) - \xi_\gamma^{\mathrm{fin}}(e)\bigr)\,d\mu_x(\lambda)\right|
+  \le \frac{1}{N} \sum_\gamma \mu_x(A_\gamma) = \frac{1}{N} < \varepsilon.
+\]
+Hence $p \in \overline{\NC(\Scen)}$.
+
+Finally, we show that $\NC(\Scen)$ is compact (hence closed). By Minkowski--Weyl duality, both the preparation-cone slice $K_1 := \{u \in \R_{\ge 0}^{n_P} : \sum_x d_x u_x = 0\ \forall d \in \mathcal{E}_P,\ \sum_x u_x = 1\}$ and $\Xi_M$ are convex hulls of finite vertex sets $G$ and $V$. Expanding each ontic column $(\mu_x(\lambda))_x$ (rescaled by $s_\lambda = \sum_x \mu_x(\lambda)$) in $G$ and each $\xi(\lambda)$ in $V$ expresses $\NC(\Scen)$ as the image of
+\[
+  W := \left\{ w \in \R_{\ge 0}^{G \times V} \;\middle|\; \forall x \in [n_P],\, \sum_{(g,v) \in G \times V} w_{g,v}\, g_x = 1 \right\}
+\]
+under the continuous linear map $(L w)(e \mid x) := \sum_{g,v} w_{g,v}\, g_x v_e$. For any $w \in W$, $\sum_{g,v} w_{g,v} = \sum_{g,v} w_{g,v} \sum_x g_x = n_P$, so $W \subseteq [0, n_P]^{G \times V}$ is closed and bounded, hence compact. Therefore $\NC(\Scen) = L(W)$ is compact and closed, giving $\NCmeas(\Scen) = \NC(\Scen)$.
+\end{proof}
+
+\begin{proposition}[Arbitrary-dimensional Hilbert spaces]
+\label{prop:hilbert}
+Let $\Hilb$ be any (possibly infinite-dimensional or non-separable) complex Hilbert space, and let $\rho \in \mathcal{B}(\Hilb)$ be a positive operator with $\sum_{i \in \iota} \langle b_i, \rho b_i \rangle = 1$ in some orthonormal basis $\{b_i\}_{i \in \iota}$. Then for every bounded operator $A \in \mathcal{B}(\Hilb)$ and every orthonormal basis $\{b'_j\}_{j \in \iota'}$ of $\Hilb$,
+\begin{equation}
+  \sum_{i \in \iota} \langle b_i, \rho A b_i \rangle
+  = \sum_{j \in \iota'} \langle \sqrt{\rho}\, b'_j,\, A \sqrt{\rho}\, b'_j \rangle
+  = \sum_{j \in \iota'} \langle b'_j, \rho A b'_j \rangle,
+\end{equation}
+with all sums unconditionally convergent. If $A \ge 0$, the common value is real and nonnegative. Consequently, $\Qbit(\Scen) \subseteq \Qset(\Scen) \subseteq \Qinf(\Scen) \subseteq \Cset(\Scen)$.
+\end{proposition}
+
+\begin{proof}
+Let $S := \sqrt{\rho} \in \mathcal{B}(\Hilb)$ be the positive self-adjoint square root (via the continuous functional calculus on $\mathcal{B}(\Hilb)$), so $S^2 = \rho$ and $\sum_i \|S b_i\|^2 = \sum_i \langle b_i, \rho b_i \rangle = 1$. Consider the double family $f(i, j) := \langle S b_i, b'_j \rangle \langle b'_j, S A b_i \rangle$. By $2|a||b| \le |a|^2 + |b|^2$ and Parseval's identity,
+\begin{align*}
+  \sum_{i,j} |\langle S b_i, b'_j \rangle|^2 &= \sum_i \|S b_i\|^2 = 1, \\
+  \sum_{i,j} |\langle b'_j, S A b_i \rangle|^2 &= \sum_j \|A^\dagger S b'_j\|^2 \le \|A\|^2 \sum_j \|S b'_j\|^2 = \|A\|^2,
+\end{align*}
+where $\sum_j \|S b'_j\|^2 = \sum_{i,j} |\langle b_i, S b'_j \rangle|^2 = 1$. Thus $f$ is unconditionally summable on $\iota \times \iota'$. Summing over $j$ first yields $\sum_i \langle S b_i, S A b_i \rangle = \sum_i \langle b_i, \rho A b_i \rangle$; summing over $i$ first using $\langle S b_i, b'_j \rangle = \langle b_i, S b'_j \rangle$ and $\langle b'_j, S A b_i \rangle = \langle A^\dagger S b'_j, b_i \rangle$ yields $\sum_j \langle A^\dagger S b'_j, S b'_j \rangle = \sum_j \langle S b'_j, A S b'_j \rangle$. Applying the same identity with $b$ replaced by $b'$ establishes basis independence. When $A \ge 0$, every term $\langle S b'_j, A S b'_j \rangle$ is real and nonnegative, so $\Tr(\rho A) \ge 0$. Linearity and uniqueness of unconditional sums then yield $\Qinf(\Scen) \subseteq \Cset(\Scen)$, while $\C^d$ embeds via its standard orthonormal basis, giving $\Qset(\Scen) \subseteq \Qinf(\Scen)$.
+\end{proof}
+
+Combining Propositions~\ref{prop:measurable} and~\ref{prop:hilbert} with Section~\ref{sec:proof-main} completes the proof of Theorem~\ref{thm:main}.
+
+%==============================================================================
+\section{Proof of Theorem~\ref{thm:direct} (Direct Algebraic Criterion)}
+\label{sec:proof-direct}
+%==============================================================================
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textbf{Simpliciality of $\Sigma_P$:} Since $\dim(\Sigma_P) = d_P = n_P - 1 - r_P$, $\Sigma_P$ is a $d_P$-simplex if and only if it has $d_P + 1 = n_P - r_P$ vertices. Picking one index $i \in [n_P]$ per vertex gives $B_P$ of size $n_P - r_P$ such that every $p_x$ ($x \notin B_P$) is a convex combination of $\{p_i : i \in B_P\}$, i.e., $e_x - \sum_{i \in B_P} \lambda_{x,i} e_i \in V_P$. Conversely, $n_P - r_P = d_P + 1$ points generating $\Sigma_P$ convexly in dimension $d_P$ form a $d_P$-simplex.
+
+  \item \textbf{Emptiness of $\Xi_M$:} Let $u_0 := \sum_{b=1}^{o_1} e_{b,1} \in \R^{N_E}$ and $C_M := \R_{\ge 0}^{N_E} \cap W_M^\perp$. Since $\sum_b e_{b,y} - u_0 \in W_M$ for all $y$, every $\xi \in C_M$ satisfies $u_0 \cdot \xi = \sum_b \xi(b \mid y)$ for every $y$, so $u_0 \cdot \xi = 0 \iff \xi = 0$. Hence $\Xi_M = \{\xi \in C_M : u_0 \cdot \xi = 1\} = \emptyset \iff C_M = \{0\} \iff W_M \cap \R_{>0}^{N_E} \neq \emptyset$ by Gordan's / Farkas's lemma.
+
+  \item \textbf{Simpliciality of nonempty $\Xi_M$:} Assume $\Xi_M \neq \emptyset$. By Farkas's lemma, $\xi(b \mid y) = 0$ on all of $C_M$ if and only if $-e_{b,y} \in C_M^* = \R_{\ge 0}^{N_E} + W_M$, which holds if and only if there exists $w \in W_M \cap \R_{\ge 0}^{N_E}$ with $w_{b,y} > 0$, i.e., $(b, y) \in Z$. Quotienting by $U_Z := W_M + \operatorname{span}\{e_{b,y} : (b,y) \in Z\}$, the cone $K_{\mathrm{eff}} := \pos\{[b \mid y] : (b,y) \notin Z\} \subseteq V_{\mathrm{eff}}$ is pointed and generating of dimension $k_M = \dim(V_{\mathrm{eff}}) = \dim(C_M)$, with dual $K_{\mathrm{eff}}^* \cong C_M$. Since $\Xi_M$ is a base of $C_M$, $\Xi_M$ is a simplex iff $C_M$ is simplicial iff $K_{\mathrm{eff}}$ is simplicial iff $K_{\mathrm{eff}}$ has $k_M$ extreme rays, each generated by an active effect $[b_k \mid y_k]$. Finally, $u = \sum_b [b \mid 1] \in \interior(K_{\mathrm{eff}})$ expands as $u = \sum_{k=1}^{k_M} \alpha_k [b_k \mid y_k]$ with $\alpha_k > 0$; setting $g_k := \alpha_k [b_k \mid y_k]$ yields $\sum_k g_k = u$, and $[b \mid y] = \sum_k P(b \mid y, k)\, g_k$ satisfies $\sum_b P(b \mid y, k) = 1$ for every $y, k$ by linear independence of $\{g_k\}$.
+\end{enumerate}
+
+\begin{remark}[Polynomial-time decidability --- unformalised sketch]
+Condition~(1) of Theorem~\ref{thm:direct} can be checked in polynomial time via linear programming by identifying the distinct extreme points of $\Sigma_P$ and comparing their count with $n_P - r_P$; conditions~(2) and~(3) similarly reduce to linear programming by testing $W_M \cap \R_{>0}^{N_E} \neq \emptyset$, computing $Z$, and counting the distinct extreme rays of $K_{\mathrm{eff}}$ against $k_M$.
+\end{remark}
+
+%==============================================================================
+\section{Worked Controls and Non-Vacuity Witnesses}
+\label{sec:controls}
+%==============================================================================
+
+To rule out vacuity and stress-test asymmetric regimes, the formalisation proves the following concrete scenarios as standalone theorems:
+\begin{enumerate}[nosep]
+  \item \textbf{Single-measurement asymmetric contextual control:} Five preparations with 3D bipyramid equivalence $\frac{1}{2}P_0 + \frac{1}{2}P_1 \simeq \frac{1}{3}P_2 + \frac{1}{3}P_3 + \frac{1}{3}P_4$ and \emph{one} $4$-outcome measurement satisfying $[0 \mid 1] + [2 \mid 1] \simeq [1 \mid 1] + [3 \mid 1]$ (cf.~\cite{Selby2023}): explicit $2 \times 2$ real symmetric qubit operators realise a behaviour strictly violating the derived NC inequality by $1/36$.
+  \item \textbf{Unequal-weight $4$-preparation control:} Four preparations with $\frac{1}{3}P_0 + \frac{2}{3}P_1 \simeq \frac{1}{5}P_2 + \frac{4}{5}P_3$ and two binary measurements ($\mathcal{E}_M = \emptyset$): explicit single-qubit violation $3/625$.
+  \item \textbf{Uncountable measurable ontic control:} On $\Lambda = \R$ with restricted Lebesgue measure on $[0, 1]$ and continuous response function $\xi(\lambda; 0 \mid 0) = \operatorname{clamp}(\lambda, 0, 1)$, explicitly inhabits $\NCmeas$ with behaviour $(1/2, 1/2)$.
+  \item \textbf{Infinite-dimensional Hilbert space control:} On the infinite-dimensional space $\Hilb = \ell^2(\N)$, the injective infinite-rank density operator $\rho = \sum_{n=0}^\infty 2^{-(n+1)} |e_n\rangle\langle e_n|$ (whose range is proved infinite-dimensional) and a nontrivial binary POVM explicitly inhabit $\Qinf$ via the Born rule with behaviour $(1/2, 1/2)$.
+\end{enumerate}
+
+%==============================================================================
+\section{Methods and Formal Verification Statement}
+\label{sec:methods}
+%==============================================================================
+
+\paragraph{AI-assisted autoresearch workflow.}
+This work was produced through an AI-assisted mathematical autoresearch and formal-verification pipeline overseen by Andrea Di Biagio:
+\begin{itemize}[nosep]
+  \item \textbf{Proof discovery and Lean~4 formalisation:} Gemini~4~Neon conceived the mathematical proof (including Lemma~\ref{lem:antipodal}, the $\sqrt{\tau}$-vs.-$\tau$ inscribed-ellipse single-qubit construction, Theorem~\ref{thm:direct}, and Propositions~\ref{prop:measurable}--\ref{prop:hilbert}) and authored the complete Lean~4 + Mathlib (\texttt{v4.36.0}) formalisation in the repository \texttt{ADB991/AutoContexts} (9,950 lines across 12 modules, using parallel isolated worktrees and independent 3-role review panels prior to merging each target).
+  \item \textbf{Adversarial cross-model review:} Claude~Opus~5.5 conducted an independent adversarial review of targets T1--T5 (commit \texttt{2b92d52}, 13~Dec 2026), checking the proof by hand, comparing the Lean definitions against the OpenContexts~\#36 source text, recomputing both asymmetric controls exactly, and identifying 9 concrete issues (including a blind axiom grep in \texttt{scripts/check.sh}, two unformalised finiteness restrictions, unexported real-qubit/linear-witness statements, and audit-surface completeness). All 9 items were fixed in commit \texttt{9a9ae47}.
+  \item \textbf{Formalisation of infinite-dimensional and measurable extensions:} Following that review, Gemini~4~Neon formalised both previously unformalised extensions (Propositions~\ref{prop:measurable} and~\ref{prop:hilbert}, commit \texttt{9debbe6}), audited by a fresh independent 3-role judge (which caught and verified fixes for two statement-level weakenings in the $\ell^2(\N)$ control and one linter warning before returning \texttt{ACCEPT}).
+\end{itemize}
+
+\paragraph{Mechanical verification.}
+Running \texttt{./scripts/check.sh} in \texttt{ADB991/AutoContexts} verifies: (i)~zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, or unsafe escape hatches; (ii)~strict 3-layer separation (\texttt{Math/} $\leftarrow$ \texttt{Scenario/} $\leftarrow$ \texttt{Results/}); (iii)~a zero-warning \texttt{lake build} (6,434 jobs); and (iv)~via a strict axiom parser over \texttt{scripts/Audit.lean}, that all \textbf{85 audited theorems} depend exclusively on the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. An independent exact-rational Python script (\texttt{scripts/verify\_controls.py}) cross-checks the numerical polytope and scenario controls.
+
+\paragraph{Human audit surface and responsibility.}
+Because Lean's kernel verifies every proof step once the definitions are trusted, human mathematical verification reduces to inspecting \textbf{26 declarations ($\approx 276$ lines including docstrings)} across five locations (and only \textbf{16 definitions / $\approx 210$ lines} for Theorem~\ref{thm:main} alone), summarised in Table~\ref{tab:audit}. Only Remark~1 (polynomial-time LP decidability) remains unformalised. As human author, Andrea Di Biagio is responsible for auditing this specification layer and the mathematical writeup before any public submission to OpenContexts.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}llrp{5.5cm}@{}}
+\toprule
+Scope & File \& lines & Count & Declarations \\
+\midrule
+Theorem~\ref{thm:main} (finite) & \texttt{Scenario/Defs.lean} (126 ll.) & 13 & \raggedright\arraybackslash \texttt{ContextualityScenario}, \texttt{EffectIdx}, \texttt{Behavior}, \texttt{OperationalSet}, \texttt{NoncontextualSet}, \texttt{QuantumSetOfDim}, \texttt{QuantumSet}, \texttt{QubitSet}, \texttt{prepSubspace}, \texttt{prepQuot}, \texttt{prepVec}, \texttt{SigmaP}, \texttt{XiM} \\
+\addlinespace[3pt]
+Theorem~\ref{thm:main} (general) & \texttt{Scenario/Extensions.lean} (64 ll.) & 2 & \raggedright\arraybackslash \texttt{MeasurableNoncontextualSet}, \texttt{QuantumSetArbDim} \\
+\addlinespace[3pt]
+Polytopes & \texttt{Math/PolytopeDefs.lean} (49 ll.) & 3 & \raggedright\arraybackslash \texttt{IsGeometricSimplex}, \texttt{IsVPolytope}, \texttt{unitDisk} \\
+\addlinespace[3pt]
+Theorem~\ref{thm:direct} & \texttt{Results/T4\_DirectCriterion.lean} & 6 & \raggedright\arraybackslash \texttt{effectRelSubspace}, \texttt{nullEffects}, \texttt{nullSpan}, \texttt{effectQuot}, \texttt{effectClass}, \texttt{unitEffect} (ll.\ 375--405) \\
+\addlinespace[3pt]
+Lemma~\ref{lem:antipodal} & \texttt{Math/PolytopeFaces.lean} & 2 & \raggedright\arraybackslash \texttt{IsPolytopeFace}, \texttt{minimalFace} (ll.\ 790--796) \\
+\bottomrule
+\end{tabular}
+\caption{Complete human-auditable definition surface of \texttt{ADB991/AutoContexts} (26 declarations, $\approx 276$ lines).}
+\label{tab:audit}
+\end{table}
+
+%==============================================================================
+\begin{thebibliography}{9}
+
+\bibitem{OpenContexts36}
+E.~Zambrini Cruzeiro,
+\emph{Problem \#36: Which scenarios do not admit contextuality at all?},
+OpenContexts (29~November 2026),
+\url{https://www.open-contexts.com/problems/which-scenarios-do-not-admit-contextuality-at-all}.
+
+\bibitem{Spekkens2005}
+R.~W.~Spekkens,
+\emph{Contextuality for preparations, transformations, and unsharp measurements},
+Phys.\ Rev.\ A \textbf{71}, 052108 (2005),
+\href{https://arxiv.org/abs/quant-ph/0406166}{arXiv:quant-ph/0406166}.
+
+\bibitem{Plavala2016}
+M.~Pl\'avala,
+\emph{All measurements in a probabilistic theory are compatible if and only if the state space is a simplex},
+Phys.\ Rev.\ A \textbf{94}, 042108 (2016),
+\href{https://arxiv.org/abs/1608.05614}{arXiv:1608.05614}.
+
+\bibitem{Selby2023}
+J.~H.~Selby, D.~Schmid, E.~Wolfe, A.~B.~Sainz, R.~Kunjwal, and R.~W.~Spekkens,
+\emph{Contextuality without incompatibility},
+Phys.\ Rev.\ Lett.\ \textbf{130}, 230201 (2023),
+\href{https://arxiv.org/abs/2106.09045}{arXiv:2106.09045}.
+
+\bibitem{Aubrun2021}
+G.~Aubrun, L.~Lami, C.~Palazuelos, and M.~Pl\'avala,
+\emph{Entangleability of cones},
+Geom.\ Funct.\ Anal.\ \textbf{31}, 181--205 (2021),
+\href{https://arxiv.org/abs/1911.09663}{arXiv:1911.09663}.
+
+\bibitem{Aubrun2022}
+G.~Aubrun, L.~Lami, C.~Palazuelos, and M.~Pl\'avala,
+\emph{Entanglement and superposition are equivalent concepts in any physical theory},
+Phys.\ Rev.\ Lett.\ \textbf{128}, 160402 (2022),
+\href{https://arxiv.org/abs/2109.04446}{arXiv:2109.04446}.
+
+\bibitem{Bluhm2023}
+A.~Bluhm, I.~Nechita, and P.~Schmidt,
+\emph{Compatibility of quantum measurements and inclusion constants for the matrix jewel},
+J.\ Math.\ Phys.\ \textbf{64}, 122201 (2023),
+\href{https://arxiv.org/abs/2304.10920}{arXiv:2304.10920}.
+
+\bibitem{Aubrun2026}
+G.~Aubrun, M.~La Piana, and A.~M\"uller-Hermes,
+\emph{Factorization through Lorentz cones},
+\href{https://arxiv.org/abs/2606.27825}{arXiv:2606.27825} (2026).
+
+\end{thebibliography}
+
+\end{document}

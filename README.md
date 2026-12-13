@@ -98,6 +98,7 @@ The Lean codebase (~9,950 lines across 12 modules) enforces a strict 3-layer dep
 | `Contextuality/Results/T6a_MeasurableOntic.lean` | 838 | `measurableNC_eq_nc` ($\mathcal{NC}_{\mathrm{meas}} = \mathcal{NC}$), linear witness transfer, uncountable $[0,1]$ Lebesgue control |
 | `Contextuality/Results/T6b_InfiniteHilbert.lean` | 756 | Basis-independent infinite-dim Born-rule trace (`CFC.sqrt`, Parseval, Fubini), $\mathcal{Q} \subseteq \mathcal{Q}_\infty \subseteq \mathcal{C}$, injective infinite-rank $\ell^2(\mathbb{N})$ control |
 | `Contextuality/Results/T6_GeneralTheorem.lean` | 79 | Combined 6-way `main_theorem_problem36_general` and `quantumArb_eq_measurableNC_iff_direct_criterion` |
+| `paper/main.tex` | — | Self-contained LaTeX manuscript (*Autoresearched Solution to Open Contexts problem #36*, with Methods & formal verification statement) |
 | `source/proof.md` | 259 | Full mathematical writeup in Markdown + LaTeX math (Lemma 1, Theorems 1–2, extensions, and prior-work discussion) |
 | `DESIGN.md` | 102 | Architectural spec, definition inventory, and targets/controls map |
 | `scripts/check.sh`, `scripts/Audit.lean` | — | Build gate: forbidden constructs, 3-layer check, full `lake build`, hardened axiom audit of all 85 theorems |
