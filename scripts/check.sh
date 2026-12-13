@@ -31,7 +31,10 @@ echo "$out" | tail -1
 if [ -f scripts/Audit.lean ]; then
   echo "== axioms"
   ax="$(lake env lean scripts/Audit.lean 2>&1)"
-  echo "$ax" | grep -vE "propext|Classical.choice|Quot.sound|does not depend on any axioms|depends on axioms" | grep -E "[A-Za-z]" && { echo "FAIL: unexpected axiom or audit error"; fail=1; }
+  bad="$(echo "$ax" | tr '\n' ' ' | grep -oE "depends on axioms: \[[^]]*\]" | sed -E 's/.*\[(.*)\]/\1/' | tr ',' '\n' | tr -d ' ' | grep -v '^$' | grep -vxE 'propext|Classical\.choice|Quot\.sound' || true)"
+  junk="$(echo "$ax" | tr '\n' ' ' | sed -E "s/'[^']*' (depends on axioms: \[[^]]*\]|does not depend on any axioms)//g" | tr -d ' ')"
+  [ -n "$bad" ] && { echo "FAIL: non-standard axioms: $bad"; fail=1; }
+  [ -n "$junk" ] && { echo "FAIL: unexpected audit output: ${junk:0:200}"; fail=1; }
   echo "$ax" | grep -c "depends on axioms\|does not depend" | sed 's/$/ theorems audited/'
 fi
 

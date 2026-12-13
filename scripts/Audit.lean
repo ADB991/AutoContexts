@@ -57,3 +57,6 @@ import Contextuality
 #print axioms Contextuality.xiM_isSimplex_iff_direct
 #print axioms Contextuality.nc_eq_operational_iff_direct_criterion
 #print axioms Contextuality.quantum_eq_nc_iff_direct_criterion
+#print axioms Contextuality.disk_factor_mem_real_qubit
+#print axioms Contextuality.non_simplex_implies_real_qubit_linear_witness
+#print axioms Contextuality.non_simplex_implies_linear_nc_witness

@@ -326,12 +326,63 @@ if __name__ == "__main__":
     F_sq = poly2d_facets(V_sq)
     verify_polytope_pair("Square -> Square", V_sq, F_sq, [1, 1], V_sq, F_sq, [1, 1])
 
-    eps = 1e-3
+    eps = 0.1
     V_tr = [[-1, 0], [1, 0], [eps, 1], [-eps, 1]]
     F_tr = poly2d_facets(V_tr)
     verify_polytope_pair(
-        "Trapezoid(1e-3) -> Trap(1e-3)", V_tr, F_tr, [1, 1.5], V_tr, F_tr, [1, 1.5]
+        "Trapezoid(1/10) -> Trap(1/10)", V_tr, F_tr, [1, 1.5], V_tr, F_tr, [1, 1.5]
     )
+
+    # Exact rational (fractions.Fraction) check for thin trapezoid eps = 1/100 (zero float error)
+    from fractions import Fraction
+    eps_q = Fraction(1, 100)
+    # Vertices: v0=(-1,0), v1=(1,0), v2=(1/100, 1), v3=(-1/100, 1); diagonal v0--v2 with c=(1, 3/2)
+    # Values of c.v: -1, 1, 151/100, 149/100 => min=-1 at v0, max=151/100 at v2
+    # X(x,y) = 2*(x + 3/2*y + 1)/(251/100) - 1; Y(x,y) = (x - (101/100)*y + 1)/2 (vanishes at v0, v2; Y(v1)=1)
+    # m = (v0+v2)/2 = (-99/200, 1/2); v1=(1,0), t2 = (-299/100, ...)? Exact:
+    # (1/101)*v0 + (100/101)*v2 = (0, 100/101) = (1/101)*v1 + (100/101)*v3 -> wait: m = (v0+v2)/2 = (-99/200, 1/2)
+    # Solve delta*v1 + (1-delta)*t2 = m with t2 on edge [v0, v3] (1 + x - (99/100)*y = 0):
+    # At m: 1 + (-99/200) - (99/200) = 1/100 > 0; at v1: 2 > 0; along m - s*(v1 - m), s_max = (1/100)/(2 - 1/100) = 1/199
+    # So delta = (1/199)/(1 + 1/199) = 1/200, t2 = m - (1/199)*(v1 - m) = (-19900? exact check below)
+    Vq = [(Fraction(-1), Fraction(0)), (Fraction(1), Fraction(0)), (eps_q, Fraction(1)), (-eps_q, Fraction(1))]
+    # Facets of trapezoid: y >= 0, 1 - y >= 0, 1 - x - (99/100)y >= 0, 1 + x - (99/100)y >= 0
+    Fq = [
+        (Fraction(0), Fraction(1), Fraction(0)),
+        (Fraction(0), Fraction(-1), Fraction(1)),
+        (Fraction(-1), Fraction(-99, 100), Fraction(1)),
+        (Fraction(1), Fraction(-99, 100), Fraction(1)),
+    ]
+    def Xq(p): return 2 * (p[0] + Fraction(3, 2) * p[1] + 1) / Fraction(251, 100) - 1
+    def Yq(p): return (p[0] - Fraction(101, 100) * p[1] + 1) / 2
+    assert Xq(Vq[0]) == -1 and Xq(Vq[2]) == 1 and Yq(Vq[0]) == 0 and Yq(Vq[2]) == 0 and Yq(Vq[1]) == 1
+    # Check rational eta1^2 <= (1 - X(v)^2)/Y(v)^2 for v in {v1, v3}:
+    eta1_sq_bound = min((1 - Xq(v)**2) / (Yq(v)**2) for v in [Vq[1], Vq[3]])
+    eta1_q = Fraction(1, 20)
+    assert eta1_q**2 <= eta1_sq_bound
+    mQ = (Fraction(-99, 200), Fraction(1, 2))
+    vQ = (Vq[1][0] - mQ[0], Vq[1][1] - mQ[1])
+    delta_q = Fraction(1, 200)
+    t2_q = ((mQ[0] - delta_q * Vq[1][0]) / (1 - delta_q), (mQ[1] - delta_q * Vq[1][1]) / (1 - delta_q))
+    assert all(a * t2_q[0] + b * t2_q[1] + d >= 0 for a, b, d in Fq)
+    c_q = min((a * mQ[0] + b * mQ[1] + d) / abs(a * vQ[0] + b * vQ[1]) for a, b, d in Fq if a * vQ[0] + b * vQ[1] != 0)
+    C_q = max(
+        max(abs(Yq(v)) / (1 + Xq(v)) for v in Vq if 1 + Xq(v) > 0),
+        max(abs(Yq(v)) / (1 - Xq(v)) for v in Vq if 1 - Xq(v) > 0),
+    )
+    # Pick rational s = sqrt(tau) < delta_q * c_q * eta1_q / C_q so tau = s^2 is exact rational!
+    s_q = (delta_q * c_q * eta1_q) / (2 * C_q)
+    tau_q = s_q**2
+    assert 0 < tau_q < 1
+    # Exact disk-in-polytope check: for each facet (a,b,d), c0^2 >= cu^2 + cw^2 (no sqrt!)
+    qdiff_q = ((Vq[2][0] - Vq[0][0]) / 2, (Vq[2][1] - Vq[0][1]) / 2)
+    for a, b, d in Fq:
+        c0 = a * mQ[0] + b * mQ[1] + d
+        cu = (1 - tau_q) * (a * qdiff_q[0] + b * qdiff_q[1])
+        cw = (c_q * s_q) * (a * vQ[0] + b * vQ[1])
+        assert c0 > 0 and c0**2 > cu**2 + cw**2
+    viol_q = delta_q * c_q * eta1_q * s_q - C_q * tau_q
+    assert viol_q > 0
+    print(f"Trapezoid(1/100) EXACT RATIONAL| tau={float(tau_q):.3e} | exact violation={viol_q} ({float(viol_q):.3e}) > 0")
 
     V_p5 = [[math.cos(2 * math.pi * j / 5), math.sin(2 * math.pi * j / 5)] for j in range(5)]
     F_p5 = poly2d_facets(V_p5)

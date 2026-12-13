@@ -36,6 +36,8 @@ Assembles the full resolution of OpenContexts Problem #36:
 
 namespace Contextuality
 
+open scoped ComplexOrder
+
 /-! ### 1. V-Polytopality of `Σ_P` and `Ξ_M` -/
 
 /-- The preparation polytope `Σ_P = conv{p_1, …, p_{n_P}}` is a V-polytope in `S.prepQuot`. -/
@@ -179,11 +181,25 @@ private lemma affineMap_eq_on_convexHull {E F : Type*} [AddCommGroup E] [Module 
 If `Ξ_M` is nonempty and neither `Σ_P` nor `Ξ_M` is a geometric simplex, then `S` admits a
 single-qubit (real-qubit) quantum behaviour outside `S.NoncontextualSet`, witnessed by an explicit
 linear noncontextuality inequality. -/
-theorem non_simplex_implies_qubit_contextual (S : ContextualityScenario)
+theorem non_simplex_implies_real_qubit_linear_witness (S : ContextualityScenario)
     (hXi : S.XiM.Nonempty)
     (hP : ¬ IsGeometricSimplex S.SigmaP)
     (hQ : ¬ IsGeometricSimplex S.XiM) :
-    ∃ p ∈ S.QubitSet, p ∉ S.NoncontextualSet := by
+    ∃ (coeff : Fin S.nP → S.EffectIdx → ℝ) (bound : ℝ),
+      (∀ p ∈ S.NoncontextualSet, ∑ x, ∑ e, coeff x e * p x e ≤ bound) ∧
+      ∃ (p : S.Behavior)
+        (ρ : Fin S.nP → Matrix (Fin 2) (Fin 2) ℂ)
+        (E : S.EffectIdx → Matrix (Fin 2) (Fin 2) ℂ),
+        (∀ x, (ρ x).PosSemidef) ∧
+        (∀ x, (ρ x).trace = 1) ∧
+        (∀ r, ∑ x, (S.eqP r x : ℂ) • ρ x = 0) ∧
+        (∀ x i j, (ρ x i j).im = 0 ∧ ρ x i j = ρ x j i) ∧
+        (∀ e, (E e).PosSemidef) ∧
+        (∀ y, ∑ b' : Fin (S.o y), E ⟨y, b'⟩ = 1) ∧
+        (∀ s, ∑ e, (S.eqM s e : ℂ) • E e = 0) ∧
+        (∀ e i j, (E e i j).im = 0 ∧ E e i j = E e j i) ∧
+        (∀ x e, (p x e : ℂ) = ((ρ x) * (E e)).trace) ∧
+        bound < ∑ x, ∑ e, coeff x e * p x e := by
   classical
   have hSigma_poly : IsVPolytope S.SigmaP := isVPolytope_sigmaP S
   have hXi_poly : IsVPolytope S.XiM := isVPolytope_xiM S
@@ -515,150 +531,292 @@ theorem non_simplex_implies_qubit_contextual (S : ContextualityScenario)
   have hτ_pos : 0 < τ := lt_min (by norm_num) (sq_pos_of_pos hratio_pos)
   have hτ_lt1 : τ < 1 := lt_of_le_of_lt (min_le_left _ _) (by norm_num)
 
-  -- Construct the single-qubit behaviour `p_τ = (β τ) ∘ α ∈ S.QubitSet`
-  let p : S.Behavior := fun x => β τ (α (S.prepVec x))
-  refine ⟨p, disk_factor_mem_qubitSet S α (β τ) hα_maps (hβ_maps τ hτ_pos hτ_lt1), ?_⟩
+  -- Express `dP.t₁`, `dP.xNeg`, `dP.xPos ∈ S.SigmaP` as convex combinations of `S.prepVec x`
+  have hmem_conv : ∀ s ∈ S.SigmaP,
+      ∃ w : Fin S.nP → ℝ, (∀ x, 0 ≤ w x) ∧ (∑ x, w x = 1) ∧ ∑ x, w x • S.prepVec x = s := by
+    intro s hs
+    have hs' : s ∈ convexHull ℝ (Finset.univ.image S.prepVec : Set S.prepQuot) := by
+      simpa [ContextualityScenario.SigmaP] using hs
+    rw [Finset.convexHull_eq] at hs'
+    rcases hs' with ⟨w', hw'_nn, hw'_sum, hw'_eq⟩
+    let rep : S.prepQuot → Fin S.nP := fun q =>
+      if hq : q ∈ Finset.univ.image S.prepVec then (Finset.mem_image.mp hq).choose else ⟨0, S.hnP⟩
+    have hrep_spec : ∀ q ∈ Finset.univ.image S.prepVec, S.prepVec (rep q) = q := by
+      intro q hq
+      simp only [rep, hq, ↓reduceDIte]
+      exact (Finset.mem_image.mp hq).choose_spec.2
+    let w : Fin S.nP → ℝ := fun x =>
+      ∑ q ∈ (Finset.univ.image S.prepVec).filter (fun q => rep q = x), w' q
+    refine ⟨w, fun x => Finset.sum_nonneg fun q hq => hw'_nn q (Finset.mem_filter.mp hq).1, ?_, ?_⟩
+    · calc
+        ∑ x : Fin S.nP, w x
+            = ∑ q ∈ Finset.univ.image S.prepVec, w' q := by
+              rw [← Finset.sum_fiberwise_of_maps_to (g := rep) (t := Finset.univ)
+                (fun _ _ => Finset.mem_univ _)]
+        _ = 1 := hw'_sum
+    · calc
+        ∑ x : Fin S.nP, w x • S.prepVec x
+            = ∑ x : Fin S.nP,
+                ∑ q ∈ (Finset.univ.image S.prepVec).filter (fun q => rep q = x),
+                  w' q • S.prepVec x := by
+              refine Finset.sum_congr rfl fun x _ => Finset.sum_smul ..
+        _ = ∑ x : Fin S.nP,
+                ∑ q ∈ (Finset.univ.image S.prepVec).filter (fun q => rep q = x),
+                  w' q • q := by
+              refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun q hq => ?_
+              have hqx := (Finset.mem_filter.mp hq).2
+              rw [← hqx, hrep_spec q (Finset.mem_filter.mp hq).1]
+        _ = ∑ q ∈ Finset.univ.image S.prepVec, w' q • q := by
+              rw [← Finset.sum_fiberwise_of_maps_to (g := rep) (t := Finset.univ)
+                (fun _ _ => Finset.mem_univ _)]
+        _ = (Finset.univ.image S.prepVec).centerMass w' id := by
+              rw [Finset.centerMass_eq_of_sum_1 _ id hw'_sum]; rfl
+        _ = s := hw'_eq
 
-  -- Show `p ∉ S.NoncontextualSet` by violating the linear NC inequality
-  intro hpNC
-  rw [noncontextual_iff_simplex_factor] at hpNC
-  rcases hpNC with ⟨Λ, μ, ξ, hμ, hξ, hp_eq⟩
-  let Φ : S.prepQuot →ᵃ[ℝ] (S.EffectIdx → ℝ) :=
-    { toFun := fun s => ∑ l : Fin Λ, μ s l • ξ l
-      linear :=
-        { toFun := fun v => ∑ l : Fin Λ, μ.linear v l • ξ l
-          map_add' := fun u v => by
-            simp only [map_add, Pi.add_apply, add_smul, Finset.sum_add_distrib]
-          map_smul' := fun r v => by
-            simp only [map_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply, mul_smul,
-              Finset.smul_sum] }
-      map_vadd' := fun s v => by
-        simp only [vadd_eq_add, LinearMap.coe_mk, AddHom.coe_mk]
-        have hμ_add : μ (v + s) = μ.linear v + μ s := by
-          simpa [vadd_eq_add] using μ.map_vadd s v
-        rw [hμ_add]
-        simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib] }
-  have hΦ_eq : ∀ s ∈ S.SigmaP, Φ s = β τ (α s) := by
-    refine affineMap_eq_on_convexHull Φ ((β τ).comp α) ?_
-    rintro _ ⟨x, rfl⟩
-    ext e
-    change (∑ l : Fin Λ, μ (S.prepVec x) l • ξ l) e = β τ (α (S.prepVec x)) e
-    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-    exact (hp_eq x e).symm
+  obtain ⟨wT, _, hwT_sum, hwT_eq⟩ := hmem_conv dP.t₁ dP.t₁_mem
+  obtain ⟨wN, _, hwN_sum, hwN_eq⟩ := hmem_conv dP.xNeg dP.xNeg_mem
+  obtain ⟨wP, _, hwP_sum, hwP_eq⟩ := hmem_conv dP.xPos dP.xPos_mem
 
-  -- Noncontextual upper bound: `δ * z (Φ t₁) ≤ (C/2) * hNeg (Φ xNeg) + (C/2) * hPos (Φ xPos)`
-  have hμ_comb : ∀ l : Fin Λ,
-      dP.δ * μ dP.t₁ l + (1 - dP.δ) * μ dP.t₂ l =
-        (1 / 2 : ℝ) * μ dP.xNeg l + (1 / 2 : ℝ) * μ dP.xPos l := by
-    intro l
-    let μl : S.prepQuot →ᵃ[ℝ] ℝ :=
-      { toFun := fun s => μ s l
-        linear := (LinearMap.proj l).comp μ.linear
+  -- Coordinate expansion of any affine functional `f : (S.EffectIdx → ℝ) →ᵃ[ℝ] ℝ`
+  have haff_coord : ∀ (f : (S.EffectIdx → ℝ) →ᵃ[ℝ] ℝ) (q : S.EffectIdx → ℝ),
+      f q = f 0 + ∑ e : S.EffectIdx, f.linear (Pi.single e 1) * q e := by
+    intro f q
+    have hq_exp : q = ∑ e : S.EffectIdx, q e • Pi.single e (1 : ℝ) := by
+      ext e'
+      simp [Finset.sum_apply, Pi.single_apply]
+    have h0 : f q = f 0 + f.linear q := by
+      have := affineMap_apply_add f 0 q
+      simpa using this
+    rw [h0]
+    congr 1
+    conv_lhs => rw [hq_exp]
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun e _ => ?_
+    rw [map_smul, smul_eq_mul, mul_comm]
+
+  -- Explicit linear noncontextuality functional `∑ x, ∑ e, coeff x e * p x e ≤ bound`
+  let coeff : Fin S.nP → S.EffectIdx → ℝ := fun x e =>
+    dP.δ * wT x * z.linear (Pi.single e 1)
+      - (C / 2) * wN x * hNeg.linear (Pi.single e 1)
+      - (C / 2) * wP x * hPos.linear (Pi.single e 1)
+  let bound : ℝ := -(dP.δ * z 0 - (C / 2) * hNeg 0 - (C / 2) * hPos 0)
+
+  -- Bridge: for any affine map `Φ` agreeing with `p`, `∑ x, ∑ e, coeff x e * p x e - bound = I(Φ)`
+  have hlin_eval : ∀ (p : S.Behavior) (Φ : S.prepQuot →ᵃ[ℝ] (S.EffectIdx → ℝ)),
+      (∀ x, Φ (S.prepVec x) = p x) →
+      (∑ x : Fin S.nP, ∑ e : S.EffectIdx, coeff x e * p x e) - bound =
+        dP.δ * z (Φ dP.t₁) - (C / 2) * hNeg (Φ dP.xNeg) - (C / 2) * hPos (Φ dP.xPos) := by
+    intro p Φ hΦ
+    have heval : ∀ (f : (S.EffectIdx → ℝ) →ᵃ[ℝ] ℝ) (w : Fin S.nP → ℝ) (s : S.prepQuot),
+        (∑ x, w x = 1) → (∑ x, w x • S.prepVec x = s) →
+        f (Φ s) = f 0 + ∑ x : Fin S.nP, ∑ e : S.EffectIdx,
+          (w x * f.linear (Pi.single e 1)) * p x e := by
+      intro f w s hw_sum hw_eq
+      have h1 : f (Φ s) = ∑ x : Fin S.nP, w x * f (p x) := by
+        have hcomp : (f.comp Φ) (∑ x, w x • S.prepVec x) = ∑ x, w x • (f.comp Φ) (S.prepVec x) := affineMap_sum_smul hw_sum (f.comp Φ)
+        rw [hw_eq] at hcomp
+        simpa [AffineMap.comp_apply, hΦ, smul_eq_mul] using hcomp
+      rw [h1]
+      calc
+        ∑ x : Fin S.nP, w x * f (p x)
+            = ∑ x : Fin S.nP,
+                (w x * f 0 + ∑ e : S.EffectIdx, (w x * f.linear (Pi.single e 1)) * p x e) := by
+              refine Finset.sum_congr rfl fun x _ => ?_
+              rw [haff_coord f (p x), mul_add, Finset.mul_sum]
+              congr 1
+              refine Finset.sum_congr rfl fun e _ => by ring
+        _ = (∑ x : Fin S.nP, w x * f 0) +
+              ∑ x : Fin S.nP, ∑ e : S.EffectIdx, (w x * f.linear (Pi.single e 1)) * p x e :=
+              Finset.sum_add_distrib
+        _ = f 0 + ∑ x : Fin S.nP, ∑ e : S.EffectIdx,
+              (w x * f.linear (Pi.single e 1)) * p x e := by
+              rw [← Finset.sum_mul, hw_sum, one_mul]
+    rw [heval z wT dP.t₁ hwT_sum hwT_eq,
+        heval hNeg wN dP.xNeg hwN_sum hwN_eq,
+        heval hPos wP dP.xPos hwP_sum hwP_eq]
+    have hsum_coeff :
+        ∑ x : Fin S.nP, ∑ e : S.EffectIdx, coeff x e * p x e =
+          dP.δ * (∑ x : Fin S.nP, ∑ e : S.EffectIdx, wT x * z.linear (Pi.single e 1) * p x e)
+          - (C / 2) * (∑ x : Fin S.nP, ∑ e : S.EffectIdx, wN x * hNeg.linear (Pi.single e 1) * p x e)
+          - (C / 2) * (∑ x : Fin S.nP, ∑ e : S.EffectIdx, wP x * hPos.linear (Pi.single e 1) * p x e) := by
+      dsimp [coeff]
+      simp only [sub_mul, Finset.sum_sub_distrib, Finset.mul_sum]
+      congr 1
+      · congr 1
+        · refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun e _ => by ring
+        · refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun e _ => by ring
+      · refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun e _ => by ring
+    rw [hsum_coeff]
+    dsimp [bound]
+    ring
+
+  refine ⟨coeff, bound, ?_, ?_⟩
+  · -- Part A: Noncontextual upper bound `∀ p ∈ S.NoncontextualSet, ∑ x, ∑ e, coeff x e * p x e ≤ bound`
+    intro p hpNC
+    rw [noncontextual_iff_simplex_factor] at hpNC
+    rcases hpNC with ⟨Λ, μ, ξ, hμ, hξ, hp_eq⟩
+    let Φ : S.prepQuot →ᵃ[ℝ] (S.EffectIdx → ℝ) :=
+      { toFun := fun s => ∑ l : Fin Λ, μ s l • ξ l
+        linear :=
+          { toFun := fun v => ∑ l : Fin Λ, μ.linear v l • ξ l
+            map_add' := fun u v => by
+              simp only [map_add, Pi.add_apply, add_smul, Finset.sum_add_distrib]
+            map_smul' := fun r v => by
+              simp only [map_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply, mul_smul,
+                Finset.smul_sum] }
         map_vadd' := fun s v => by
-          have h := congr_fun (μ.map_vadd s v) l
-          simpa [vadd_eq_add] using h }
-    have h1 := affineMap_apply_comb μl (by ring : dP.δ + (1 - dP.δ) = 1) dP.t₁ dP.t₂
-    have h2 := affineMap_apply_comb μl (by norm_num : (1 / 2 : ℝ) + 1 / 2 = 1) dP.xNeg dP.xPos
-    rw [dP.conv_eq] at h1
-    change dP.δ * μl dP.t₁ + (1 - dP.δ) * μl dP.t₂ =
-      (1 / 2 : ℝ) * μl dP.xNeg + (1 / 2 : ℝ) * μl dP.xPos
-    linarith
-  have hμ_ineq : ∀ l : Fin Λ,
-      dP.δ * μ dP.t₁ l ≤ (1 / 2 : ℝ) * μ dP.xNeg l + (1 / 2 : ℝ) * μ dP.xPos l := by
-    intro l
-    have h2nn : 0 ≤ (1 - dP.δ) * μ dP.t₂ l :=
-      mul_nonneg (by linarith [dP.δ_lt_one]) ((hμ dP.t₂ dP.t₂_mem).1 l)
-    linarith [hμ_comb l]
-  have hNC_bound :
-      dP.δ * z (Φ dP.t₁) ≤ (C / 2) * hNeg (Φ dP.xNeg) + (C / 2) * hPos (Φ dP.xPos) := by
-    have hz_t₁ : z (Φ dP.t₁) = ∑ l : Fin Λ, μ dP.t₁ l * z (ξ l) :=
-      affineMap_sum_smul (hμ dP.t₁ dP.t₁_mem).2 z
-    have hhN_xN : hNeg (Φ dP.xNeg) = ∑ l : Fin Λ, μ dP.xNeg l * hNeg (ξ l) :=
-      affineMap_sum_smul (hμ dP.xNeg dP.xNeg_mem).2 hNeg
-    have hhP_xP : hPos (Φ dP.xPos) = ∑ l : Fin Λ, μ dP.xPos l * hPos (ξ l) :=
-      affineMap_sum_smul (hμ dP.xPos dP.xPos_mem).2 hPos
-    rw [hz_t₁, hhN_xN, hhP_xP, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum,
-      ← Finset.sum_add_distrib]
-    refine Finset.sum_le_sum fun l _ => ?_
-    have hμt₁_nn : 0 ≤ dP.δ * μ dP.t₁ l :=
-      mul_nonneg dP.δ_pos.le ((hμ dP.t₁ dP.t₁_mem).1 l)
-    have hμxN_nn : 0 ≤ μ dP.xNeg l := (hμ dP.xNeg dP.xNeg_mem).1 l
-    have hμxP_nn : 0 ≤ μ dP.xPos l := (hμ dP.xPos dP.xPos_mem).1 l
-    have h1 : dP.δ * (μ dP.t₁ l * z (ξ l)) ≤ (dP.δ * μ dP.t₁ l) * |z (ξ l)| := by
-      have := mul_le_mul_of_nonneg_left (le_abs_self (z (ξ l))) hμt₁_nn
+          simp only [vadd_eq_add, LinearMap.coe_mk, AddHom.coe_mk]
+          have hμ_add : μ (v + s) = μ.linear v + μ s := by
+            simpa [vadd_eq_add] using μ.map_vadd s v
+          rw [hμ_add]
+          simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib] }
+    have hΦ_prep : ∀ x, Φ (S.prepVec x) = p x := by
+      intro x; ext e
+      change (∑ l : Fin Λ, μ (S.prepVec x) l • ξ l) e = p x e
+      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+      exact (hp_eq x e).symm
+    have hμ_comb : ∀ l : Fin Λ,
+        dP.δ * μ dP.t₁ l + (1 - dP.δ) * μ dP.t₂ l =
+          (1 / 2 : ℝ) * μ dP.xNeg l + (1 / 2 : ℝ) * μ dP.xPos l := by
+      intro l
+      let μl : S.prepQuot →ᵃ[ℝ] ℝ :=
+        { toFun := fun s => μ s l
+          linear := (LinearMap.proj l).comp μ.linear
+          map_vadd' := fun s v => by
+            have h := congr_fun (μ.map_vadd s v) l
+            simpa [vadd_eq_add] using h }
+      have h1 := affineMap_apply_comb μl (by ring : dP.δ + (1 - dP.δ) = 1) dP.t₁ dP.t₂
+      have h2 := affineMap_apply_comb μl (by norm_num : (1 / 2 : ℝ) + 1 / 2 = 1) dP.xNeg dP.xPos
+      rw [dP.conv_eq] at h1
+      change dP.δ * μl dP.t₁ + (1 - dP.δ) * μl dP.t₂ =
+        (1 / 2 : ℝ) * μl dP.xNeg + (1 / 2 : ℝ) * μl dP.xPos
       linarith
-    have h2 : (dP.δ * μ dP.t₁ l) * |z (ξ l)| ≤
-        ((1 / 2 : ℝ) * μ dP.xNeg l + (1 / 2 : ℝ) * μ dP.xPos l) * |z (ξ l)| :=
-      mul_le_mul_of_nonneg_right (hμ_ineq l) (abs_nonneg _)
-    have h3 : (1 / 2 : ℝ) * μ dP.xNeg l * |z (ξ l)| ≤ (C / 2) * (μ dP.xNeg l * hNeg (ξ l)) := by
-      have := mul_le_mul_of_nonneg_left (hz_le_hNeg (ξ l) (hξ l)) hμxN_nn
+    have hμ_ineq : ∀ l : Fin Λ,
+        dP.δ * μ dP.t₁ l ≤ (1 / 2 : ℝ) * μ dP.xNeg l + (1 / 2 : ℝ) * μ dP.xPos l := by
+      intro l
+      have hnn : 0 ≤ (1 - dP.δ) * μ dP.t₂ l :=
+        mul_nonneg (by linarith [dP.δ_lt_one]) ((hμ dP.t₂ dP.t₂_mem).1 l)
+      linarith [hμ_comb l]
+    have hNC_bound :
+        dP.δ * z (Φ dP.t₁) ≤ (C / 2) * hNeg (Φ dP.xNeg) + (C / 2) * hPos (Φ dP.xPos) := by
+      have hz_t₁ : z (Φ dP.t₁) = ∑ l : Fin Λ, μ dP.t₁ l * z (ξ l) := by
+        simpa [Φ, smul_eq_mul] using
+          affineMap_sum_smul (hμ dP.t₁ dP.t₁_mem).2 z
+      have hhN_xN : hNeg (Φ dP.xNeg) = ∑ l : Fin Λ, μ dP.xNeg l * hNeg (ξ l) := by
+        simpa [Φ, smul_eq_mul] using
+          affineMap_sum_smul (hμ dP.xNeg dP.xNeg_mem).2 hNeg
+      have hhP_xP : hPos (Φ dP.xPos) = ∑ l : Fin Λ, μ dP.xPos l * hPos (ξ l) := by
+        simpa [Φ, smul_eq_mul] using
+          affineMap_sum_smul (hμ dP.xPos dP.xPos_mem).2 hPos
+      rw [hz_t₁, hhN_xN, hhP_xP, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum,
+        ← Finset.sum_add_distrib]
+      refine Finset.sum_le_sum fun l _ => ?_
+      have hμt₁_nn : 0 ≤ dP.δ * μ dP.t₁ l :=
+        mul_nonneg dP.δ_pos.le ((hμ dP.t₁ dP.t₁_mem).1 l)
+      have hμxN_nn : 0 ≤ μ dP.xNeg l := (hμ dP.xNeg dP.xNeg_mem).1 l
+      have hμxP_nn : 0 ≤ μ dP.xPos l := (hμ dP.xPos dP.xPos_mem).1 l
+      have h1 : dP.δ * (μ dP.t₁ l * z (ξ l)) ≤ (dP.δ * μ dP.t₁ l) * |z (ξ l)| := by
+        have := mul_le_mul_of_nonneg_left (le_abs_self (z (ξ l))) hμt₁_nn
+        linarith
+      have h2 : (dP.δ * μ dP.t₁ l) * |z (ξ l)| ≤
+          ((1 / 2 : ℝ) * μ dP.xNeg l + (1 / 2 : ℝ) * μ dP.xPos l) * |z (ξ l)| :=
+        mul_le_mul_of_nonneg_right (hμ_ineq l) (abs_nonneg _)
+      have h3 : (1 / 2 : ℝ) * μ dP.xNeg l * |z (ξ l)| ≤ (C / 2) * (μ dP.xNeg l * hNeg (ξ l)) := by
+        have := mul_le_mul_of_nonneg_left (hz_le_hNeg (ξ l) (hξ l)) hμxN_nn
+        linarith
+      have h4 : (1 / 2 : ℝ) * μ dP.xPos l * |z (ξ l)| ≤ (C / 2) * (μ dP.xPos l * hPos (ξ l)) := by
+        have := mul_le_mul_of_nonneg_left (hz_le_hPos (ξ l) (hξ l)) hμxP_nn
+        linarith
       linarith
-    have h4 : (1 / 2 : ℝ) * μ dP.xPos l * |z (ξ l)| ≤ (C / 2) * (μ dP.xPos l * hPos (ξ l)) := by
-      have := mul_le_mul_of_nonneg_left (hz_le_hPos (ξ l) (hξ l)) hμxP_nn
+    linarith [hlin_eval p Φ hΦ_prep]
+  · -- Part B: Real-qubit witness `p_τ = (β τ) ∘ α` strictly violating `bound`
+    let p : S.Behavior := fun x => β τ (α (S.prepVec x))
+    rcases disk_factor_mem_real_qubit S α (β τ) hα_maps (hβ_maps τ hτ_pos hτ_lt1) with
+      ⟨ρ, E, hρ_psd, hρ_tr, hρ_eq, hρ_real, hE_psd, hE_sum, hE_eq, hE_real, hborn⟩
+    refine ⟨p, ρ, E, hρ_psd, hρ_tr, hρ_eq, hρ_real, hE_psd, hE_sum, hE_eq, hE_real, hborn, ?_⟩
+    have hXmQ : dQ.X mQ = 0 := by
+      rw [affineMap_apply_comb dQ.X (by norm_num) dQ.xNeg dQ.xPos, dQ.X_xNeg, dQ.X_xPos]; ring
+    have hXhalf : dQ.X.linear dQ_half = 1 := by
+      dsimp [dQ_half]
+      rw [map_smul, smul_eq_mul, ← affineMap_apply_sub, dQ.X_xPos, dQ.X_xNeg]; ring
+    have hNeg_eval : hNeg (((β τ).comp α) dP.xNeg) = τ := by
+      rw [AffineMap.comp_apply, hα_xNeg]
+      change 1 + dQ.X (mQ + ((1 - τ) * (-1)) • dQ_half + (c * Real.sqrt τ * 0) • vQ) = τ
+      rw [affineMap_apply_add, affineMap_apply_add,
+        map_smul dQ.X.linear ((1 - τ) * (-1)) dQ_half,
+        map_smul dQ.X.linear (c * Real.sqrt τ * 0) vQ, smul_eq_mul, smul_eq_mul, hXmQ, hXhalf]
+      ring
+    have hPos_eval : hPos (((β τ).comp α) dP.xPos) = τ := by
+      rw [AffineMap.comp_apply, hα_xPos]
+      change 1 - dQ.X (mQ + ((1 - τ) * 1) • dQ_half + (c * Real.sqrt τ * 0) • vQ) = τ
+      rw [affineMap_apply_add, affineMap_apply_add,
+        map_smul dQ.X.linear ((1 - τ) * 1) dQ_half,
+        map_smul dQ.X.linear (c * Real.sqrt τ * 0) vQ, smul_eq_mul, smul_eq_mul, hXmQ, hXhalf]
+      ring
+    have hz_xNeg : z dQ.xNeg = 0 := dQ.Y_eq_zero dQ.xNeg (Or.inl ⟨dQ.xNeg_mem, dQ.X_xNeg⟩)
+    have hz_xPos : z dQ.xPos = 0 := dQ.Y_eq_zero dQ.xPos (Or.inr ⟨dQ.xPos_mem, dQ.X_xPos⟩)
+    have hz_mQ : z mQ = 0 := by
+      rw [affineMap_apply_comb z (by norm_num) dQ.xNeg dQ.xPos, hz_xNeg, hz_xPos]; ring
+    have hz_half : z.linear dQ_half = 0 := by
+      dsimp [dQ_half]
+      rw [map_smul, smul_eq_mul, ← affineMap_apply_sub, hz_xPos, hz_xNeg]; ring
+    have hz_vQ : z.linear vQ = 1 := by
+      dsimp [vQ]
+      rw [← affineMap_apply_sub, dQ.Y_t₁, hz_mQ]; ring
+    have hz_eval : z (((β τ).comp α) dP.t₁) = c * η₁ * Real.sqrt τ := by
+      rw [AffineMap.comp_apply, hα_t₁]
+      change z (mQ + ((1 - τ) * dP.X dP.t₁) • dQ_half + (c * Real.sqrt τ * η₁) • vQ) = _
+      rw [affineMap_apply_add, affineMap_apply_add,
+        map_smul z.linear ((1 - τ) * dP.X dP.t₁) dQ_half,
+        map_smul z.linear (c * Real.sqrt τ * η₁) vQ, smul_eq_mul, smul_eq_mul,
+        hz_mQ, hz_half, hz_vQ]
+      ring
+    have hsqrt_le : Real.sqrt τ ≤ dP.δ * c * η₁ / (2 * C) := by
+      have hτ_le : τ ≤ (dP.δ * c * η₁ / (2 * C)) ^ 2 := min_le_right _ _
+      calc Real.sqrt τ
+          ≤ Real.sqrt ((dP.δ * c * η₁ / (2 * C)) ^ 2) := Real.sqrt_le_sqrt hτ_le
+        _ = dP.δ * c * η₁ / (2 * C) := Real.sqrt_sq hratio_pos.le
+    have hCsqrt : C * Real.sqrt τ ≤ (dP.δ * c * η₁) / 2 := by
+      have h1 := mul_le_mul_of_nonneg_left hsqrt_le hC_pos.le
+      have h2 : C * (dP.δ * c * η₁ / (2 * C)) = (dP.δ * c * η₁) / 2 := by
+        field_simp [hC_pos.ne']
       linarith
+    have hsqrt_pos : 0 < Real.sqrt τ := Real.sqrt_pos.mpr hτ_pos
+    have hCτ_le : C * τ ≤ ((dP.δ * c * η₁) / 2) * Real.sqrt τ := by
+      have hsq : Real.sqrt τ * Real.sqrt τ = τ := Real.mul_self_sqrt hτ_pos.le
+      calc C * τ = (C * Real.sqrt τ) * Real.sqrt τ := by rw [mul_assoc, hsq]
+        _ ≤ ((dP.δ * c * η₁) / 2) * Real.sqrt τ :=
+            mul_le_mul_of_nonneg_right hCsqrt hsqrt_pos.le
+    have hprod_pos : 0 < dP.δ * c * η₁ * Real.sqrt τ := by
+      have hδ := dP.δ_pos
+      positivity
+    have hev := hlin_eval p ((β τ).comp α) (fun _ => rfl)
+    rw [hz_eval, hNeg_eval, hPos_eval] at hev
     linarith
 
-  -- Evaluate `z (Φ dP.t₁)`, `hNeg (Φ dP.xNeg)`, and `hPos (Φ dP.xPos)` on the qubit map `β τ ∘ α`
-  have hXmQ : dQ.X mQ = 0 := by
-    rw [affineMap_apply_comb dQ.X (by norm_num) dQ.xNeg dQ.xPos, dQ.X_xNeg, dQ.X_xPos]; ring
-  have hXhalf : dQ.X.linear dQ_half = 1 := by
-    dsimp [dQ_half]
-    rw [map_smul, smul_eq_mul, ← affineMap_apply_sub, dQ.X_xPos, dQ.X_xNeg]; ring
-  have hNeg_eval : hNeg (Φ dP.xNeg) = τ := by
-    rw [hΦ_eq dP.xNeg dP.xNeg_mem, hα_xNeg]
-    change 1 + dQ.X (mQ + ((1 - τ) * (-1)) • dQ_half + (c * Real.sqrt τ * 0) • vQ) = τ
-    rw [affineMap_apply_add, affineMap_apply_add,
-      map_smul dQ.X.linear ((1 - τ) * (-1)) dQ_half,
-      map_smul dQ.X.linear (c * Real.sqrt τ * 0) vQ, smul_eq_mul, smul_eq_mul, hXmQ, hXhalf]
-    ring
-  have hPos_eval : hPos (Φ dP.xPos) = τ := by
-    rw [hΦ_eq dP.xPos dP.xPos_mem, hα_xPos]
-    change 1 - dQ.X (mQ + ((1 - τ) * 1) • dQ_half + (c * Real.sqrt τ * 0) • vQ) = τ
-    rw [affineMap_apply_add, affineMap_apply_add,
-      map_smul dQ.X.linear ((1 - τ) * 1) dQ_half,
-      map_smul dQ.X.linear (c * Real.sqrt τ * 0) vQ, smul_eq_mul, smul_eq_mul, hXmQ, hXhalf]
-    ring
-  have hz_xNeg : z dQ.xNeg = 0 := dQ.Y_eq_zero dQ.xNeg (Or.inl ⟨dQ.xNeg_mem, dQ.X_xNeg⟩)
-  have hz_xPos : z dQ.xPos = 0 := dQ.Y_eq_zero dQ.xPos (Or.inr ⟨dQ.xPos_mem, dQ.X_xPos⟩)
-  have hz_mQ : z mQ = 0 := by
-    rw [affineMap_apply_comb z (by norm_num) dQ.xNeg dQ.xPos, hz_xNeg, hz_xPos]; ring
-  have hz_half : z.linear dQ_half = 0 := by
-    dsimp [dQ_half]
-    rw [map_smul, smul_eq_mul, ← affineMap_apply_sub, hz_xPos, hz_xNeg]; ring
-  have hz_vQ : z.linear vQ = 1 := by
-    dsimp [vQ]
-    rw [← affineMap_apply_sub, dQ.Y_t₁, hz_mQ]; ring
-  have hz_eval : z (Φ dP.t₁) = c * η₁ * Real.sqrt τ := by
-    rw [hΦ_eq dP.t₁ dP.t₁_mem, hα_t₁]
-    change z (mQ + ((1 - τ) * dP.X dP.t₁) • dQ_half + (c * Real.sqrt τ * η₁) • vQ) = _
-    rw [affineMap_apply_add, affineMap_apply_add,
-      map_smul z.linear ((1 - τ) * dP.X dP.t₁) dQ_half,
-      map_smul z.linear (c * Real.sqrt τ * η₁) vQ, smul_eq_mul, smul_eq_mul,
-      hz_mQ, hz_half, hz_vQ]
-    ring
+/-- Explicit linear noncontextuality inequality separating a single-qubit behaviour from
+`S.NoncontextualSet` whenever `Ξ_M` is nonempty and neither `Σ_P` nor `Ξ_M` is a simplex. -/
+theorem non_simplex_implies_linear_nc_witness (S : ContextualityScenario)
+    (hXi : S.XiM.Nonempty)
+    (hP : ¬ IsGeometricSimplex S.SigmaP)
+    (hQ : ¬ IsGeometricSimplex S.XiM) :
+    ∃ (c : Fin S.nP → S.EffectIdx → ℝ) (b : ℝ),
+      (∀ p ∈ S.NoncontextualSet, ∑ x, ∑ e, c x e * p x e ≤ b) ∧
+      ∃ p ∈ S.QubitSet, b < ∑ x, ∑ e, c x e * p x e := by
+  rcases non_simplex_implies_real_qubit_linear_witness S hXi hP hQ with
+    ⟨c, b, hNC, p, ρ, E, hρ_psd, hρ_tr, hρ_eq, _, hE_psd, hE_sum, hE_eq, _, hborn, hviol⟩
+  exact ⟨c, b, hNC, p, ⟨by norm_num, ρ, E, hρ_psd, hρ_tr, hρ_eq, hE_psd, hE_sum, hE_eq, hborn⟩,
+    hviol⟩
 
-  -- Derive the strict contradiction `δ c η₁ √τ ≤ C τ < δ c η₁ √τ`
-  rw [hz_eval, hNeg_eval, hPos_eval] at hNC_bound
-  have hsqrt_le : Real.sqrt τ ≤ dP.δ * c * η₁ / (2 * C) := by
-    have hτ_le : τ ≤ (dP.δ * c * η₁ / (2 * C)) ^ 2 := min_le_right _ _
-    calc Real.sqrt τ
-        ≤ Real.sqrt ((dP.δ * c * η₁ / (2 * C)) ^ 2) := Real.sqrt_le_sqrt hτ_le
-      _ = dP.δ * c * η₁ / (2 * C) := Real.sqrt_sq hratio_pos.le
-  have hCsqrt : C * Real.sqrt τ ≤ (dP.δ * c * η₁) / 2 := by
-    have h1 := mul_le_mul_of_nonneg_left hsqrt_le hC_pos.le
-    have h2 : C * (dP.δ * c * η₁ / (2 * C)) = (dP.δ * c * η₁) / 2 := by
-      field_simp [hC_pos.ne']
-    linarith
-  have hsqrt_pos : 0 < Real.sqrt τ := Real.sqrt_pos.mpr hτ_pos
-  have hCτ_le : C * τ ≤ ((dP.δ * c * η₁) / 2) * Real.sqrt τ := by
-    have hsq : Real.sqrt τ * Real.sqrt τ = τ := Real.mul_self_sqrt hτ_pos.le
-    calc C * τ = (C * Real.sqrt τ) * Real.sqrt τ := by rw [mul_assoc, hsq]
-      _ ≤ ((dP.δ * c * η₁) / 2) * Real.sqrt τ :=
-          mul_le_mul_of_nonneg_right hCsqrt hsqrt_pos.le
-  have hprod_pos : 0 < dP.δ * c * η₁ * Real.sqrt τ := by
-    have hδ := dP.δ_pos
-    positivity
-  linarith
+/-- **Core Constructive Separation:** if `Ξ_M` is nonempty and neither `Σ_P` nor `Ξ_M` is a
+geometric simplex, then `S` admits a single-qubit behaviour outside `S.NoncontextualSet`. -/
+theorem non_simplex_implies_qubit_contextual (S : ContextualityScenario)
+    (hXi : S.XiM.Nonempty)
+    (hP : ¬ IsGeometricSimplex S.SigmaP)
+    (hQ : ¬ IsGeometricSimplex S.XiM) :
+    ∃ p ∈ S.QubitSet, p ∉ S.NoncontextualSet := by
+  rcases non_simplex_implies_linear_nc_witness S hXi hP hQ with ⟨c, b, hNC, p, hpQ, hviol⟩
+  exact ⟨p, hpQ, fun hpNC => not_lt_of_ge (hNC p hpNC) hviol⟩
 
 /-! ### 3. Main Theorem: Complete Resolution of OpenContexts Problem #36 (Theorem 1) -/
 

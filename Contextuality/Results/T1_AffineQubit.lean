@@ -456,14 +456,29 @@ lemma rebitMat_one : rebitMat 1 0 0 = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [rebitMat]
 
+lemma rebitMat_real_symm (c a b : ℝ) (i j : Fin 2) :
+    (rebitMat c a b i j).im = 0 ∧ rebitMat c a b i j = rebitMat c a b j i := by
+  fin_cases i <;> fin_cases j <;> simp [rebitMat]
+
 /-- Any behaviour factoring affinely through the closed unit disk `D₂` is realisable on a single
-real qubit (`S.QubitSet`). -/
-theorem disk_factor_mem_qubitSet (S : ContextualityScenario)
+real qubit: the density operators `ρ x` and POVM effects `E e` are real symmetric `2 × 2`
+positive semidefinite matrices satisfying all operational equivalences as exact operator identities. -/
+theorem disk_factor_mem_real_qubit (S : ContextualityScenario)
     (α : S.prepQuot →ᵃ[ℝ] (ℝ × ℝ))
     (β : (ℝ × ℝ) →ᵃ[ℝ] (S.EffectIdx → ℝ))
     (hα : Set.MapsTo α S.SigmaP unitDisk)
     (hβ : Set.MapsTo β unitDisk S.XiM) :
-    (fun x => β (α (S.prepVec x))) ∈ S.QubitSet := by
+    ∃ (ρ : Fin S.nP → Matrix (Fin 2) (Fin 2) ℂ)
+      (E : S.EffectIdx → Matrix (Fin 2) (Fin 2) ℂ),
+      (∀ x, (ρ x).PosSemidef) ∧
+      (∀ x, (ρ x).trace = 1) ∧
+      (∀ r, ∑ x, (S.eqP r x : ℂ) • ρ x = 0) ∧
+      (∀ x i j, (ρ x i j).im = 0 ∧ ρ x i j = ρ x j i) ∧
+      (∀ e, (E e).PosSemidef) ∧
+      (∀ y, ∑ b : Fin (S.o y), E ⟨y, b⟩ = 1) ∧
+      (∀ s, ∑ e, (S.eqM s e : ℂ) • E e = 0) ∧
+      (∀ e i j, (E e i j).im = 0 ∧ E e i j = E e j i) ∧
+      (∀ x e, ((β (α (S.prepVec x)) e : ℝ) : ℂ) = ((ρ x) * (E e)).trace) := by
   let u : Fin S.nP → ℝ := fun x => (α (S.prepVec x)).1
   let w : Fin S.nP → ℝ := fun x => (α (S.prepVec x)).2
   let c : S.EffectIdx → ℝ := fun e => β (0, 0) e
@@ -486,10 +501,10 @@ theorem disk_factor_mem_qubitSet (S : ContextualityScenario)
   have h00 : ((0 : ℝ), (0 : ℝ)) ∈ unitDisk := zero_mem_unitDisk
   have h10 : ((1 : ℝ), (0 : ℝ)) ∈ unitDisk := by simp [unitDisk]
   have h01 : ((0 : ℝ), (1 : ℝ)) ∈ unitDisk := by simp [unitDisk]
-  refine ⟨by norm_num,
-    fun x => rebitMat (1 / 2) (u x / 2) (w x / 2),
+  refine ⟨fun x => rebitMat (1 / 2) (u x / 2) (w x / 2),
     fun e => rebitMat (c e) (a e) (b e),
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    ?_, ?_, ?_, fun x i j => rebitMat_real_symm _ _ _ i j,
+    ?_, ?_, ?_, fun e i j => rebitMat_real_symm _ _ _ i j, ?_⟩
   · intro x
     have hx : α (S.prepVec x) ∈ unitDisk :=
       hα (subset_convexHull ℝ (Set.range S.prepVec) (Set.mem_range_self x))
@@ -607,6 +622,18 @@ theorem disk_factor_mem_qubitSet (S : ContextualityScenario)
     congr 1
     dsimp [u, w]
     ring
+
+/-- Any behaviour factoring affinely through the closed unit disk `D₂` is realisable on a single
+qubit (`S.QubitSet`). -/
+theorem disk_factor_mem_qubitSet (S : ContextualityScenario)
+    (α : S.prepQuot →ᵃ[ℝ] (ℝ × ℝ))
+    (β : (ℝ × ℝ) →ᵃ[ℝ] (S.EffectIdx → ℝ))
+    (hα : Set.MapsTo α S.SigmaP unitDisk)
+    (hβ : Set.MapsTo β unitDisk S.XiM) :
+    (fun x => β (α (S.prepVec x))) ∈ S.QubitSet := by
+  rcases disk_factor_mem_real_qubit S α β hα hβ with
+    ⟨ρ, E, hρ_psd, hρ_tr, hρ_eq, _, hE_psd, hE_sum, hE_eq, _, hborn⟩
+  exact ⟨by norm_num, ρ, E, hρ_psd, hρ_tr, hρ_eq, hE_psd, hE_sum, hE_eq, hborn⟩
 
 /-! ### 5. Sufficiency direction: `Ξ_M = ∅` or simplex implies `NC(𝕊) = C(𝕊)` -/
 

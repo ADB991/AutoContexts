@@ -2,9 +2,17 @@
 
 Formalises our complete resolution of [OpenContexts Problem #36](https://www.open-contexts.com/problems/which-scenarios-do-not-admit-contextuality-at-all) (*Which scenarios do not admit contextuality at all?*). Full mathematical proof: `source/proof.md`. Independent numerical verification: `scripts/verify_controls.py`.
 
-## Audit-layer definitions (`Contextuality/Scenario/Defs.lean`)
+## Audit-layer definitions (~212 lines total)
 
-Keep this file short, direct, and self-evident so a physicist can audit every definition by reading:
+Every load-bearing definition appearing in the exported statements of Theorems 1–2 and Lemma 1 lives in four short locations for human audit:
+1. `Contextuality/Scenario/Defs.lean` (126 lines): D1–D5 (`ContextualityScenario`, `OperationalSet`, `NoncontextualSet`, `QuantumSetOfDim`, `QuantumSet`, `QubitSet`, `SigmaP`, `XiM`).
+2. `Contextuality/Math/PolytopeDefs.lean` (49 lines): D6 (`IsVPolytope`, `IsGeometricSimplex`, `unitDisk`).
+3. `Contextuality/Results/T4_DirectCriterion.lean:375–405` (~30 lines): the Theorem 2 effect-space definitions (`effectRelSubspace`, `nullEffects`, `nullSpan`, `effectQuot`, `effectClass`, `unitEffect`).
+4. `Contextuality/Math/PolytopeFaces.lean:790–796` (~7 lines): the Lemma 1 face definitions (`IsPolytopeFace`, `minimalFace`).
+
+Scope note on formalised vs unformalised extensions: `QuantumSet` uses finite-dimensional `Matrix (Fin d) (Fin d) ℂ` and `NoncontextualSet` uses finite ontic spaces `Fin Λ`. Both extend to arbitrary (including infinite-dimensional) Hilbert spaces and arbitrary measurable ontic spaces by the two short unformalised arguments recorded in `source/proof.md` §6.
+
+Definitions D1–D6:
 
 - **D1 (`ContextualityScenario`):** A finite prepare-and-measure scenario consisting of:
   - `nP : ℕ` (`hnP : 0 < nP`) preparations indexed by `Fin nP`;
@@ -60,7 +68,7 @@ Keep this file short, direct, and self-evident so a physicist can audit every de
 - Triangle (2-simplex): satisfies `IsGeometricSimplex`, confirming non-simpliciality hypothesis is necessary.
 
 ### T3 — Main Theorem: Resolution of Problem #36 (`Contextuality/Results/T3_MainTheorem.lean`)
-1. `non_simplex_implies_qubit_contextual`: assuming `S.XiM.Nonempty`, `¬ IsGeometricSimplex S.SigmaP`, and `¬ IsGeometricSimplex S.XiM`, constructs `α : S.prepQuot →ᵃ[ℝ] (ℝ × ℝ)` into `unitDisk`, `β_τ : (ℝ × ℝ) →ᵃ[ℝ] (EffectIdx S → ℝ)` into `S.XiM` (with `c * √τ` transverse width), and the explicit linear noncontextuality inequality `I(Φ) ≤ 0` for all `Φ ∈ S.NoncontextualSet` with `I(Φ_{τ*}) > 0`, proving `∃ p ∈ S.QubitSet, p ∉ S.NoncontextualSet`.
+1. `non_simplex_implies_real_qubit_linear_witness`, `non_simplex_implies_linear_nc_witness`, and `non_simplex_implies_qubit_contextual`: assuming `S.XiM.Nonempty`, `¬ IsGeometricSimplex S.SigmaP`, and `¬ IsGeometricSimplex S.XiM`, exports an explicit linear noncontextuality inequality `∃ c b, (∀ p ∈ S.NoncontextualSet, ∑ x, ∑ e, c x e * p x e ≤ b)` strictly violated by an explicit single-qubit behaviour realised with **real symmetric** `2 × 2` density operators and POVM effects (`im = 0`, `M i j = M j i`), with `∃ p ∈ S.QubitSet, p ∉ S.NoncontextualSet` as an immediate corollary.
 2. **`main_theorem_problem36` (Theorem 1):** Equivalence of all four conditions:
    `S.NoncontextualSet = S.OperationalSet ↔ S.QuantumSet = S.NoncontextualSet ↔ S.QubitSet ⊆ S.NoncontextualSet ↔ (S.XiM = ∅ ∨ IsGeometricSimplex S.SigmaP ∨ IsGeometricSimplex S.XiM)`.
 
