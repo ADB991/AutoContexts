@@ -38,6 +38,7 @@ Three strictly ordered layers, enforced by `scripts/check.sh`:
 2. Before writing proofs, state the exact Lean theorem signatures and proof route. Never weaken a target silently: if a target is false, needs an extra hypothesis, or has a subtle edge case, that is a finding — report it explicitly with the counterexample or reason.
 3. Prove every control listed in `DESIGN.md` for your target. Never adjust a control to fit a definition.
 4. Before reporting done: run `scripts/check.sh` inside your worktree. It must exit 0 with zero `sorry`, `admit`, `native_decide`, `unsafe`, `implemented_by`, or non-standard axioms (only `propext`, `Classical.choice`, `Quot.sound`).
+5. Commit messages say what was proved. End each with one `Co-Authored-By:` line naming your model: Claude models use their harness's trailer, Gemini 4 Neon uses `Co-Authored-By: Gemini 4 Neon`, with no email. No trailer names Andrea; he is the author. If you open a pull request, its body's first line is `Written by: <model>` (all agents share one GitHub login, so this line is the only record of who wrote it).
 
 ## review (three-question panel)
 
