@@ -3,7 +3,6 @@
 Candidate negative solution to [OpenContexts Problem #43](https://www.open-contexts.com/problems/can-robust-contextuality-always-be-certified-from-a-small-fr) (*Can robust contextuality always be certified from a small fragment of a COPE matrix?*), posed by Farid Shahandeh and Mina Doosti (2 Dec 2026).
 
 - **Full LaTeX paper:** [`writeup/main.pdf`](writeup/main.pdf) ([`writeup/main.tex`](writeup/main.tex))
-- **OpenContexts submission markdown:** [`writeup/submission.md`](writeup/submission.md)
 - **Markdown proof & architectural spec:** [`proof.md`](proof.md), [`DESIGN.md`](DESIGN.md)
 - **Lean 4 modules:** [`Contextuality/Problem43/`](../../Contextuality/Problem43/) (plus [`Math/RademacherHoeffding.lean`](../../Contextuality/Math/RademacherHoeffding.lean) and [`Scenario/COPEDefs.lean`](../../Contextuality/Scenario/COPEDefs.lean))
 - **Independent Python controls:** [`verify_controls.py`](verify_controls.py)
@@ -31,7 +30,7 @@ d_{\mathrm{NC}}(C) := \inf_{D \in \mathcal{N}_C} \max_{j \in \mathcal{P},\, x \i
 
 A **fragment** $`F = (\mathcal{P}_F, \mathcal{M}_F)`$ selects nonempty subsets of preparations and whole measurements, forming the submatrix $`C_F`$ (with classical randomisation still allowed via $`\mathcal{N}_{C_F}`$).
 
-**Question:** Does there exist a universal bivariate polynomial $`q`$ such that every finite COPE matrix $`C`$ with $`\operatorname{rank}(C) = r`$ and $`d_{\mathrm{NC}}(C) \ge \delta > 0`$ admits a fragment $`F`$ satisfying $`|\mathcal{P}_F|, |\mathcal{M}_F| \le q(r, \delta^{-1})`$, $`\operatorname{rank}(C_F) = r`$, and $`d_{\mathrm{NC}}(C_F) \ge \delta/2`$?
+**Question:** Does there exist a universal bivariate polynomial $`q`$ such that every finite COPE matrix $`C`$ with $`\mathrm{rank}(C) = r`$ and $`d_{\mathrm{NC}}(C) \ge \delta > 0`$ admits a fragment $`F`$ satisfying $`|\mathcal{P}_F|, |\mathcal{M}_F| \le q(r, \delta^{-1})`$, $`\mathrm{rank}(C_F) = r`$, and $`d_{\mathrm{NC}}(C_F) \ge \delta/2`$?
 
 **Answer:** **No.**
 
@@ -43,7 +42,7 @@ A **fragment** $`F = (\mathcal{P}_F, \mathcal{M}_F)`$ selects nonempty subsets o
 *(Formalised as `problem43_parametric_gap` in [`T3_FragmentNoncontextual.lean`](../../Contextuality/Problem43/T3_FragmentNoncontextual.lean).)*
 
 For every integer $`d \ge 8`$ and visibility $`s \in [4/d, 1/2]`$, there exists a finite, quantum-realisable (via a Jordan–Wigner Clifford spinor construction in dimension $`2^{\max(1, \lfloor d/2 \rfloor)}`$), extremal-distinct (Assumption 3 of [`arXiv:2512.10000`](https://arxiv.org/abs/2512.10000): distinct extreme preparation columns, distinct measurements up to outcome bijection, and extreme effect rows), binary-outcome ($`\forall x,\, o_x = 2`$) COPE matrix $`C = C^{(d,s)}`$ with all entries in $`[1/4, 3/4]`$ such that:
-1. $`\operatorname{rank}(C) = d + 1`$;
+1. $`\mathrm{rank}(C) = d + 1`$;
 2. $`d_{\mathrm{NC}}(C) \ge \dfrac{s}{2} - \dfrac{512}{961 d} > \dfrac{s}{3}`$;
 3. every rank-$`(d+1)`$ fragment $`F = (\mathcal{P}_F, \mathcal{M}_F)`$ with $`n := |\mathcal{P}_F|`$, $`m := |\mathcal{M}_F|`$ satisfying
 
@@ -65,7 +64,7 @@ Setting $`s = 4/d`$ ($`d \ge 8`$) gives a finite, quantum-realisable, extremal-d
 Consequently, for every universal bivariate polynomial $`q : \mathrm{MvPolynomial}\,(\mathrm{Fin}\,2)\,\mathbb{R}`$, there exist $`C`$ and $`\delta > 0`$ with $`d_{\mathrm{NC}}(C) \ge \delta`$ whose every rank-$`r`$ fragment satisfying $`|\mathcal{P}_F|, |\mathcal{M}_F| \le q(r, \delta^{-1})`$ has $`d_{\mathrm{NC}}(C_F) = 0 < \delta/2`$.
 
 ### Scope & Threshold Notes
-- **Parameter coupling ($`r = \delta^{-1} + 1`$):** Corollary 1 refutes every universal bivariate polynomial $`q(r, \delta^{-1})`$ as asked by Problem #43. At **fixed constant** $`\delta > 0`$, however, this spherical construction does not rule out bounds of the form $`\operatorname{poly}(r)\, e^{O(1/\delta)}`$ (indeed, $`C^{(d, s)}`$ itself admits a contextual sub-sphere fragment of size $`r + e^{O(1/\delta)}`$); the fixed-constant-$`\delta`$ question remains an open follow-up.
+- **Parameter coupling ($`r = \delta^{-1} + 1`$):** Corollary 1 refutes every universal bivariate polynomial $`q(r, \delta^{-1})`$ as asked by Problem #43. At **fixed constant** $`\delta > 0`$, however, this spherical construction does not rule out bounds of the form $`\mathrm{poly}(r)\, e^{O(1/\delta)}`$ (indeed, $`C^{(d, s)}`$ itself admits a contextual sub-sphere fragment of size $`r + e^{O(1/\delta)}`$); the fixed-constant-$`\delta`$ question remains an open follow-up.
 - **Quantitative threshold ($`d \ge 128`$) & existential finiteness:** For $`s = 4/d`$, the exponential bound exceeds $`d + 1`$ starting at $`d = 128`$ ($`\approx 135.06 > 129`$, and $`> 3 \times 10^8`$ at $`d = 256`$). At $`d = 128`$, a $`(1/4)`$-net of $`S^{127}`$ has roughly $`4^{127} \approx 10^{76}`$ points (finite as required, though existential). At smaller $`d`$, the small-fragment theorem is already non-vacuous at smaller $`s`$, certified end-to-end at $`d = 4, s = 1/20`$ by `control_rational_d4_via_small_fragment_theorem`.
 - **Ontic-space cardinality:** Lean formalises finite ontic spaces (`Fin Λ`) directly as posed in Problem #43; the extension of the global lower bound to arbitrary measurable ontic spaces is noted only as an unformalised remark in `writeup/main.tex` (Remark 1).
 

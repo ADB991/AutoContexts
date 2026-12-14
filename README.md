@@ -12,17 +12,17 @@ This repository collects completely autoresearched, Lean 4 + Mathlib (`v4.36.0`)
 
 | Problem | Question | Candidate Answer | Per-Problem Overview | Writeup | Lean Modules | Release Tag | Exported Lean `theorem`s |
 |---|---|---|---|---|---|---|---:|
-| **[#36](https://www.open-contexts.com/problems/which-scenarios-do-not-admit-contextuality-at-all)** | *Which scenarios do not admit contextuality at all?* (Emmanuel Zambrini Cruzeiro) | Complete 6-way characterisation ($\Xi_M = \emptyset$, or $\Sigma_P$ or $\Xi_M$ is a simplex) + real-qubit witness for every remaining scenario (incl. measurable ontic spaces & arbitrary Hilbert spaces) | [`problems/problem36/README.md`](problems/problem36/README.md) | [`main.pdf`](problems/problem36/writeup/main.pdf) | [`Contextuality/Problem36/`](Contextuality/Problem36/) | `open-contexts-36` | 85 |
-| **[#43](https://www.open-contexts.com/problems/can-robust-contextuality-always-be-certified-from-a-small-fr)** | *Can robust contextuality always be certified from a small fragment of a COPE matrix?* (Farid Shahandeh & Mina Doosti) | **No** — finite, quantum-realisable, extremal-distinct, binary-outcome spherical COPE matrices of rank $r = d + 1$ with $d_{\mathrm{NC}}(C) \ge \delta = 1/d$ whose every contextual rank-$r$ fragment requires size $\exp(\Omega(\delta^{-1}))$ along $r = \delta^{-1} + 1$, refuting every universal bivariate polynomial $q(r, \delta^{-1})$ | [`problems/problem43/README.md`](problems/problem43/README.md) | [`main.pdf`](problems/problem43/writeup/main.pdf) | [`Contextuality/Problem43/`](Contextuality/Problem43/) | `open-contexts-43` | 49 |
+| **[#36](https://www.open-contexts.com/problems/which-scenarios-do-not-admit-contextuality-at-all)** | *Which scenarios do not admit contextuality at all?* (Emmanuel Zambrini Cruzeiro) | Complete 6-way characterisation ($`\Xi_M = \emptyset`$, or $`\Sigma_P`$ or $`\Xi_M`$ is a simplex) + real-qubit witness for every remaining scenario (incl. measurable ontic spaces & arbitrary Hilbert spaces) | [`problems/problem36/README.md`](problems/problem36/README.md) | [`main.pdf`](problems/problem36/writeup/main.pdf) | [`Contextuality/Problem36/`](Contextuality/Problem36/) | `open-contexts-36` | 85 |
+| **[#43](https://www.open-contexts.com/problems/can-robust-contextuality-always-be-certified-from-a-small-fr)** | *Can robust contextuality always be certified from a small fragment of a COPE matrix?* (Farid Shahandeh & Mina Doosti) | **No** — finite, quantum-realisable, extremal-distinct, binary-outcome spherical COPE matrices of rank $`r = d + 1`$ with $`d_{\mathrm{NC}}(C) \ge \delta = 1/d`$ whose every contextual rank-$`r`$ fragment requires size $`\exp(\Omega(\delta^{-1}))`$ along $`r = \delta^{-1} + 1`$, refuting every universal bivariate polynomial $`q(r, \delta^{-1})`$ | [`problems/problem43/README.md`](problems/problem43/README.md) | [`main.pdf`](problems/problem43/writeup/main.pdf) | [`Contextuality/Problem43/`](Contextuality/Problem43/) | `open-contexts-43` | 49 |
 
 ---
 
 ## Workflow & Quality Gates
 
 Each problem follows a multi-stage autoresearch and formalisation pipeline (see [`AGENTS.md`](AGENTS.md)):
-1. **Proof discovery & independent Python cross-checks:** Construct the mathematical proof, stress-test edge cases, and write pure-Python (`fractions.Fraction`) verification scripts for concrete controls.
-2. **Layered Lean 4 formalisation:** Separate pure mathematics (`Contextuality/Math/`), proof-free human-auditable specifications (`Contextuality/Scenario/`), and isolated problem proofs (`Contextuality/Problem<N>/`), developed in parallel worktrees with independent 3-role judge panels (statement faithfulness, vacuity/circularity, controls/conventions).
-3. **Adversarial cross-model review & prose-to-Lean tracing:** Independent multi-round review by Claude Opus 5.5 checking the math by hand, comparing Lean definitions against the OpenContexts problem statements, verifying controls independently, and tracing the LaTeX writeup step-by-step against the Lean declarations.
+1. **Proof discovery & independent Python cross-checks (Gemini 4 Neon):** Construct the mathematical proof, stress-test edge cases, and write pure-Python (`fractions.Fraction`) verification scripts for concrete controls.
+2. **Layered Lean 4 formalisation (Gemini 4 Neon):** Separate pure mathematics (`Contextuality/Math/`), proof-free human-auditable specifications (`Contextuality/Scenario/`), and isolated problem proofs (`Contextuality/Problem<N>/`), developed in parallel worktrees with independent Gemini 4 Neon 3-role judge panels (statement faithfulness, vacuity/circularity, controls/conventions).
+3. **Adversarial cross-model review & prose-to-Lean tracing (Claude Opus 5.5):** Independent multi-round review checking the math by hand, comparing Lean definitions against the OpenContexts problem statements, verifying controls independently, and tracing the LaTeX writeup step-by-step against the Lean declarations.
 4. **Mechanical kernel gate (`./scripts/check.sh`):** Enforces zero `sorry`/`admit`/`axiom`/`native_decide`/`debug.skipKernelTC`/unsafe constructs, strict per-token layer and cross-problem isolation (blocking bare root imports), a zero-warning `lake build`, and Lean `#print axioms` checks confirming every exported `theorem` declaration depends exclusively on `[propext, Classical.choice, Quot.sound]`.
 
 ---
@@ -66,7 +66,7 @@ AutoContexts/
 │       ├── DESIGN.md
 │       ├── proof.md
 │       ├── verify_controls.py
-│       └── writeup/{main.tex, main.pdf, submission.md}
+│       └── writeup/{main.tex, main.pdf}
 ├── scripts/
 │   ├── check.sh                               # Mechanical gate: forbidden constructs, layers, 0 warnings, axiom checks
 │   ├── Audit.lean                             # #print axioms for all 134 exported theorem declarations
