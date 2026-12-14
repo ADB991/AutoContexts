@@ -943,9 +943,13 @@ private lemma rationalD4_ker_AT {η : rationalD4COPE.RowIdx → ℝ}
   exact congr_fun hηCR r
 
 /-- **Control 1 (`rational_d4_fragment_control`):**
-The exact rational `d = 4`, `nP = 6`, `nM = 6`, `s = 1/20` COPE matrix on `S³` has
-`rank = 5`, belongs to its own noncontextual comparison class (via the 16-element Rademacher
-factorisation), has `dNC = 0`, and is quantum realisable (in dimension `2 ^ 2 = 4`). -/
+Standalone explicit-factorisation control for the exact rational `d = 4`, `nP = 6`, `nM = 6`,
+`s = 1/20` COPE matrix on `S³`: proves `rank = 5`, constructs an explicit 16-element Rademacher
+factorisation witnessing `rationalD4COPE.entry ∈ rationalD4COPE.NoncontextualClass` and `dNC = 0`,
+and proves quantum realisability in dimension `2 ^ 2 = 4`. (For the complementary end-to-end
+control embedding `rationalD4COPE` as a strict `6 × 6` fragment of a `7 × 7` spherical COPE matrix
+and deriving `dNC = 0` via `sphericalCOPE_small_fragment_noncontextual`, see
+`control_rational_d4_via_small_fragment_theorem` in `T3_FragmentNoncontextual.lean`.) -/
 theorem rational_d4_fragment_control :
     rationalD4COPE.rank = 5 ∧
     rationalD4COPE.entry ∈ rationalD4COPE.NoncontextualClass ∧

@@ -12,11 +12,13 @@ The **noncontextual comparison class** $\mathcal{N}_C$ consists of all matrices 
 
 $$\ker C \subseteq \ker P', \qquad \ker C^{\mathsf{T}} \subseteq \ker (R')^{\mathsf{T}}.$$
 
+*(Remark on ontic-space cardinality: Problem #43 defines $\mathcal{N}_C$ via nonnegative matrix factorisations with unrestricted finite inner dimension, and as noted in footnote 9 of Shahandeh–Yianni–Doosti (`arXiv:2512.10000`), arbitrary measurable/infinite linear ontic models are limits of finite ones. In our proof of Step 2, the geometric norm bounds hold pointwise for each ontic state $\lambda$, so the lower bound on $d_{\mathrm{NC}}(C)$ carries over verbatim to integral mixtures over arbitrary measurable ontic spaces.)*
+
 The **noncontextual deviation** of $C$ is
 
 $$d_{\mathrm{NC}}(C) := \inf_{D \in \mathcal{N}_C} \max_{j \in \mathcal{P},\, x \in \mathcal{M}} \frac{1}{2} \sum_{k \in \mathcal{K}_x} \bigl| C_{(k,x), j} - D_{(k,x), j} \bigr|.$$
 
-A **fragment** $F = (\mathcal{P}_F, \mathcal{M}_F)$ selects nonempty subsets $\mathcal{P}_F \subseteq \mathcal{P}$ and $\mathcal{M}_F \subseteq \mathcal{M}$ (retaining all outcomes of each selected measurement), forming the submatrix $C_F$ with its own comparison class $\mathcal{N}_{C_F}$ and deviation $d_{\mathrm{NC}}(C_F)$.
+A **fragment** $F = (\mathcal{P}_F, \mathcal{M}_F)$ selects nonempty subsets $\mathcal{P}_F \subseteq \mathcal{P}$ and $\mathcal{M}_F \subseteq \mathcal{M}$ (retaining all outcomes of each selected measurement), forming the submatrix $C_F$ with its own comparison class $\mathcal{N}_{C_F}$ and deviation $d_{\mathrm{NC}}(C_F)$. Classical randomization remains allowed (captured directly by $\mathcal{N}_{C_F}$ via $\ker C_F$ and $\ker C_F^{\mathsf{T}}$).
 
 **Question (Problem #43):** Does there exist a universal bivariate polynomial $q$ such that every finite COPE matrix $C$ with $\operatorname{rank} C = r$ and $d_{\mathrm{NC}}(C) \ge \delta > 0$ has a fragment $F$ satisfying $|\mathcal{P}_F|, |\mathcal{M}_F| \le q(r, \delta^{-1})$, $\operatorname{rank} C_F = r$, and $d_{\mathrm{NC}}(C_F) \ge \delta/2$?
 
@@ -35,11 +37,15 @@ For every integer $d \ge 8$ and every $s \in [4/d, 1/2]$, there exists a finite,
    admits an exact noncontextual factorisation $C_F \in \mathcal{N}_{C_F}$, and hence satisfies $d_{\mathrm{NC}}(C_F) = 0$.
 
 ### Corollary 1 (Exponential Lower Bound and Refutation of Every Universal Polynomial)
-Setting $s = 4/d$ ($d \ge 8$) yields a finite quantum-realisable COPE matrix $C$ of rank $r = d + 1$ with $d_{\mathrm{NC}}(C) \ge \delta := 1/d$ ($\delta^{-1} = r - 1$) such that every rank-$r$ fragment $F$ with $d_{\mathrm{NC}}(C_F) > 0$ satisfies
+Setting $s = 4/d$ ($d \ge 8$) yields a finite, quantum-realisable, extremal-distinct COPE matrix $C$ (with entries in $[1/4, 3/4]$) of rank $r = d + 1$ with $d_{\mathrm{NC}}(C) \ge \delta := 1/d$ (so $r = \delta^{-1} + 1$) such that every rank-$r$ fragment $F$ with $d_{\mathrm{NC}}(C_F) > 0$ satisfies
 
-$$\max(|\mathcal{P}_F|, |\mathcal{M}_F|) \ge \frac{1}{4 d^2} \exp\!\left(\frac{d - 4/d}{8}\right) = \exp(\Omega(r)) = \exp(\Omega(\delta^{-1})).$$
+$$\max(|\mathcal{P}_F|, |\mathcal{M}_F|) \ge \frac{1}{4 d^2} \exp\!\left(\frac{d - 4/d}{8}\right) = \exp\bigl(\Omega(\delta^{-1})\bigr) \quad \text{along } r = \delta^{-1} + 1.$$
 
-Consequently, for every bivariate polynomial $q(r, \delta^{-1})$, there exists a finite quantum-realisable COPE matrix $C$ with $\operatorname{rank} C = r$ and $d_{\mathrm{NC}}(C) \ge \delta > 0$ whose every rank-$r$ fragment satisfying $|\mathcal{P}_F|, |\mathcal{M}_F| \le q(r, \delta^{-1})$ has $d_{\mathrm{NC}}(C_F) = 0 < \delta/2$.
+*Scope and quantitative threshold:*
+- Along $r = \delta^{-1} + 1$, the lower bound refutes every universal bivariate polynomial $q(r, \delta^{-1})$ (and indeed any function of $(r, \delta^{-1})$ growing slower than $\frac{1}{4 d^2} \exp((d - 4/d)/8)$ on the diagonal $r = d + 1, \delta^{-1} = d$). Note that for **fixed constant** $\delta > 0$, this construction does not apply (since the small-fragment condition requires $s \lesssim 1 / (2 \ln(4 d^2 r))$), so bounds of the form $\operatorname{poly}(r)\, e^{O(1/\delta)}$ are not ruled out by Theorem 1.
+- For $s = 4/d$, the small-fragment clause of Theorem 1 becomes quantitatively non-vacuous for rank-$(d+1)$ fragments ($\max(|\mathcal{P}_F|, |\mathcal{M}_F|) \ge d + 1$) starting at **$d \ge 128$** (where $\frac{1}{4 \cdot 128^2} e^{(128 - 1/32)/8} \approx 135.06 > 129 = r$, and at $d = 256$ already exceeds $3 \times 10^8$). At smaller $d$, the underlying small-fragment theorem (`sphericalCOPE_small_fragment_noncontextual`) is non-vacuous at smaller $s$ (verified end-to-end at $d = 4, s = 1/20$ in Lean).
+
+Consequently, for every bivariate polynomial $q(r, \delta^{-1})$, there exists a finite, quantum-realisable, extremal-distinct COPE matrix $C$ with $\operatorname{rank} C = r$ and $d_{\mathrm{NC}}(C) \ge \delta > 0$ whose every rank-$r$ fragment satisfying $|\mathcal{P}_F|, |\mathcal{M}_F| \le q(r, \delta^{-1})$ has $d_{\mathrm{NC}}(C_F) = 0 < \delta/2$.
 
 ---
 
@@ -88,9 +94,9 @@ $$P'_{(\lambda, \pm), v} := \frac{p_\lambda}{2}\bigl(1 \pm u_\lambda \cdot (s v)
 yields a valid nonnegative, normalised factorisation $C_F = R' P'$ obeying $\ker C_F \subseteq \ker P'$ and $\ker C_F^{\mathsf{T}} \subseteq \ker (R')^{\mathsf{T}}$. Thus $C_F \in \mathcal{N}_{C_F}$ and $d_{\mathrm{NC}}(C_F) = 0$.
 
 ### Step 4: Rademacher Hoeffding Trace Bound (Lemma 4)
-Let $M \in \mathbb{R}^{d \times d}$ satisfy $M(Q_F) \subseteq \tilde{P}_F$. Since $B_1^d \subseteq Q_F$ and $\tilde{P}_F \subseteq s B_1^d$, $M(B_1^d) \subseteq s B_1^d$, so $\|M\|_{\mathrm{op}} \le s$. For $\epsilon$ uniform on $\{-1, +1\}^d$ and any $u \in S^{d-1}$, $\mathbb{E}_\epsilon[e^{\lambda u \cdot \epsilon}] = \prod_{i=1}^d \cosh(\lambda u_i) \le e^{\lambda^2/2}$, so $\mathbb{P}(|u \cdot \epsilon| \ge t) \le 2 e^{-t^2/2}$. Taking $t_n := \sqrt{2 \ln(4 d^2 n)}$ and $t_m := \sqrt{2 \ln(4 d^2 m)}$, the bad event where $\max_{v \in \mathcal{P}_F} |v \cdot \epsilon| > t_n$ or $\max_{x \in \mathcal{M}_F} |a_x \cdot \epsilon| > t_m$ has probability at most $\frac{1}{d^2}$.
+Let $M \in \mathbb{R}^{d \times d}$ satisfy $M(Q_F) \subseteq \tilde{P}_F$. For $\epsilon$ uniform on $\{-1, +1\}^d$ and any $u \in S^{d-1}$, $\mathbb{E}_\epsilon[e^{\lambda u \cdot \epsilon}] = \prod_{i=1}^d \cosh(\lambda u_i) \le e^{\lambda^2/2}$, so $\mathbb{P}(|u \cdot \epsilon| \ge t) \le 2 e^{-t^2/2}$. Taking $t_n := \sqrt{2 \ln(4 d^2 n)}$ and $t_m := \sqrt{2 \ln(4 d^2 m)}$, the bad event where $\max_{v \in \mathcal{P}_F} |v \cdot \epsilon| > t_n$ or $\max_{x \in \mathcal{M}_F} |a_x \cdot \epsilon| > t_m$ has probability at most $\frac{1}{d^2}$.
 - On the good event $S_{\mathrm{good}}$, $w_\epsilon := \epsilon / t_m \in Q_F$ and $u_\epsilon := \epsilon / (s t_n) \in \tilde{P}_F^\circ$, so $|\epsilon^{\mathsf{T}} M \epsilon| \le s t_n t_m = 2 s \sqrt{\ln(4 d^2 n)\ln(4 d^2 m)}$.
-- Off $S_{\mathrm{good}}$, $|\epsilon^{\mathsf{T}} M \epsilon| \le \|M\|_{\mathrm{op}} \|\epsilon\|_2^2 \le s d$.
+- Off $S_{\mathrm{good}}$, Cauchy–Schwarz gives $|a_x \cdot (\epsilon / \sqrt{d})| \le \|a_x\|_2 \|\epsilon / \sqrt{d}\|_2 = 1$ for all $x$, so $\epsilon / \sqrt{d} \in Q_F$ and hence $y := M(\epsilon / \sqrt{d}) \in \tilde{P}_F = \operatorname{conv}\{\pm s v_j\}$. Every $y \in \tilde{P}_F$ satisfies $|\epsilon \cdot y| \le \max_j s |\epsilon \cdot v_j| \le s \|\epsilon\|_2 = s \sqrt{d}$, yielding $|\epsilon^{\mathsf{T}} M \epsilon| = \sqrt{d}\, |\epsilon \cdot y| \le s d$.
 
 Averaging over all $2^d$ sign vectors $\epsilon$ gives
 
@@ -99,4 +105,4 @@ $$\operatorname{Tr}(M) = \mathbb{E}_\epsilon[\epsilon^{\mathsf{T}} M \epsilon] \
 Combining Steps 3 and 4 proves $d_{\mathrm{NC}}(C_F) = 0$.
 
 ### Step 5: Quantum Realisability via Clifford Spinors
-For $k = \lfloor d/2 \rfloor$ ($2k + 1 \ge d$), the standard Jordan–Wigner construction yields $2k + 1$ anticommuting Hermitian unitary matrices $\gamma_1, \dots, \gamma_{2k+1} \in M_{2^k}(\mathbb{C})$ ($\{\gamma_i, \gamma_j\} = 2 \delta_{ij} \mathbb{I}$, $\operatorname{Tr}(\gamma_i) = 0$). Setting $\rho_v := 2^{-k}(\mathbb{I} + s \sum_{i=1}^d v_i \gamma_i)$ and $E_{k|x} := \frac{1}{2}(\mathbb{I} + (-1)^k \sum_{i=1}^d a_{x,i} \gamma_i)$ satisfies $(\sum_i v_i \gamma_i)^2 = \|v\|_2^2 \mathbb{I} = \mathbb{I}$, hence $\rho_v \succeq 0$, $\operatorname{Tr}(\rho_v) = 1$, $E_{k|x} \succeq 0$, $E_{0|x} + E_{1|x} = \mathbb{I}$, exact operator-level operational equivalences for $\ker C$ and $\ker C^{\mathsf{T}}$, and $\operatorname{Tr}(\rho_v E_{k|x}) = \frac{1 + (-1)^k s (a_x \cdot v)}{2} = C_{(k,x), v}$. $\square$
+For $k = \max(1, \lfloor d/2 \rfloor)$ (so $k \ge 1$ and $2k + 1 \ge d$ for every $d \ge 1$), the standard Jordan–Wigner construction yields $2k + 1$ anticommuting Hermitian unitary matrices $\gamma_1, \dots, \gamma_{2k+1} \in M_{2^k}(\mathbb{C})$ ($\{\gamma_i, \gamma_j\} = 2 \delta_{ij} \mathbb{I}$, $\operatorname{Tr}(\gamma_i) = 0$). Setting $\rho_v := 2^{-k}(\mathbb{I} + s \sum_{i=1}^d v_i \gamma_i)$ and $E_{k|x} := \frac{1}{2}(\mathbb{I} + (-1)^k \sum_{i=1}^d a_{x,i} \gamma_i)$ satisfies $(\sum_i v_i \gamma_i)^2 = \|v\|_2^2 \mathbb{I} = \mathbb{I}$, hence $\rho_v \succeq 0$, $\operatorname{Tr}(\rho_v) = 1$, $E_{k|x} \succeq 0$, $E_{0|x} + E_{1|x} = \mathbb{I}$, exact operator-level operational equivalences for $\ker C$ and $\ker C^{\mathsf{T}}$, and $\operatorname{Tr}(\rho_v E_{k|x}) = \frac{1 + (-1)^k s (a_x \cdot v)}{2} = C_{(k,x), v}$. $\square$

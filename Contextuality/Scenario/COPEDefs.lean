@@ -1,7 +1,9 @@
 module
 
-public import Contextuality.Scenario.Defs
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Analysis.Complex.Order
 
 /-!
 # COPEDefs: Core audit-layer definitions for COPE matrices and OpenContexts Problem #43
@@ -18,6 +20,8 @@ This is the short, proof-free dictionary a physicist audits by reading for OpenC
   preparations and whole measurements (retaining every outcome of each selected measurement)
 - `COPEMatrix.IsQuantumRealisable`: exact finite-dimensional quantum realisation respecting all
   operational equivalences of `C`
+- `COPEMatrix.IsExtremalDistinct`: distinct extreme preparation columns and pairwise distinct
+  measurements (even up to outcome relabelling), matching Assumption 3 of `arXiv:2512.10000`
 -/
 
 @[expose] public section
@@ -130,6 +134,18 @@ def IsQuantumRealisable : Prop :=
     (∀ η : C.RowIdx → ℝ, (∀ j, ∑ e, η e * C.entry e j = 0) →
       ∑ e, (η e : ℂ) • E e = 0) ∧
     (∀ e j, (C.entry e j : ℂ) = ((ρ j) * (E e)).trace)
+
+/-- C6: Extremal-distinctness (Assumption 3 of Shahandeh–Yianni–Doosti, `arXiv:2512.10000`):
+(1) all preparation columns are pairwise distinct, (2) no preparation column is a convex
+combination of the remaining columns, and (3) no two distinct measurements have identical outcome
+probability rows even up to outcome permutation. -/
+def IsExtremalDistinct : Prop :=
+  Function.Injective (fun j e => C.entry e j) ∧
+  (∀ (j₀ : Fin C.nP) (w : Fin C.nP → ℝ),
+    (∀ j, 0 ≤ w j) → w j₀ = 0 → (∑ j, w j = 1) →
+    ¬ (∀ e, C.entry e j₀ = ∑ j, w j * C.entry e j)) ∧
+  (∀ x₁ x₂ : Fin C.nM, x₁ ≠ x₂ → ∀ σ : Fin (C.o x₁) ≃ Fin (C.o x₂),
+    ∃ (k : Fin (C.o x₁)) (j : Fin C.nP), C.entry ⟨x₁, k⟩ j ≠ C.entry ⟨x₂, σ k⟩ j)
 
 end COPEMatrix
 

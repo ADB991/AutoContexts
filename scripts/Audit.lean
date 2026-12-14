@@ -118,6 +118,8 @@ import Contextuality
 #print axioms Contextuality.sphericalCOPE_dNC_lower
 #print axioms Contextuality.control_tomographic_core_noncontextual
 #print axioms Contextuality.control_distinct_sphericalCOPE
+#print axioms Contextuality.sphericalCOPE_entry_mem_Icc
+#print axioms Contextuality.sphericalCOPE_isExtremalDistinct
 #print axioms Contextuality.cliffordGamma_isHermitian
 #print axioms Contextuality.cliffordGamma_trace
 #print axioms Contextuality.cliffordGamma_anticomm
@@ -134,3 +136,4 @@ import Contextuality
 #print axioms Contextuality.problem43_exponential_lower_bound
 #print axioms Contextuality.main_theorem_problem43_poly_bound
 #print axioms Contextuality.main_theorem_problem43
+#print axioms Contextuality.control_rational_d4_via_small_fragment_theorem

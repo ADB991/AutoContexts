@@ -7,6 +7,7 @@ public import Mathlib.Algebra.MvPolynomial.Eval
 import Mathlib.Algebra.MvPolynomial.Degrees
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -27,14 +28,21 @@ realisability (P43-T4) into the complete negative resolution:
    `u ∈ polarSet (symmPrepBody s v)`) admits an exact noncontextual factorisation and has `dNC = 0`.
 3. `sphericalCOPE_small_fragment_noncontextual`: every rank-`(d + 1)` fragment obeying
    `2 s √(log(4 d² kP) log(4 d² kM)) + s / d < 1` has `C_F ∈ NoncontextualClass` and `dNC = 0`.
-4. `problem43_parametric_gap`: parametric family (`d ≥ 8`, `4 / d ≤ s ≤ 1 / 2`) of distinct-column,
-   quantum-realisable COPE matrices of rank `d + 1` with `dNC ≥ s / 2 - 512 / (961 d) > s / 3`
-   whose small full-rank fragments are strictly noncontextual.
-5. `problem43_exponential_lower_bound`: specialising to `s = 4 / d` gives `dNC ≥ 1 / d` while
-   every contextual rank-`(d + 1)` fragment has `max(kP, kM) ≥ (1 / (4 d²)) exp((d - 4 / d) / 8)`.
+4. `problem43_parametric_gap`: parametric family (`d ≥ 8`, `4 / d ≤ s ≤ 1 / 2`) of
+   extremal-distinct, quantum-realisable COPE matrices of rank `d + 1` with entries in
+   `[1 / 4, 3 / 4]` and `dNC ≥ s / 2 - 512 / (961 d) > s / 3` whose small full-rank fragments
+   are strictly noncontextual.
+5. `problem43_exponential_lower_bound`: specialising to `s = 4 / d` (`r = d + 1`, `δ = 1 / d`,
+   so `r = δ⁻¹ + 1`) gives `dNC ≥ 1 / d` while every contextual rank-`(d + 1)` fragment has
+   `max(kP, kM) ≥ (1 / (4 d²)) exp((d - 4 / d) / 8)` (`exp(Ω(δ⁻¹))` along `r = δ⁻¹ + 1`; this
+   bound exceeds `d + 1` and becomes quantitatively non-vacuous for rank-`(d + 1)` fragments at
+   `d ≥ 128`).
 6. `main_theorem_problem43_poly_bound` and `main_theorem_problem43`: complete negative resolution
    of OpenContexts Problem #43 for every polynomial bound `B (r + δ⁻¹)^K` and every bivariate
    polynomial `q : MvPolynomial (Fin 2) ℝ`.
+7. `control_rational_d4_via_small_fragment_theorem`: end-to-end strict-fragment control embedding
+   the `d = 4, s = 1 / 20` rational `6 × 6` COPE matrix inside a `7 × 7` spherical COPE matrix and
+   deriving `dNC = 0` directly via `sphericalCOPE_small_fragment_noncontextual`.
 -/
 
 @[expose] public section
@@ -433,9 +441,16 @@ private lemma affine_span_of_has_pm_basis {d n : ℕ} (hd : 0 < d) (v : Fin n �
 
 /-- **Theorem 1 of `source/proof_43.md` (Parametric Fragment Gap):**
 For every integer `d ≥ 8` and visibility `s ∈ [4 / d, 1 / 2]`, there exists a finite,
-quantum-realisable, distinct-column COPE matrix `C` of rank `d + 1` with
-`d_NC(C) ≥ s / 2 - 512 / (961 d) > s / 3`, such that every rank-`(d + 1)` fragment `F` satisfying
-`2 s √(log(4 d² kP) * log(4 d² kM)) + s / d < 1` is strictly noncontextual (`d_NC(C_F) = 0`). -/
+quantum-realisable, extremal-distinct COPE matrix `C` of rank `d + 1` with entries in
+`[1 / 4, 3 / 4]` and `d_NC(C) ≥ s / 2 - 512 / (961 d) > s / 3`, such that every rank-`(d + 1)`
+fragment `F` satisfying `2 s √(log(4 d² kP) * log(4 d² kM)) + s / d < 1` is strictly
+noncontextual (`d_NC(C_F) = 0`).
+
+Note: for `s = 4 / d`, the fragment size condition becomes non-vacuous for rank-`(d + 1)`
+fragments (`max(kP, kM) ≥ d + 1`) starting at `d ≥ 128` (where the exponential lower bound is
+`≈ 135.06 > 129 = d + 1`). For smaller `d`, the general `sphericalCOPE_small_fragment_noncontextual`
+theorem is still non-vacuous at smaller `s` (demonstrated end-to-end at `d = 4, s = 1 / 20` by
+`control_rational_d4_via_small_fragment_theorem`). -/
 theorem problem43_parametric_gap (d : ℕ) (hd : 8 ≤ d) (s : ℝ)
     (hs_lo : 4 / (d : ℝ) ≤ s) (hs_hi : s ≤ 1 / 2) :
     ∃ C : COPEMatrix,
@@ -443,7 +458,8 @@ theorem problem43_parametric_gap (d : ℕ) (hd : 8 ≤ d) (s : ℝ)
       s / 2 - 512 / (961 * (d : ℝ)) ≤ C.dNC ∧
       s / 3 < C.dNC ∧
       C.IsQuantumRealisable ∧
-      Function.Injective (fun j e => C.entry e j) ∧
+      C.IsExtremalDistinct ∧
+      (∀ e j, (1 / 4 : ℝ) ≤ C.entry e j ∧ C.entry e j ≤ 3 / 4) ∧
       ∀ F : C.Fragment,
         (C.fragment F).rank = d + 1 →
         2 * s * Real.sqrt (Real.log (4 * (d : ℝ) ^ 2 * (F.kP : ℝ)) *
@@ -471,22 +487,28 @@ theorem problem43_parametric_gap (d : ℕ) (hd : 8 ≤ d) (s : ℝ)
     exact lt_of_lt_of_le hgap hdNC_lo
   have hQ : C.IsQuantumRealisable :=
     sphericalCOPE_isQuantumRealisable (by omega : 1 ≤ d) hnP hnM v hv a ha s hs0 hs1 hspanA haffV
-  have hinj : Function.Injective (fun j e => C.entry e j) :=
-    (control_distinct_sphericalCOPE hnP hnM v hv a ha s hs0 hs1 hv_inj ha_dist hspanA hspanV).1
-  refine ⟨C, hrank, hdNC_lo, hdNC_gt, hQ, hinj, fun F hFrank hsmall => ?_⟩
+  have hext : C.IsExtremalDistinct :=
+    sphericalCOPE_isExtremalDistinct hnP hnM v hv a ha s hs0 hs1 hv_inj ha_dist hspanA hspanV
+  have hentry : ∀ e j, (1 / 4 : ℝ) ≤ C.entry e j ∧ C.entry e j ≤ 3 / 4 :=
+    sphericalCOPE_entry_mem_Icc hnP hnM v hv a ha s (le_of_lt hs0) hs_hi
+  refine ⟨C, hrank, hdNC_lo, hdNC_gt, hQ, hext, hentry, fun F hFrank hsmall => ?_⟩
   exact sphericalCOPE_small_fragment_noncontextual (by omega : 2 ≤ d) hnP hnM
     v hv a ha s hs0 hs1 F hFrank hsmall
 
 /-- **Corollary 1 of `source/proof_43.md` (Exponential Fragment Size Lower Bound):**
 For every integer `d ≥ 8`, specialising `problem43_parametric_gap` to `s = 4 / d` yields a finite,
-quantum-realisable COPE matrix `C` with `rank C = d + 1` and `d_NC(C) ≥ 1 / d` such that every
+quantum-realisable, extremal-distinct COPE matrix `C` with entries in `[1 / 4, 3 / 4]`,
+`rank C = d + 1`, and `d_NC(C) ≥ 1 / d` (so `δ = 1 / d` and `r = δ⁻¹ + 1`), such that every
 rank-`(d + 1)` fragment `F` with `d_NC(C_F) > 0` satisfies
-`max (F.kP) (F.kM) ≥ (1 / (4 d²)) * exp ((d - 4 / d) / 8)`. -/
+`max (F.kP) (F.kM) ≥ (1 / (4 d²)) * exp ((d - 4 / d) / 8)` (`exp(Ω(δ⁻¹))` along `r = δ⁻¹ + 1`;
+quantitatively nontrivial beyond `d + 1` for `d ≥ 128`). -/
 theorem problem43_exponential_lower_bound (d : ℕ) (hd : 8 ≤ d) :
     ∃ C : COPEMatrix,
       C.rank = d + 1 ∧
       (1 : ℝ) / (d : ℝ) ≤ C.dNC ∧
       C.IsQuantumRealisable ∧
+      C.IsExtremalDistinct ∧
+      (∀ e j, (1 / 4 : ℝ) ≤ C.entry e j ∧ C.entry e j ≤ 3 / 4) ∧
       ∀ F : C.Fragment,
         (C.fragment F).rank = d + 1 →
         0 < (C.fragment F).dNC →
@@ -497,14 +519,14 @@ theorem problem43_exponential_lower_bound (d : ℕ) (hd : 8 ≤ d) :
   have hs_hi : 4 / (d : ℝ) ≤ 1 / 2 := by
     rw [div_le_div_iff₀ hd_pos (by norm_num)]
     linarith
-  obtain ⟨C, hrank, _, hdNC_gt, hQ, _, hfrag⟩ :=
+  obtain ⟨C, hrank, _, hdNC_gt, hQ, hext, hentry, hfrag⟩ :=
     problem43_parametric_gap d hd (4 / (d : ℝ)) le_rfl hs_hi
   have hdNC_ge : (1 : ℝ) / (d : ℝ) ≤ C.dNC := by
     have h1 : (1 : ℝ) / (d : ℝ) < (4 / (d : ℝ)) / 3 := by
       rw [div_div, div_lt_div_iff₀ hd_pos (by positivity)]
       linarith
     exact (lt_trans h1 hdNC_gt).le
-  refine ⟨C, hrank, hdNC_ge, hQ, fun F hFrank hpos => ?_⟩
+  refine ⟨C, hrank, hdNC_ge, hQ, hext, hentry, fun F hFrank hpos => ?_⟩
   by_contra hlt
   push Not at hlt
   set M : ℝ := max (F.kP : ℝ) (F.kM : ℝ)
@@ -625,14 +647,17 @@ private lemma exists_dim_poly_lt_exp (B : ℝ) (K : ℕ) :
   exact lt_of_le_of_lt h7 h6
 
 /-- **Negative Resolution of OpenContexts Problem #43 (Explicit Polynomial-Growth Form):**
-For every real constant `B` and degree `K : ℕ`, there exist a finite quantum-realisable COPE
-matrix `C` and `δ > 0` with `δ ≤ C.dNC`, such that every full-rank fragment `F` of size at most
-`B * (C.rank + δ⁻¹) ^ K` satisfies `(C.fragment F).dNC = 0` (and hence `< δ / 2`). -/
+For every real constant `B` and degree `K : ℕ`, there exist a finite, quantum-realisable,
+extremal-distinct COPE matrix `C` (with entries in `[1 / 4, 3 / 4]`) and `δ > 0` with
+`δ ≤ C.dNC`, such that every full-rank fragment `F` of size at most `B * (C.rank + δ⁻¹) ^ K`
+satisfies `(C.fragment F).dNC = 0` (and hence `< δ / 2`). -/
 theorem main_theorem_problem43_poly_bound (B : ℝ) (K : ℕ) :
     ∃ (C : COPEMatrix) (δ : ℝ),
       0 < δ ∧
       δ ≤ C.dNC ∧
       C.IsQuantumRealisable ∧
+      C.IsExtremalDistinct ∧
+      (∀ e j, (1 / 4 : ℝ) ≤ C.entry e j ∧ C.entry e j ≤ 3 / 4) ∧
       ∀ F : C.Fragment,
         (F.kP : ℝ) ≤ B * ((C.rank : ℝ) + δ⁻¹) ^ K →
         (F.kM : ℝ) ≤ B * ((C.rank : ℝ) + δ⁻¹) ^ K →
@@ -640,8 +665,8 @@ theorem main_theorem_problem43_poly_bound (B : ℝ) (K : ℕ) :
         (C.fragment F).dNC = 0 ∧ (C.fragment F).dNC < δ / 2 := by
   obtain ⟨d, hd8, hlt⟩ := exists_dim_poly_lt_exp B K
   have hd_pos : (0 : ℝ) < (d : ℝ) := by exact_mod_cast (by omega : 0 < d)
-  obtain ⟨C, hrank, hdNC, hQ, hexp⟩ := problem43_exponential_lower_bound d hd8
-  refine ⟨C, (1 : ℝ) / (d : ℝ), by positivity, hdNC, hQ, fun F hkP hkM hFrank => ?_⟩
+  obtain ⟨C, hrank, hdNC, hQ, hext, hentry, hexp⟩ := problem43_exponential_lower_bound d hd8
+  refine ⟨C, (1 : ℝ) / (d : ℝ), by positivity, hdNC, hQ, hext, hentry, fun F hkP hkM hFrank => ?_⟩
   have hinv : ((1 : ℝ) / (d : ℝ))⁻¹ = (d : ℝ) := by field_simp [hd_pos.ne']
   have hrank_cast : (C.rank : ℝ) = (d + 1 : ℝ) := by rw [hrank]; push_cast; rfl
   rw [hinv, hrank_cast] at hkP hkM
@@ -687,14 +712,17 @@ private lemma mvPolynomial_eval_le_sum_abs_mul_pow (q : MvPolynomial (Fin 2) ℝ
 
 /-- **Main Theorem (Complete Negative Resolution of OpenContexts Problem #43):**
 For every universal bivariate polynomial `q : MvPolynomial (Fin 2) ℝ`, there exist a finite,
-quantum-realisable COPE matrix `C` and `δ > 0` with `δ ≤ C.dNC`, such that every full-rank
-fragment `F` of `C` with `F.kP ≤ q(rank C, δ⁻¹)` and `F.kM ≤ q(rank C, δ⁻¹)` is strictly
-noncontextual: `(C.fragment F).dNC = 0` and `(C.fragment F).dNC < δ / 2`. -/
+quantum-realisable, extremal-distinct COPE matrix `C` (with entries in `[1 / 4, 3 / 4]`) and
+`δ > 0` with `δ ≤ C.dNC`, such that every full-rank fragment `F` of `C` with
+`F.kP ≤ q(rank C, δ⁻¹)` and `F.kM ≤ q(rank C, δ⁻¹)` is strictly noncontextual:
+`(C.fragment F).dNC = 0` and `(C.fragment F).dNC < δ / 2`. -/
 theorem main_theorem_problem43 (q : MvPolynomial (Fin 2) ℝ) :
     ∃ (C : COPEMatrix) (δ : ℝ),
       0 < δ ∧
       δ ≤ C.dNC ∧
       C.IsQuantumRealisable ∧
+      C.IsExtremalDistinct ∧
+      (∀ e j, (1 / 4 : ℝ) ≤ C.entry e j ∧ C.entry e j ≤ 3 / 4) ∧
       ∀ F : C.Fragment,
         (F.kP : ℝ) ≤ MvPolynomial.eval ![(C.rank : ℝ), δ⁻¹] q →
         (F.kM : ℝ) ≤ MvPolynomial.eval ![(C.rank : ℝ), δ⁻¹] q →
@@ -704,8 +732,8 @@ theorem main_theorem_problem43 (q : MvPolynomial (Fin 2) ℝ) :
   let K : ℕ := q.totalDegree
   obtain ⟨d, hd8, hlt⟩ := exists_dim_poly_lt_exp B K
   have hd_pos : (0 : ℝ) < (d : ℝ) := by exact_mod_cast (by omega : 0 < d)
-  obtain ⟨C, hrank, hdNC, hQ, hexp⟩ := problem43_exponential_lower_bound d hd8
-  refine ⟨C, (1 : ℝ) / (d : ℝ), by positivity, hdNC, hQ, fun F hkP hkM hFrank => ?_⟩
+  obtain ⟨C, hrank, hdNC, hQ, hext, hentry, hexp⟩ := problem43_exponential_lower_bound d hd8
+  refine ⟨C, (1 : ℝ) / (d : ℝ), by positivity, hdNC, hQ, hext, hentry, fun F hkP hkM hFrank => ?_⟩
   have hinv : ((1 : ℝ) / (d : ℝ))⁻¹ = (d : ℝ) := by field_simp [hd_pos.ne']
   have hrank_cast : (C.rank : ℝ) = (d + 1 : ℝ) := by rw [hrank]; push_cast; rfl
   rw [hinv, hrank_cast] at hkP hkM
@@ -721,5 +749,163 @@ theorem main_theorem_problem43 (q : MvPolynomial (Fin 2) ℝ) :
     have hge := hexp F (by rw [hFrank, hrank]) hpos
     linarith
   exact ⟨hdNC_zero, by rw [hdNC_zero]; positivity⟩
+
+/-! ## Section 6: End-to-End Strict-Fragment Control (`d = 4, s = 1 / 20`) -/
+
+section StrictFragmentControl
+
+/-- Seven unit preparation vectors on `S³` extending `rationalD4Prep` with `-e₀`. -/
+noncomputable def rationalD4ParentPrep : Fin 7 → (Fin 4 → ℝ) := fun j =>
+  if h : j.val < 6 then rationalD4Prep ⟨j.val, h⟩ else ![-1, 0, 0, 0]
+
+/-- Seven unit measurement vectors on `S³` extending `rationalD4Meas` with `(3/5, -4/5, 0, 0)`. -/
+noncomputable def rationalD4ParentMeas : Fin 7 → (Fin 4 → ℝ) := fun x =>
+  if h : x.val < 6 then rationalD4Meas ⟨x.val, h⟩ else ![3 / 5, -4 / 5, 0, 0]
+
+/-- Every vector in `rationalD4ParentPrep` has unit Euclidean norm. -/
+lemma rationalD4ParentPrep_unit (j : Fin 7) :
+    ∑ i : Fin 4, (rationalD4ParentPrep j i) ^ 2 = 1 := by
+  fin_cases j <;> simp [rationalD4ParentPrep, rationalD4Prep, Fin.sum_univ_four] <;> norm_num
+
+/-- Every vector in `rationalD4ParentMeas` has unit Euclidean norm. -/
+lemma rationalD4ParentMeas_unit (x : Fin 7) :
+    ∑ i : Fin 4, (rationalD4ParentMeas x i) ^ 2 = 1 := by
+  fin_cases x <;> simp [rationalD4ParentMeas, rationalD4Meas, Fin.sum_univ_four] <;> norm_num
+
+/-- Parent `7 × 7` spherical COPE matrix (`d = 4, s = 1 / 20`) containing `rationalD4COPE` as a
+strict `6 × 6` fragment. -/
+noncomputable def rationalD4ParentCOPE : COPEMatrix :=
+  sphericalCOPE (by omega : 0 < 7) (by omega : 0 < 7)
+    rationalD4ParentPrep rationalD4ParentPrep_unit
+    rationalD4ParentMeas rationalD4ParentMeas_unit
+    (1 / 20) (by norm_num) (by norm_num)
+
+/-- Strict `6 × 6` fragment selecting the first 6 preparations and first 6 measurements of
+`rationalD4ParentCOPE`. -/
+noncomputable def rationalD4StrictFragment : rationalD4ParentCOPE.Fragment where
+  kP := 6
+  hkP := by omega
+  kM := 6
+  hkM := by omega
+  selP := ⟨fun j => ⟨j.val, by show j.val < 7; omega⟩,
+    fun a b h => Fin.ext (by simpa using congrArg Fin.val h)⟩
+  selM := ⟨fun x => ⟨x.val, by show x.val < 7; omega⟩,
+    fun a b h => Fin.ext (by simpa using congrArg Fin.val h)⟩
+
+/-- **End-to-End Strict-Fragment Control (`control_rational_d4_via_small_fragment_theorem`):**
+Embeds `rationalD4COPE` (`d = 4, s = 1 / 20`, `6 × 6`) as the strict fragment
+`rationalD4StrictFragment` of the `7 × 7` spherical COPE matrix `rationalD4ParentCOPE`, verifies
+full rank `5` of both parent and fragment, and derives `(C_F).entry ∈ (C_F).NoncontextualClass`
+and `(C_F).dNC = 0` directly from `sphericalCOPE_small_fragment_noncontextual` (confirming that
+the theorem's small-fragment hypothesis is non-vacuous). -/
+theorem control_rational_d4_via_small_fragment_theorem :
+    rationalD4ParentCOPE.rank = 5 ∧
+    (rationalD4ParentCOPE.fragment rationalD4StrictFragment).rank = 5 ∧
+    (∀ (x : Fin 6) (k : Fin 2) (j : Fin 6),
+      (rationalD4ParentCOPE.fragment rationalD4StrictFragment).entry ⟨x, k⟩ j =
+        rationalD4COPE.entry ⟨x, k⟩ j) ∧
+    (rationalD4ParentCOPE.fragment rationalD4StrictFragment).entry ∈
+      (rationalD4ParentCOPE.fragment rationalD4StrictFragment).NoncontextualClass ∧
+    (rationalD4ParentCOPE.fragment rationalD4StrictFragment).dNC = 0 := by
+  have haff_sub : ∀ c₀ : ℝ, ∀ b : Fin 4 → ℝ,
+      (∀ j : Fin 6, c₀ + ∑ i : Fin 4, b i * rationalD4Prep j i = 0) →
+      c₀ = 0 ∧ b = 0 := by
+    intro c₀ b h
+    have h0 := h 0; have h1 := h 1; have h2 := h 2; have h3 := h 3; have h4 := h 4
+    simp [rationalD4Prep, Fin.sum_univ_four] at h0 h1 h2 h3 h4
+    have hc0 : c₀ = 0 := by linarith
+    refine ⟨hc0, ?_⟩
+    ext i
+    fin_cases i <;> simp <;> linarith
+  have haff_parent : ∀ c₀ : ℝ, ∀ b : Fin 4 → ℝ,
+      (∀ j : Fin 7, c₀ + ∑ i : Fin 4, b i * rationalD4ParentPrep j i = 0) →
+      c₀ = 0 ∧ b = 0 := fun c₀ b h => haff_sub c₀ b fun j => by
+    have hj := h (Fin.castLE (by omega : 6 ≤ 7) j)
+    simpa [rationalD4ParentPrep, j.isLt] using hj
+  have hspanA_parent : Submodule.span ℝ (Set.range rationalD4ParentMeas) = ⊤ := by
+    refine span_range_eq_top_of_has_basis rationalD4ParentMeas fun i => ?_
+    fin_cases i
+    · exact ⟨0, by ext k; fin_cases k <;> simp [rationalD4ParentMeas, rationalD4Meas]⟩
+    · exact ⟨1, by ext k; fin_cases k <;> simp [rationalD4ParentMeas, rationalD4Meas]⟩
+    · exact ⟨2, by ext k; fin_cases k <;> simp [rationalD4ParentMeas, rationalD4Meas]⟩
+    · exact ⟨3, by ext k; fin_cases k <;> simp [rationalD4ParentMeas, rationalD4Meas]⟩
+  have hrank_parent : rationalD4ParentCOPE.rank = 5 :=
+    (sphericalCOPE_rank_iff (by omega : 0 < 7) (by omega : 0 < 7)
+      rationalD4ParentPrep rationalD4ParentPrep_unit
+      rationalD4ParentMeas rationalD4ParentMeas_unit
+      (1 / 20) (by norm_num) (by norm_num)).mpr ⟨haff_parent, hspanA_parent⟩
+  have hselP : ∀ j : Fin 6, rationalD4ParentPrep (rationalD4StrictFragment.selP j) = rationalD4Prep j :=
+    fun j => by
+      change (if h : j.val < 6 then rationalD4Prep ⟨j.val, h⟩ else ![-1, 0, 0, 0]) = rationalD4Prep j
+      simp [j.isLt]
+  have hselM : ∀ x : Fin 6, rationalD4ParentMeas (rationalD4StrictFragment.selM x) = rationalD4Meas x :=
+    fun x => by
+      change (if h : x.val < 6 then rationalD4Meas ⟨x.val, h⟩ else ![3 / 5, -4 / 5, 0, 0]) =
+        rationalD4Meas x
+      simp [x.isLt]
+  have hrank_frag : (rationalD4ParentCOPE.fragment rationalD4StrictFragment).rank = 5 := by
+    refine (sphericalCOPE_fragment_rank_iff (by omega : 0 < 7) (by omega : 0 < 7)
+      rationalD4ParentPrep rationalD4ParentPrep_unit
+      rationalD4ParentMeas rationalD4ParentMeas_unit
+      (1 / 20) (by norm_num) (by norm_num) rationalD4StrictFragment).mpr ⟨?_, ?_⟩
+    · intro c₀ b h
+      exact haff_sub c₀ b fun j => by
+        have hj : c₀ + ∑ i : Fin 4, b i * rationalD4ParentPrep (rationalD4StrictFragment.selP j) i = 0 := h j
+        rw [hselP j] at hj
+        exact hj
+    · refine span_range_eq_top_of_has_basis _ fun i => ?_
+      fin_cases i
+      · exact ⟨(0 : Fin 6), (hselM 0).trans (by ext k; fin_cases k <;> simp [rationalD4Meas])⟩
+      · exact ⟨(1 : Fin 6), (hselM 1).trans (by ext k; fin_cases k <;> simp [rationalD4Meas])⟩
+      · exact ⟨(2 : Fin 6), (hselM 2).trans (by ext k; fin_cases k <;> simp [rationalD4Meas])⟩
+      · exact ⟨(3 : Fin 6), (hselM 3).trans (by ext k; fin_cases k <;> simp [rationalD4Meas])⟩
+  have hentry_eq : ∀ (x : Fin 6) (k : Fin 2) (j : Fin 6),
+      (rationalD4ParentCOPE.fragment rationalD4StrictFragment).entry ⟨x, k⟩ j =
+        rationalD4COPE.entry ⟨x, k⟩ j := fun x k j => by
+    change (if k.val = 0 then
+        (1 + (1 / 20 : ℝ) * ∑ i : Fin 4,
+          rationalD4ParentMeas (rationalD4StrictFragment.selM x) i *
+            rationalD4ParentPrep (rationalD4StrictFragment.selP j) i) / 2
+      else
+        (1 - (1 / 20 : ℝ) * ∑ i : Fin 4,
+          rationalD4ParentMeas (rationalD4StrictFragment.selM x) i *
+            rationalD4ParentPrep (rationalD4StrictFragment.selP j) i) / 2) = _
+    rw [hselM x, hselP j]
+    rfl
+  -- Check the small-fragment threshold: `2 * (1/20) * log(384) + (1/20) / 4 < 1`.
+  have hsmall :
+      2 * (1 / 20 : ℝ) *
+        Real.sqrt (Real.log (4 * (4 : ℝ) ^ 2 * (rationalD4StrictFragment.kP : ℝ)) *
+          Real.log (4 * (4 : ℝ) ^ 2 * (rationalD4StrictFragment.kM : ℝ))) +
+        (1 / 20 : ℝ) / (4 : ℝ) < 1 := by
+    have h384 : 4 * (4 : ℝ) ^ 2 * (rationalD4StrictFragment.kP : ℝ) = 384 := by
+      simp [rationalD4StrictFragment]; norm_num
+    have h384M : 4 * (4 : ℝ) ^ 2 * (rationalD4StrictFragment.kM : ℝ) = 384 := by
+      simp [rationalD4StrictFragment]; norm_num
+    rw [h384, h384M]
+    have hlog_nn : 0 ≤ Real.log 384 := Real.log_nonneg (by norm_num)
+    rw [Real.sqrt_mul_self hlog_nn]
+    have hexp1 : (2.7 : ℝ) < Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+    have h384_lt : (384 : ℝ) < Real.exp 6 := by
+      have hpow : (2.7 : ℝ) ^ 6 < (Real.exp 1) ^ 6 :=
+        pow_lt_pow_left₀ hexp1 (by norm_num) (by norm_num)
+      have hexp6 : (Real.exp 1) ^ 6 = Real.exp 6 := by
+        rw [← Real.exp_nat_mul]; norm_num
+      have hnum : (384 : ℝ) < (2.7 : ℝ) ^ 6 := by norm_num
+      linarith
+    have hlog_lt : Real.log 384 < 6 := by
+      rw [← Real.log_exp 6]
+      exact Real.log_lt_log (by norm_num) h384_lt
+    linarith
+  obtain ⟨hmem, hdNC0⟩ :=
+    sphericalCOPE_small_fragment_noncontextual (by omega : 2 ≤ 4)
+      (by omega : 0 < 7) (by omega : 0 < 7)
+      rationalD4ParentPrep rationalD4ParentPrep_unit
+      rationalD4ParentMeas rationalD4ParentMeas_unit
+      (1 / 20) (by norm_num) (by norm_num)
+      rationalD4StrictFragment hrank_frag hsmall
+  exact ⟨hrank_parent, hrank_frag, hentry_eq, hmem, hdNC0⟩
+
+end StrictFragmentControl
 
 end Contextuality

@@ -1,6 +1,6 @@
 """
 Independent pure-Python verification of OpenContexts Problem #43:
-1. Exact Jordan-Wigner Clifford quantum realisations of C^{(d, s)} for d = 2..7.
+1. Exact Jordan-Wigner Clifford quantum realisations of C^{(d, s)} for d = 2..9.
 2. Exact rational (fractions.Fraction) rank-5 fragment control (d=4, nP=6, nM=6, s=1/20):
    constructs C_F = R' P' in exact rationals and checks ker(C_F) <= ker(P'), ker(C_F^T) <= ker((R')^T).
 3. Exact Rademacher Hoeffding tail checks over all 2^d sign vectors for d = 4, 6, 8, 10.
@@ -49,7 +49,7 @@ def clifford_matrices(d):
     Y = [[0, -1j], [1j, 0]]
     Z = [[1, 0], [0, -1]]
     I = [[1, 0], [0, 1]]
-    k = d // 2
+    k = max(1, d // 2)
     mats = []
     for j in range(k):
         for P in (X, Y):
@@ -78,7 +78,7 @@ def clifford_matrices(d):
 
 def verify_quantum_realisations():
     rng = random.Random(2026)
-    for d in range(2, 8):
+    for d in range(2, 10):
         gammas, D = clifford_matrices(d)
         preps = []
         meas = []

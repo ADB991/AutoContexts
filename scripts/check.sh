@@ -5,7 +5,7 @@ cd "$(git rev-parse --show-toplevel)"
 fail=0
 
 echo "== forbidden constructs"
-if grep -rnE '(^|[^[:alnum:]_.])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^[[:space:]]*(private |protected )?axiom |^[[:space:]]*unsafe |implemented_by|@\[extern' Contextuality --include='*.lean'; then
+if grep -rnE '(^|[^[:alnum:]_.])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^[[:space:]]*(private |protected )?axiom |^[[:space:]]*unsafe |implemented_by|@\[extern|debug\.skipKernelTC' Contextuality --include='*.lean'; then
   echo "FAIL: forbidden construct found"; fail=1
 fi
 
@@ -16,12 +16,15 @@ fi
 if grep -rnE 'import Contextuality\.(Problem[0-9]+|Results)' Contextuality/Scenario --include='*.lean'; then
   echo "FAIL: Scenario/ imports a problem layer"; fail=1
 fi
-if [ -d Contextuality/Problem36 ] && grep -rnE 'import Contextuality\.Problem43' Contextuality/Problem36 --include='*.lean'; then
-  echo "FAIL: Problem36/ imports Problem43/"; fail=1
-fi
-if [ -d Contextuality/Problem43 ] && grep -rnE 'import Contextuality\.Problem36' Contextuality/Problem43 --include='*.lean'; then
-  echo "FAIL: Problem43/ imports Problem36/"; fail=1
-fi
+for d in Contextuality/Problem*; do
+  [ -d "$d" ] || continue
+  pname="$(basename "$d")"
+  bad_imp="$(grep -rnE 'import Contextuality\.Problem[0-9]+' "$d" --include='*.lean' | grep -vE "import Contextuality\.${pname}(\.|$)" || true)"
+  if [ -n "$bad_imp" ]; then
+    echo "$bad_imp"
+    echo "FAIL: $pname imports another Problem directory"; fail=1
+  fi
+done
 
 echo "== every file is imported by Contextuality.lean"
 for f in $(find Contextuality -name '*.lean' | sort); do
@@ -31,7 +34,7 @@ done
 
 echo "== build"
 out="$(lake build 2>&1)" || { echo "$out" | tail -40; echo "FAIL: build"; exit 1; }
-echo "$out" | grep -E "declaration uses 'sorry'|^error" && { echo "FAIL: sorry or error in build output"; fail=1; }
+echo "$out" | grep -E "declaration uses 'sorry'|^error:|warning:" && { echo "FAIL: sorry, error, or warning in build output"; fail=1; }
 echo "$out" | tail -1
 
 if [ -f scripts/Audit.lean ]; then

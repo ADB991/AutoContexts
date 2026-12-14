@@ -1,6 +1,7 @@
 module
 
 public import Contextuality.Scenario.COPEDefs
+public import Contextuality.Scenario.Defs
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.LinearAlgebra.Dimension.Free
@@ -1162,5 +1163,155 @@ theorem control_distinct_sphericalCOPE {d nP nM : ℕ} (hnP : 0 < nP) (hnM : 0 <
             refine Finset.sum_congr rfl fun i _ => by simp only [Pi.add_apply]; ring
           linarith
       exact hne_neg (eq_neg_of_add_eq_zero_left hzero)
+
+/-- For `0 ≤ s ≤ 1 / 2`, every entry of `sphericalCOPE` lies in `[1 / 4, 3 / 4]`. -/
+theorem sphericalCOPE_entry_mem_Icc {d nP nM : ℕ} (hnP : 0 < nP) (hnM : 0 < nM)
+    (v : Fin nP → (Fin d → ℝ)) (hv : ∀ j, ∑ i, (v j i) ^ 2 = 1)
+    (a : Fin nM → (Fin d → ℝ)) (ha : ∀ x, ∑ i, (a x i) ^ 2 = 1)
+    (s : ℝ) (hs0 : 0 ≤ s) (hs_half : s ≤ 1 / 2) :
+    let C := sphericalCOPE hnP hnM v hv a ha s hs0 (by linarith)
+    ∀ e j, (1 / 4 : ℝ) ≤ C.entry e j ∧ C.entry e j ≤ 3 / 4 := by
+  intro C ⟨x, k⟩ j
+  have hdot := abs_le.mp (abs_dot_le_one_of_unit (ha x) (hv j))
+  have hsdot_hi : s * ∑ i : Fin d, a x i * v j i ≤ 1 / 2 := by nlinarith
+  have hsdot_lo : -(1 / 2 : ℝ) ≤ s * ∑ i : Fin d, a x i * v j i := by nlinarith
+  simp only [C, sphericalCOPE]
+  split_ifs <;> constructor <;> linarith
+
+/-- Under the same distinctness and spanning hypotheses as `control_distinct_sphericalCOPE`,
+`sphericalCOPE` satisfies `COPEMatrix.IsExtremalDistinct`: all preparation columns are pairwise
+distinct and extreme (no column is a convex combination of the remaining columns, by strict
+convexity of the unit sphere `S^{d-1}`), and no two distinct measurements have identical rows
+even up to outcome permutation. -/
+theorem sphericalCOPE_isExtremalDistinct {d nP nM : ℕ} (hnP : 0 < nP) (hnM : 0 < nM)
+    (v : Fin nP → (Fin d → ℝ)) (hv : ∀ j, ∑ i, (v j i) ^ 2 = 1)
+    (a : Fin nM → (Fin d → ℝ)) (ha : ∀ x, ∑ i, (a x i) ^ 2 = 1)
+    (s : ℝ) (hs0 : 0 < s) (hs1 : s ≤ 1)
+    (hv_inj : Function.Injective v)
+    (ha_dist : ∀ x₁ x₂ : Fin nM, x₁ ≠ x₂ → a x₁ ≠ a x₂ ∧ a x₁ ≠ -a x₂)
+    (hspanA : Submodule.span ℝ (Set.range a) = ⊤)
+    (hspanV : Submodule.span ℝ (Set.range v) = ⊤) :
+    (sphericalCOPE hnP hnM v hv a ha s (le_of_lt hs0) hs1).IsExtremalDistinct := by
+  let C := sphericalCOPE hnP hnM v hv a ha s (le_of_lt hs0) hs1
+  obtain ⟨hinj, hmeas⟩ :=
+    control_distinct_sphericalCOPE hnP hnM v hv a ha s hs0 hs1 hv_inj ha_dist hspanA hspanV
+  refine ⟨hinj, ?_, ?_⟩
+  · intro (j₀ : Fin nP) (w : Fin nP → ℝ) hw_nonneg hw0 hw_sum heq
+    have hw_sum' : ∑ j : Fin nP, w j = 1 := hw_sum
+    -- Recover the vector identity `v j₀ = ∑ j, w j • v j` via `span (range a) = ⊤`.
+    have hv_eq : v j₀ - ∑ j : Fin nP, w j • v j = 0 :=
+      (span_range_eq_top_iff_orth a).mp hspanA _ fun x => by
+        have h0 := heq ⟨x, ⟨0, by dsimp [C, sphericalCOPE]; norm_num⟩⟩
+        simp only [sphericalCOPE, ↓reduceIte] at h0
+        have hrhs : ∑ j : Fin nP, w j * ((1 + s * ∑ i : Fin d, a x i * v j i) / 2) =
+            (1 + s * ∑ i : Fin d, a x i * ∑ j : Fin nP, w j * v j i) / 2 := by
+          have h1 : ∀ j : Fin nP,
+              w j * ((1 + s * ∑ i : Fin d, a x i * v j i) / 2) =
+              w j / 2 + (s / 2) * ∑ i : Fin d, a x i * (w j * v j i) := fun j => by
+            have h2 : ∑ i : Fin d, a x i * (w j * v j i) =
+                w j * ∑ i : Fin d, a x i * v j i := by
+              rw [Finset.mul_sum]
+              refine Finset.sum_congr rfl fun i _ => by ring
+            rw [h2]; ring
+          simp_rw [h1, Finset.sum_add_distrib, ← Finset.sum_div, hw_sum', ← Finset.mul_sum]
+          rw [Finset.sum_comm]
+          have h3 : ∑ i : Fin d, ∑ j : Fin nP, a x i * (w j * v j i) =
+              ∑ i : Fin d, a x i * ∑ j : Fin nP, w j * v j i :=
+            Finset.sum_congr rfl fun i _ => (Finset.mul_sum _ _ _).symm
+          rw [h3]; ring
+        have h0' : (1 + s * ∑ i : Fin d, a x i * v j₀ i) / 2 =
+            ∑ j : Fin nP, w j * ((1 + s * ∑ i : Fin d, a x i * v j i) / 2) := h0
+        have hmul : s * ∑ i : Fin d, a x i * v j₀ i =
+            s * ∑ i : Fin d, a x i * ∑ j : Fin nP, w j * v j i := by
+          linarith [h0', hrhs]
+        have hdot := mul_left_cancel₀ (ne_of_gt hs0) hmul
+        have hsub : ∑ i : Fin d, a x i * (v j₀ - ∑ j : Fin nP, w j • v j) i =
+            (∑ i : Fin d, a x i * v j₀ i) -
+            (∑ i : Fin d, a x i * ∑ j : Fin nP, w j * v j i) := by
+          rw [← Finset.sum_sub_distrib]
+          refine Finset.sum_congr rfl fun i _ => ?_
+          simp only [Pi.sub_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+          ring
+        linarith
+    have hv_coord : ∀ i : Fin d, v j₀ i = ∑ j : Fin nP, w j * v j i := fun i => by
+      have hi := congrFun (sub_eq_zero.mp hv_eq) i
+      simpa [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using hi
+    -- Take inner product with `v j₀`: `1 = ∑ j, w j * (v j₀ · v j)`.
+    have hdot_sum : ∑ j : Fin nP, w j * ∑ i : Fin d, v j₀ i * v j i = 1 := by
+      have h1 : ∑ i : Fin d, v j₀ i * (∑ j : Fin nP, w j * v j i) = 1 := by
+        calc ∑ i : Fin d, v j₀ i * (∑ j : Fin nP, w j * v j i)
+            = ∑ i : Fin d, (v j₀ i) ^ 2 :=
+              Finset.sum_congr rfl fun i _ => by rw [← hv_coord i, sq]
+          _ = 1 := hv j₀
+      rw [← h1]
+      calc ∑ j : Fin nP, w j * ∑ i : Fin d, v j₀ i * v j i
+          = ∑ j : Fin nP, ∑ i : Fin d, w j * (v j₀ i * v j i) :=
+            Finset.sum_congr rfl fun j _ => Finset.mul_sum _ _ _
+        _ = ∑ i : Fin d, ∑ j : Fin nP, w j * (v j₀ i * v j i) := Finset.sum_comm
+        _ = ∑ i : Fin d, v j₀ i * ∑ j : Fin nP, w j * v j i :=
+            Finset.sum_congr rfl fun i _ => by
+              rw [Finset.mul_sum]
+              refine Finset.sum_congr rfl fun j _ => by ring
+    -- For every `j ≠ j₀`, `v j₀ · v j < 1`; since `w j₀ = 0` and `∑ w = 1`, some `w j₁ > 0`.
+    have hdot_le : ∀ j : Fin nP, ∑ i : Fin d, v j₀ i * v j i ≤ 1 := fun j =>
+      (abs_le.mp (abs_dot_le_one_of_unit (hv j₀) (hv j))).2
+    have hdot_lt : ∀ j : Fin nP, j ≠ j₀ → ∑ i : Fin d, v j₀ i * v j i < 1 := fun j hne => by
+      have hv_ne : v j₀ ≠ v j := fun h => hne (hv_inj h.symm)
+      have hex : ∃ i : Fin d, v j₀ i ≠ v j i := by
+        by_contra hall
+        push Not at hall
+        exact hv_ne (funext hall)
+      obtain ⟨i₁, hi₁⟩ := hex
+      have hsq_pos : 0 < ∑ i : Fin d, (v j₀ i - v j i) ^ 2 := by
+        have h1 : 0 < (v j₀ i₁ - v j i₁) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr hi₁)
+        have h2 : (v j₀ i₁ - v j i₁) ^ 2 ≤ ∑ i : Fin d, (v j₀ i - v j i) ^ 2 :=
+          Finset.single_le_sum (f := fun i => (v j₀ i - v j i) ^ 2) (fun i _ => sq_nonneg _)
+            (Finset.mem_univ i₁)
+        linarith
+      have hexp : ∑ i : Fin d, (v j₀ i - v j i) ^ 2 =
+          (∑ i : Fin d, (v j₀ i) ^ 2) + (∑ i : Fin d, (v j i) ^ 2) -
+          2 * ∑ i : Fin d, v j₀ i * v j i := by
+        have : ∀ i : Fin d, (v j₀ i - v j i) ^ 2 =
+            (v j₀ i) ^ 2 + (v j i) ^ 2 - 2 * (v j₀ i * v j i) := fun i => by ring
+        simp_rw [this, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
+      rw [hv j₀, hv j] at hexp
+      linarith
+    have hex_pos : ∃ j₁ : Fin nP, j₁ ≠ j₀ ∧ 0 < w j₁ := by
+      by_contra hall
+      push Not at hall
+      have hzero : ∀ j : Fin nP, w j = 0 := fun j => by
+        by_cases hj : j = j₀
+        · rw [hj, hw0]
+        · exact le_antisymm (hall j hj) (hw_nonneg j)
+      have : ∑ j : Fin nP, w j = 0 := Finset.sum_eq_zero fun j _ => hzero j
+      linarith [hw_sum']
+    obtain ⟨j₁, hj₁_ne, hj₁_pos⟩ := hex_pos
+    have hlt_sum : ∑ j : Fin nP, w j * ∑ i : Fin d, v j₀ i * v j i < ∑ j : Fin nP, w j :=
+      Finset.sum_lt_sum
+        (fun j _ => by
+          calc w j * ∑ i : Fin d, v j₀ i * v j i ≤ w j * 1 :=
+                mul_le_mul_of_nonneg_left (hdot_le j) (hw_nonneg j)
+            _ = w j := mul_one _)
+        ⟨j₁, Finset.mem_univ j₁, by
+          calc w j₁ * ∑ i : Fin d, v j₀ i * v j₁ i < w j₁ * 1 :=
+                mul_lt_mul_of_pos_left (hdot_lt j₁ hj₁_ne) hj₁_pos
+            _ = w j₁ := mul_one _⟩
+    linarith [hdot_sum, hlt_sum, hw_sum']
+  · intro x₁ x₂ hne σ
+    obtain ⟨h00, h01⟩ := hmeas x₁ x₂ hne
+    let k₀ : Fin (C.o x₁) := ⟨0, by dsimp [C, sphericalCOPE]; norm_num⟩
+    have hlt2 : (σ k₀).val < 2 := (σ k₀).isLt
+    have hcases : (σ k₀).val = 0 ∨ (σ k₀).val = 1 := by omega
+    rcases hcases with h0 | h1
+    · obtain ⟨j, hj⟩ := h00
+      refine ⟨k₀, j, ?_⟩
+      have hσ : σ k₀ = ⟨0, by dsimp [C, sphericalCOPE]; norm_num⟩ := Fin.ext h0
+      rw [hσ]
+      exact hj
+    · obtain ⟨j, hj⟩ := h01
+      refine ⟨k₀, j, ?_⟩
+      have hσ : σ k₀ = ⟨1, by dsimp [C, sphericalCOPE]; norm_num⟩ := Fin.ext h1
+      rw [hσ]
+      exact hj
 
 end Contextuality
