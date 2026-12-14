@@ -15,4 +15,5 @@ public import Contextuality.Problem36.T6a_MeasurableOntic
 public import Contextuality.Problem36.T6b_InfiniteHilbert
 public import Contextuality.Problem36.T6_GeneralTheorem
 public import Contextuality.Problem43.T2_SphereCOPE
+public import Contextuality.Problem43.T3_FragmentNoncontextual
 public import Contextuality.Problem43.T4_QuantumAndControls

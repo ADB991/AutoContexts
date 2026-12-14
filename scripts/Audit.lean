@@ -127,3 +127,10 @@ import Contextuality
 #print axioms Contextuality.rational_d4_fragment_control
 #print axioms Contextuality.chsh_square_contextual_control
 #print axioms Contextuality.qubit_clifford_d3_control
+#print axioms Contextuality.sphericalCOPE_isQuantumRealisable
+#print axioms Contextuality.fragment_mem_noncontextualClass_of_id_mem_convexHull
+#print axioms Contextuality.sphericalCOPE_small_fragment_noncontextual
+#print axioms Contextuality.problem43_parametric_gap
+#print axioms Contextuality.problem43_exponential_lower_bound
+#print axioms Contextuality.main_theorem_problem43_poly_bound
+#print axioms Contextuality.main_theorem_problem43
