@@ -1,7 +1,7 @@
 module
 
 public import Contextuality.Scenario.Extensions
-public import Contextuality.Results.T3_MainTheorem
+public import Contextuality.Problem36.T3_MainTheorem
 public import Mathlib.Analysis.Real.Cardinality
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic

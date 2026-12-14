@@ -1,7 +1,7 @@
 module
 
 public import Contextuality.Scenario.Extensions
-public import Contextuality.Results.T3_MainTheorem
+public import Contextuality.Problem36.T3_MainTheorem
 public import Mathlib.Analysis.InnerProductSpace.StarOrder
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order

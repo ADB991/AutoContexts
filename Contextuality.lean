@@ -5,10 +5,10 @@ public import Contextuality.Math.PolytopeFaces
 public import Contextuality.Math.AntipodalNonFace
 public import Contextuality.Scenario.Defs
 public import Contextuality.Scenario.Extensions
-public import Contextuality.Results.T1_AffineQubit
-public import Contextuality.Results.T3_MainTheorem
-public import Contextuality.Results.T4_DirectCriterion
-public import Contextuality.Results.T5_Controls
-public import Contextuality.Results.T6a_MeasurableOntic
-public import Contextuality.Results.T6b_InfiniteHilbert
-public import Contextuality.Results.T6_GeneralTheorem
+public import Contextuality.Problem36.T1_AffineQubit
+public import Contextuality.Problem36.T3_MainTheorem
+public import Contextuality.Problem36.T4_DirectCriterion
+public import Contextuality.Problem36.T5_Controls
+public import Contextuality.Problem36.T6a_MeasurableOntic
+public import Contextuality.Problem36.T6b_InfiniteHilbert
+public import Contextuality.Problem36.T6_GeneralTheorem

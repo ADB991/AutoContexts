@@ -1,7 +1,7 @@
 module
 
-public import Contextuality.Results.T6a_MeasurableOntic
-public import Contextuality.Results.T6b_InfiniteHilbert
+public import Contextuality.Problem36.T6a_MeasurableOntic
+public import Contextuality.Problem36.T6b_InfiniteHilbert
 
 /-!
 # T6_GeneralTheorem: Full Resolution of OpenContexts Problem #36 (Arbitrary Hilbert Spaces & Measurable Ontic Spaces)

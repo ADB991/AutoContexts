@@ -1,8 +1,8 @@
 module
 
 public import Contextuality.Math.AntipodalNonFace
-public import Contextuality.Results.T1_AffineQubit
-public import Contextuality.Results.T4_DirectCriterion
+public import Contextuality.Problem36.T1_AffineQubit
+public import Contextuality.Problem36.T4_DirectCriterion
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity

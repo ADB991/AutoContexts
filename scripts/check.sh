@@ -10,11 +10,17 @@ if grep -rnE '(^|[^[:alnum:]_.])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^[[
 fi
 
 echo "== layers"
-if grep -rnE 'import Contextuality\.(Scenario|Results)' Contextuality/Math --include='*.lean'; then
-  echo "FAIL: Math/ imports a physics/results layer"; fail=1
+if grep -rnE 'import Contextuality\.(Scenario|Problem[0-9]+|Results)' Contextuality/Math --include='*.lean'; then
+  echo "FAIL: Math/ imports a physics/problem layer"; fail=1
 fi
-if grep -rnE 'import Contextuality\.Results' Contextuality/Scenario --include='*.lean'; then
-  echo "FAIL: Scenario/ imports Results/"; fail=1
+if grep -rnE 'import Contextuality\.(Problem[0-9]+|Results)' Contextuality/Scenario --include='*.lean'; then
+  echo "FAIL: Scenario/ imports a problem layer"; fail=1
+fi
+if [ -d Contextuality/Problem36 ] && grep -rnE 'import Contextuality\.Problem43' Contextuality/Problem36 --include='*.lean'; then
+  echo "FAIL: Problem36/ imports Problem43/"; fail=1
+fi
+if [ -d Contextuality/Problem43 ] && grep -rnE 'import Contextuality\.Problem36' Contextuality/Problem43 --include='*.lean'; then
+  echo "FAIL: Problem43/ imports Problem36/"; fail=1
 fi
 
 echo "== every file is imported by Contextuality.lean"

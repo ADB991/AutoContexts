@@ -1,6 +1,6 @@
 module
 
-public import Contextuality.Results.T4_DirectCriterion
+public import Contextuality.Problem36.T4_DirectCriterion
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
