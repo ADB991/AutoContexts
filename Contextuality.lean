@@ -3,6 +3,7 @@ module
 public import Contextuality.Math.PolytopeDefs
 public import Contextuality.Math.PolytopeFaces
 public import Contextuality.Math.AntipodalNonFace
+public import Contextuality.Math.RademacherHoeffding
 public import Contextuality.Scenario.Defs
 public import Contextuality.Scenario.Extensions
 public import Contextuality.Scenario.COPEDefs

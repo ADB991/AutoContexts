@@ -88,3 +88,12 @@ import Contextuality
 #print axioms Contextuality.quantumArb_subset_measurableNC_iff
 #print axioms Contextuality.main_theorem_problem36_general
 #print axioms Contextuality.quantumArb_eq_measurableNC_iff_direct_criterion
+#print axioms Contextuality.cosh_le_exp_half_sq
+#print axioms Contextuality.rademacher_mgf_le
+#print axioms Contextuality.rademacher_tail_bound
+#print axioms Contextuality.trace_eq_rademacher_avg
+#print axioms Contextuality.rademacher_trace_bound
+#print axioms Contextuality.exists_sphere_quarter_net_with_basis
+#print axioms Contextuality.id_mem_convexHull_outer_of_trace_le
+#print axioms Contextuality.control_rademacher_trace_d2
+#print axioms Contextuality.control_rademacher_tail_d2
