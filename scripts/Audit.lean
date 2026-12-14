@@ -118,3 +118,12 @@ import Contextuality
 #print axioms Contextuality.sphericalCOPE_dNC_lower
 #print axioms Contextuality.control_tomographic_core_noncontextual
 #print axioms Contextuality.control_distinct_sphericalCOPE
+#print axioms Contextuality.cliffordGamma_isHermitian
+#print axioms Contextuality.cliffordGamma_trace
+#print axioms Contextuality.cliffordGamma_anticomm
+#print axioms Contextuality.cliffordGamma_one_eq_pauli
+#print axioms Contextuality.exists_clifford_anticommuting
+#print axioms Contextuality.clifford_quantum_realisable
+#print axioms Contextuality.rational_d4_fragment_control
+#print axioms Contextuality.chsh_square_contextual_control
+#print axioms Contextuality.qubit_clifford_d3_control
