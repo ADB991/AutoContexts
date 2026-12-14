@@ -5,6 +5,7 @@
 \usepackage{array,booktabs}
 \usepackage{enumitem}
 \usepackage{microtype}
+\usepackage{placeins}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
 \usepackage[hidelinks]{hyperref}
@@ -354,6 +355,7 @@ This work is \textbf{completely autoresearched}: proof discovery, mathematical e
 
 \begin{figure}[htbp]
 \centering
+\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
   font=\footnotesize,
   >=Stealth,
@@ -456,7 +458,8 @@ This work is \textbf{completely autoresearched}: proof discovery, mathematical e
 \draw[arr] (t6a.south) -- (t6a.south |- t6.north);
 \draw[arr] (t6b.south) -- (t6b.south |- t6.north);
 
-\end{tikzpicture}
+\end{tikzpicture}%
+}
 \caption{Exact Lean~4 module dependency graph of \texttt{ADB991/AutoContexts} across the three mechanically enforced layers (\texttt{Math/} $\leftarrow$ \texttt{Scenario/} $\leftarrow$ \texttt{Results/}). Orange-bordered boxes and arrows mark the human-auditable specification layer (together with 6 effect-space definitions in \texttt{T4\_DirectCriterion} and 2 face definitions in \texttt{PolytopeFaces}); shaded teal boxes highlight the main exported theorems.}
 \label{fig:architecture}
 \end{figure}
@@ -483,6 +486,7 @@ Lemma~\ref{lem:antipodal} & \texttt{Math/PolytopeFaces.lean} & 2 & \raggedright\
 \label{tab:audit}
 \end{table}
 
+\FloatBarrier
 %==============================================================================
 \begin{thebibliography}{9}
 
