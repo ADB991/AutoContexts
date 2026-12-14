@@ -28,9 +28,9 @@ Contextuality formalises, in Lean 4 with Mathlib, the complete resolution of Ope
 ## layers
 
 Three strictly ordered layers, enforced by `scripts/check.sh`:
-1. `Contextuality/Math/` — pure convex geometry, polytopes, cones, and linear algebra (no contextuality or quantum vocabulary). Never imports `Scenario/` or `Results/`.
-2. `Contextuality/Scenario/` — the short dictionary a physicist audits by reading: `ContextualityScenario`, behaviours $\mathcal{C}(\mathbb{S})$, $\mathcal{NC}(\mathbb{S})$, $\mathcal{Q}(\mathbb{S})$, $\mathcal{Q}_{\mathbb{C}^2}(\mathbb{S})$, $\Sigma_P$, $\Xi_M$. Keep it short and transparent; built directly on Mathlib's `Matrix.PosSemidef` and `Matrix.trace`. Never imports `Results/`.
-3. `Contextuality/Results/` — target theorems T1–T5 and controls.
+1. `Contextuality/Math/` — pure convex geometry, polytopes, cones, probability, and linear algebra (no contextuality or quantum vocabulary). Never imports `Scenario/`, `Problem36/`, or `Problem43/`.
+2. `Contextuality/Scenario/` — the short proof-free dictionary a physicist audits by reading: `Defs.lean` (`ContextualityScenario`, $\mathcal{C}(\mathbb{S})$, $\mathcal{NC}(\mathbb{S})$, $\mathcal{Q}(\mathbb{S})$, $\Sigma_P$, $\Xi_M$), `Extensions.lean` ($\mathcal{NC}_{\mathrm{meas}}$, $\mathcal{Q}_\infty$), and `COPEDefs.lean` (`COPEMatrix`, `NoncontextualClass`, `dNC`, `Fragment`, `IsQuantumRealisable`). Never imports `Problem36/` or `Problem43/`.
+3. `Contextuality/Problem36/` and `Contextuality/Problem43/` — problem-specific theorems and controls (independent of each other; never cross-import).
 
 ## working on a target
 

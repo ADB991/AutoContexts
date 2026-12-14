@@ -5,6 +5,7 @@ public import Contextuality.Math.PolytopeFaces
 public import Contextuality.Math.AntipodalNonFace
 public import Contextuality.Scenario.Defs
 public import Contextuality.Scenario.Extensions
+public import Contextuality.Scenario.COPEDefs
 public import Contextuality.Problem36.T1_AffineQubit
 public import Contextuality.Problem36.T3_MainTheorem
 public import Contextuality.Problem36.T4_DirectCriterion
