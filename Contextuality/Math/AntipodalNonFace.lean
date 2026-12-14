@@ -908,15 +908,15 @@ structure AntipodalNonFaceData (P : Set E) where
   /-- Affine functional mapping `P` into `[-1, 1]` with nonempty antipodal faces `F₋`, `F₊`. -/
   X : E →ᵃ[ℝ] ℝ
   X_mem_Icc : ∀ s ∈ P, -1 ≤ X s ∧ X s ≤ 1
-  /-- Relative interior point of `F₋ = {s ∈ P | X s = -1}`. -/
+  /-- Point in `P` attaining `X xNeg = -1` (i.e. `xNeg ∈ F₋ = {s ∈ P | X s = -1}`). -/
   xNeg : E
   xNeg_mem : xNeg ∈ P
   X_xNeg : X xNeg = -1
-  /-- Relative interior point of `F₊ = {s ∈ P | X s = 1}`. -/
+  /-- Point in `P` attaining `X xPos = 1` (i.e. `xPos ∈ F₊ = {s ∈ P | X s = 1}`). -/
   xPos : E
   xPos_mem : xPos ∈ P
   X_xPos : X xPos = 1
-  /-- Transverse point `t₁ ∈ G \ aff(F₋ ∪ F₊)` and balancing point `t₂ ∈ G ⊆ P`. -/
+  /-- Transverse point `t₁ ∈ P \ aff(F₋ ∪ F₊)` and balancing point `t₂ ∈ P`. -/
   t₁ : E
   t₁_mem : t₁ ∈ P
   t₂ : E

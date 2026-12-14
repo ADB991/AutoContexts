@@ -56,7 +56,7 @@ Definitions D1–D6:
 
 ### T2 — Polytope Face Geometry & Antipodal Non-Face Lemma (`Contextuality/Math/AntipodalNonFace.lean`)
 1. Finite-dimensional polytope V/H duality on top of Mathlib's `Geometry.Convex.Cone.DualFinite`: every `P = convexHull ℝ (V : Set E)` in a finite-dimensional real space is a bounded intersection of finitely many closed half-spaces (and vice versa), with irredundant facet representation.
-2. Faces, minimal containing face, relative interior (`m = (x_- + x_+)/2 ∈ intrinsicInterior G`), and ridge-in-two-facets (diamond property) for a $d$-polytope ($d \ge 2$).
+2. Faces, minimal containing face, midpoint face-minimality (every face of `P` containing `m = (x_- + x_+)/2` contains `G`, `hm_min` at `AntipodalNonFace.lean:1063`), and ridge-in-two-facets (diamond property) for a $d$-polytope ($d \ge 2$).
 3. **`antipodal_nonface_lemma` (Lemma 1):** For every finite-dimensional real vector space `E` and convex polytope `P = convexHull ℝ (V : Set E)` that is **not** a geometric simplex (in particular `finrank (vectorSpan ℝ P) ≥ 2`), there exists an affine functional `X : E →ᵃ[ℝ] ℝ` with `X '' P ⊆ Set.Icc (-1) 1`, nonempty faces `F₋ = P ∩ {X = -1}` and `F₊ = P ∩ {X = 1}`, and points `x₋ ∈ F₋`, `x₊ ∈ F₊`, `t₁, t₂ ∈ P`, `δ ∈ Set.Ioo 0 1` such that:
    - `δ • t₁ + (1 - δ) • t₂ = (1/2 : ℝ) • x₋ + (1/2 : ℝ) • x₊`,
    - `t₁ ∉ affineSpan ℝ (F₋ ∪ F₊)`,

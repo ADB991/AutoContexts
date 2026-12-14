@@ -36,7 +36,7 @@ $$
 V_{\mathrm{eff}} := \mathbb{R}^{N_E} \big/ \bigl(W_M + \operatorname{span}\{e_{b,y} : (b,y) \in Z\}\bigr),
 $$
 writing $[b|y] \in V_{\mathrm{eff}}$ for the equivalence class of effect $(b,y)$ and $k_M := \dim(V_{\mathrm{eff}})$. Then:
-1. **$\Sigma_P$ is a simplex** if and only if there exists a subset $B_P \subseteq [n_P]$ of size $|B_P| = n_P - r_P$ such that every preparation $P_x$ ($x \notin B_P$) is operationally equivalent via $\mathcal{E}_P$ to a convex mixture of $\{P_i : i \in B_P\}$, i.e., $V_P$ admits a basis of the form $\{ e_x - \sum_{i \in B_P} \lambda_{x,i} e_i \}_{x \notin B_P}$ with $\lambda_{x,i} \ge 0$ and $\sum_{i \in B_P} \lambda_{x,i} = 1$.
+1. **$\Sigma_P$ is a simplex** if and only if there exists a subset $B_P \subseteq [n_P]$ of size $|B_P| = n_P - r_P$ such that every preparation $P_x$ ($x \notin B_P$) is operationally equivalent via $\mathcal{E}_P$ to a convex mixture of $\{P_i : i \in B_P\}$.
 2. **$\Xi_M = \emptyset$** if and only if $W_M$ contains an entrywise strictly positive vector $w \in \mathbb{R}_{>0}^{N_E}$ (equivalently, $Z = [N_E]$, i.e., $k_M = 0$).
 3. **$\Xi_M$ is a nonempty simplex** if and only if $k_M \ge 1$ and there exist $k_M$ active effects $(b_1, y_1), \dots, (b_{k_M}, y_{k_M}) \notin Z$ whose classes $[b_1|y_1], \dots, [b_{k_M}|y_{k_M}]$ form a basis of $V_{\mathrm{eff}}$ such that every effect $[b|y]$ is a nonnegative linear combination of them in $V_{\mathrm{eff}}$. Equivalently, rescaling these $k_M$ extreme effects so that they sum to the unit effect $u := \sum_b [b|1]$ produces a single $k_M$-outcome parent measurement of which every $M_y$ is a classical post-processing.
 
@@ -83,9 +83,7 @@ We first establish two elementary facts about the neighboring facet hyperplanes 
 
 **Claim A.** *$\bigcap_{i=1}^r \operatorname{aff}(H_i)$ contains at most one point.*
 
-*Proof of Claim A.* Pick $z \in \operatorname{relint}(H)$, so $n_0 \cdot z = b_0$ and $n_i \cdot z < b_i$ for all $i$. Since $H$ is a bounded $(d-1)$-polytope in $\operatorname{aff}(H)$ whose facets are $\{x \in \operatorname{aff}(H) : n_i \cdot x = b_i\}$, the restrictions of $n_1, \dots, n_r$ to $\operatorname{lin}(H) = \ker(n_0)$ positively span $\operatorname{lin}(H)^*$. Hence:
-1. $\{n_0, n_1, \dots, n_r\}$ spans $(\mathbb{R}^d)^*$, and
-2. there exist scalars $\lambda_1, \dots, \lambda_r > 0$ and $\mu \in \mathbb{R}$ such that $\sum_{i=1}^r \lambda_i n_i = \mu n_0$.
+*Proof of Claim A.* Pick $z \in \operatorname{relint}(H)$, so $n_0 \cdot z = b_0$ and $n_i \cdot z < b_i$ for all $i$. Since $H$ is a bounded $(d-1)$-polytope in $\operatorname{aff}(H)$ whose facets are $\{x \in \operatorname{aff}(H) : n_i \cdot x = b_i\}$, the restrictions of $n_1, \dots, n_r$ to $\operatorname{lin}(H) = \ker(n_0)$ positively span $\operatorname{lin}(H)^*$. Explicitly, $H$ is bounded, so no nonzero $u \in \operatorname{lin}(H)$ has $n_i \cdot u \ge 0$ for every $i$. By Farkas's lemma (the bipolar theorem for finitely generated cones), the restrictions $n_i|_{\operatorname{lin}(H)}$ therefore generate $\operatorname{lin}(H)^*$ as a cone. In particular, $-\sum_{i=1}^r n_i|_{\operatorname{lin}(H)} = \sum_{i=1}^r w_i\, n_i|_{\operatorname{lin}(H)}$ for some $w_i \ge 0$. With $\lambda_i := 1 + w_i > 0$, the functional $\sum_{i=1}^r \lambda_i n_i$ vanishes on $\operatorname{lin}(H) = \ker(n_0)$, so $\sum_{i=1}^r \lambda_i n_i = \mu n_0$ for some $\mu \in \mathbb{R}$, and $\{n_0, n_1, \dots, n_r\}$ spans $(\mathbb{R}^d)^*$.
 
 Suppose for contradiction that $p, q \in \bigcap_{i=1}^r \operatorname{aff}(H_i)$ with $p \neq q$, and set $v := p - q \neq 0$. Then $n_i \cdot v = 0$ for all $i = 1, \dots, r$. If $n_0 \cdot v = 0$, then $v \perp \{n_0, n_1, \dots, n_r\}$, forcing $v = 0$, a contradiction. Thus $n_0 \cdot v \neq 0$, so the line $p + \mathbb{R} v \subseteq \bigcap_{i=1}^r \operatorname{aff}(H_i)$ meets $\operatorname{aff}(H) = \{n_0 \cdot x = b_0\}$ at a point $x^*$. Then $x^* - z \in \ker(n_0)$, while $n_i \cdot (x^* - z) = b_i - n_i \cdot z > 0$ for every $i$. Taking the positive combination gives
 $$
@@ -217,6 +215,17 @@ $$
 \mathcal{I}(\Phi) := \delta\, z\bigl(\Phi(t_1)\bigr) - \frac{C}{2}\, h_-\bigl(\Phi(x_-)\bigr) - \frac{C}{2}\, h_+\bigl(\Phi(x_+)\bigr) \;\le\; 0.
 $$
 
+**From points of $\Sigma_P$ to an inequality on behaviours:** Fix weights $w^T, w^-, w^+ \in \mathbb{R}^{n_P}$, each summing to $1$, with $t_1 = \sum_x w^T_x p_x$ and $x_\pm = \sum_x w^\pm_x p_x$ (nonnegativity of the weights is not needed). Write $z(q) = z(0) + \sum_e \partial_e z \cdot q_e$, and expand $h_\pm$ the same way. Set
+$$
+\mathrm{coeff}_{x,e} := \delta w^T_x \partial_e z - \frac{C}{2} w^-_x \partial_e h_- - \frac{C}{2} w^+_x \partial_e h_+, \qquad
+\mathrm{bound} := -\Bigl(\delta z(0) - \frac{C}{2} h_-(0) - \frac{C}{2} h_+(0)\Bigr).
+$$
+Then for every behaviour $p$ and every affine $\Phi$ with $\Phi(p_x) = p(\cdot \mid x)$,
+$$
+\sum_{x,e} \mathrm{coeff}_{x,e}\, p(e \mid x) - \mathrm{bound} = \mathcal{I}(\Phi).
+$$
+So the inequality $\mathcal{I} \le 0$ on $\mathcal{NC}(\mathbb{S})$ reads $\sum_{x,e} \mathrm{coeff}_{x,e}\, p(e \mid x) \le \mathrm{bound}$, which $\Phi_{\tau^*}$ violates. The functional is affine, not linear: $z(0)$ and $h_\pm(0)$ contribute the constant $\mathrm{bound}$.
+
 **Quantum violation:** Evaluate $\mathcal{I}$ on $\Phi_\tau = \beta_\tau \circ \alpha \in \mathcal{Q}_{\mathbb{C}^2}(\mathbb{S})$:
 - $\Phi_\tau(x_-) = \beta_\tau(-1, 0) = \left(1 - \frac{\tau}{2}\right) q_- + \frac{\tau}{2} q_+$, so $h_-(\Phi_\tau(x_-)) = \frac{\tau}{2} h_-(q_+) = \tau$.
 - $\Phi_\tau(x_+) = \beta_\tau(+1, 0) = \frac{\tau}{2} q_- + \left(1 - \frac{\tau}{2}\right) q_+$, so $h_+(\Phi_\tau(x_+)) = \frac{\tau}{2} h_+(q_-) = \tau$.
@@ -233,10 +242,12 @@ Choosing $\tau^* := \min\!\left(\frac{1}{2},\, \left(\frac{\delta c \eta_1}{2 C}
 ## 5. Proof of Theorem 2 (Direct Algebraic Criterion in Terms of $\mathcal{E}_P, \mathcal{E}_M$)
 
 1. **Characterization of $\Sigma_P$:** Since $\Sigma_P = \operatorname{conv}\{p_1, \dots, p_{n_P}\}$ has dimension $d_P = n_P - 1 - r_P$:
-   - ($\Rightarrow$) If $\Sigma_P$ is a $d_P$-simplex, it has $d_P + 1 = n_P - r_P$ vertices, each equal to $p_i$ for at least one $i \in [n_P]$. Pick one representative index $i$ per vertex to form $B_P \subseteq [n_P]$ with $|B_P| = n_P - r_P$. Every $p_x$ ($x \notin B_P$) lies in $\Sigma_P = \operatorname{conv}\{p_i : i \in B_P\}$, so $p_x = \sum_{i \in B_P} \lambda_{x,i} p_i$ with $\lambda_{x,i} \ge 0$, $\sum_i \lambda_{x,i} = 1$, meaning $v^{(x)} := e_x - \sum_{i \in B_P} \lambda_{x,i} e_i \in V_P$. The $r_P$ vectors $\{v^{(x)}\}_{x \notin B_P}$ are linearly independent (each has unique nonzero coordinate at $x \notin B_P$) and therefore form a basis of $V_P$.
+   - ($\Rightarrow$) If $\Sigma_P$ is a $d_P$-simplex, it has $d_P + 1 = n_P - r_P$ vertices, each equal to $p_i$ for at least one $i \in [n_P]$. Pick one representative index $i$ per vertex to form $B_P \subseteq [n_P]$ with $|B_P| = n_P - r_P$. Every $p_x$ ($x \notin B_P$) lies in $\Sigma_P = \operatorname{conv}\{p_i : i \in B_P\}$, so $p_x = \sum_{i \in B_P} \lambda_{x,i} p_i$ with $\lambda_{x,i} \ge 0$, $\sum_i \lambda_{x,i} = 1$, meaning $v^{(x)} := e_x - \sum_{i \in B_P} \lambda_{x,i} e_i \in V_P$.
    - ($\Leftarrow$) Conversely, if $v^{(x)} = e_x - \sum_{i \in B_P} \lambda_{x,i} e_i \in V_P$ for every $x \notin B_P$ with $|B_P| = n_P - r_P$, then $\Sigma_P = \operatorname{conv}\{p_i : i \in B_P\}$ is the convex hull of $d_P + 1$ points in dimension $d_P$, hence a $d_P$-simplex.
 
 2. **Characterization of $\Xi_M = \emptyset$:** Let $u := \sum_{b=1}^{o_1} e_{b,1} \in \mathbb{R}^{N_E}$ and $C_M := \mathbb{R}_{\ge 0}^{N_E} \cap W_M^\perp$. Since $\sum_b e_{b,y} - u \in W_M$ for all $y$, any $\xi \in C_M$ satisfies $u \cdot \xi = \sum_b \xi(b|y)$ for all $y$, so $u \cdot \xi = 0 \iff \xi = 0$. Hence $\Xi_M = \{\xi \in C_M : u \cdot \xi = 1\}$ is empty if and only if $C_M = \{0\}$. By Gordan's / Farkas's lemma, $\mathbb{R}_{\ge 0}^{N_E} \cap W_M^\perp = \{0\}$ if and only if $W_M \cap \mathbb{R}_{>0}^{N_E} \neq \emptyset$.
+
+   Moreover, $\Xi_M \neq \emptyset$ if and only if $k_M \ge 1$. If $\xi \in \Xi_M$, then $\xi$ vanishes on $U_Z$ (on $W_M$ by definition, and on $e_{b,y}$ with $(b,y) \in Z$ by the null-effect characterisation in item 3), so it defines a linear functional on $V_{\mathrm{eff}}$ taking the value $1$ at $u$; hence $u \neq 0$ and $k_M \ge 1$. Conversely, if $\Xi_M = \emptyset$, the first part of this item gives a strictly positive $w \in W_M$. Then $w$ witnesses that every effect lies in $Z$, so $U_Z = \mathbb{R}^{N_E}$ and $k_M = 0$.
 
 3. **Characterization of $\Xi_M$ being a nonempty simplex:** Assume $\Xi_M \neq \emptyset$. By Farkas's lemma, an effect $(b, y)$ vanishes on all of $\Xi_M$ (equivalently, on all of $C_M$) if and only if $-e_{b,y} \in C_M^* = \mathbb{R}_{\ge 0}^{N_E} + W_M$, which holds if and only if there exists $w \in W_M \cap \mathbb{R}_{\ge 0}^{N_E}$ with $w_{b,y} > 0$, i.e., $(b, y) \in Z$. (Explicitly: $-e_{b,y} = r + w'$ with $r \ge 0, w' \in W_M \implies w := -w' = e_{b,y} + r \in W_M \cap \mathbb{R}_{\ge 0}^{N_E}$ has $w_{b,y} \ge 1 > 0$; conversely, if $w \in W_M \cap \mathbb{R}_{\ge 0}^{N_E}$ has $w_{b,y} > 0$, then $w \cdot \xi = 0$ with $\xi \ge 0$ forces $\xi(b|y) = 0$.)
 
@@ -244,16 +255,86 @@ Choosing $\tau^* := \min\!\left(\frac{1}{2},\, \left(\frac{\delta c \eta_1}{2 C}
    $$
    K_{\mathrm{eff}} := \operatorname{pos}\bigl\{ [b|y] : (b, y) \notin Z \bigr\} \subseteq V_{\mathrm{eff}} = \mathbb{R}^{N_E}/U_Z
    $$
-   is a pointed, generating polyhedral cone of dimension $k_M = \dim(V_{\mathrm{eff}}) = \dim(C_M) = \dim(\Xi_M) + 1$, and its dual cone is canonically $K_{\mathrm{eff}}^* \cong C_M$. Because $\Xi_M$ is a base of $C_M$, $\Xi_M$ is a simplex if and only if $C_M$ is a simplicial cone, which holds if and only if its dual $K_{\mathrm{eff}}$ is a simplicial cone — i.e., $K_{\mathrm{eff}}$ has exactly $k_M$ extreme rays. Since $K_{\mathrm{eff}}$ is finitely generated by $\{[b|y] : (b, y) \notin Z\}$, every extreme ray of $K_{\mathrm{eff}}$ is generated by at least one active effect $[b_k|y_k]$. Thus $K_{\mathrm{eff}}$ is simplicial if and only if there exist $k_M$ active effects $[b_1|y_1], \dots, [b_{k_M}|y_{k_M}]$ forming a basis of $V_{\mathrm{eff}}$ that generate $K_{\mathrm{eff}}$ nonnegatively. Finally, since $u \cdot \xi = 1 > 0$ on $C_M \setminus \{0\}$, we have $u \in \operatorname{int}(K_{\mathrm{eff}})$, so $u = \sum_{k=1}^{k_M} \alpha_k [b_k|y_k]$ with $\alpha_k > 0$; setting $g_k := \alpha_k [b_k|y_k]$ yields $\sum_k g_k = u$, and writing $[b|y] = \sum_k P(b|y, k) g_k$ with $P(b|y, k) \ge 0$ gives $\sum_b P(b|y, k) = 1$ for every $y, k$ by linear independence of $\{g_k\}$. $\square$
+   is a pointed, generating polyhedral cone of dimension $k_M = \dim(V_{\mathrm{eff}}) = \dim(C_M) = \dim(\Xi_M) + 1$, and its dual cone is canonically $K_{\mathrm{eff}}^* \cong C_M$. Because $\Xi_M$ is a base of $C_M$, $\Xi_M$ is a simplex if and only if $C_M$ is a simplicial cone, which holds if and only if its dual $K_{\mathrm{eff}}$ is a simplicial cone (here we use $K_{\mathrm{eff}} = C_M^*$, which is Farkas's lemma again: a class $[x] \in V_{\mathrm{eff}}$ that is nonnegative on $C_M = \mathbb{R}_{\ge 0}^{N_E} \cap W_M^\perp$ satisfies $x \in \mathbb{R}_{\ge 0}^{N_E} + W_M$, so $[x]$ is a nonnegative combination of effect classes) — i.e., $K_{\mathrm{eff}}$ has exactly $k_M$ extreme rays. Since $K_{\mathrm{eff}}$ is finitely generated by $\{[b|y] : (b, y) \notin Z\}$, every extreme ray of $K_{\mathrm{eff}}$ is generated by at least one active effect $[b_k|y_k]$. Thus $K_{\mathrm{eff}}$ is simplicial if and only if there exist $k_M$ active effects $[b_1|y_1], \dots, [b_{k_M}|y_{k_M}]$ forming a basis of $V_{\mathrm{eff}}$ that generate $K_{\mathrm{eff}}$ nonnegatively. Finally, since $u \cdot \xi = 1 > 0$ on $C_M \setminus \{0\}$, we have $u \in \operatorname{int}(K_{\mathrm{eff}})$, so $u = \sum_{k=1}^{k_M} \alpha_k [b_k|y_k]$ with $\alpha_k > 0$; setting $g_k := \alpha_k [b_k|y_k]$ yields $\sum_k g_k = u$, and writing $[b|y] = \sum_k P(b|y, k) g_k$ with $P(b|y, k) \ge 0$ gives $\sum_b P(b|y, k) = 1$ for every $y, k$ by linear independence of $\{g_k\}$. $\square$
 
 ---
 
 ## 6. Remarks, Extensions, and Relation to Prior Work
 
-1. **Infinite-dimensional Hilbert spaces (formalised in `T6b_InfiniteHilbert.lean` and `T6_GeneralTheorem.lean`):** In addition to finite-dimensional $\mathcal{Q}(\mathbb{S})$, the Lean formalisation defines $\mathcal{Q}_\infty(\mathbb{S})$ (`QuantumSetArbDim`) over an arbitrary (possibly infinite-dimensional, possibly non-separable) complex Hilbert space $\mathcal{H}$, with positive trace-1 trace-class density operators $\rho_x \in \mathcal{B}(\mathcal{H})$ and positive bounded POVM effects $E_{b|y} \in \mathcal{B}(\mathcal{H})$ satisfying $\mathcal{E}_P, \mathcal{E}_M$ as exact operator identities. Using the C*-algebraic positive square root $\sqrt{\rho_x}$ (`CFC.sqrt`), Parseval's identity, and Fubini's theorem, `T6b_InfiniteHilbert.lean` proves unconditional summability, basis-independence (`trace_comp_basis_independent`), and nonnegativity (`trace_pos_comp_pos_nonneg`) of $\operatorname{Tr}(\rho_x E_{b|y})$, establishing $\mathcal{Q}_{\mathbb{C}^2}(\mathbb{S}) \subseteq \mathcal{Q}(\mathbb{S}) \subseteq \mathcal{Q}_\infty(\mathbb{S}) \subseteq \mathcal{C}(\mathbb{S})$ and extending Theorem 1 to $\mathcal{Q}_\infty(\mathbb{S})$ (with a non-vacuity control on $\ell^2(\mathbb{N})$ using an injective infinite-rank density operator).
-2. **Measurable / infinite ontic spaces (formalised in `T6a_MeasurableOntic.lean` and `T6_GeneralTheorem.lean`):** In addition to finite-$\Lambda$ $\mathcal{NC}(\mathbb{S})$, the Lean formalisation defines $\mathcal{NC}_{\mathrm{meas}}(\mathbb{S})$ (`MeasurableNoncontextualSet`) over an arbitrary measurable space $(\Lambda, \Sigma)$ with probability measures $\mu_x$ and measurable response functions $\xi(\cdot, e) : \Lambda \to \mathbb{R}$ taking values in $\Xi_M$. By partitioning $[0,1]^{N_E}$ into an $N$-grid (`measurableNC_subset_closure_nc`) to get $\mathcal{NC}_{\mathrm{meas}}(\mathbb{S}) \subseteq \overline{\mathcal{NC}(\mathbb{S})}$ and using Minkowski–Weyl compactness of $\mathcal{NC}(\mathbb{S})$ (`isCompact_noncontextualSet`), `T6a_MeasurableOntic.lean` proves the unconditional identity $\mathcal{NC}_{\mathrm{meas}}(\mathbb{S}) = \mathcal{NC}(\mathbb{S})$ (`measurableNC_eq_nc`) for every finite scenario $\mathbb{S}$. Consequently, every linear noncontextuality inequality valid on finite ontic models holds on every measurable ontic model, and Theorem 1 holds verbatim for $\mathcal{NC}_{\mathrm{meas}}(\mathbb{S})$ (assembled in the 6-way equivalence `main_theorem_problem36_general`).
+1. **Infinite-dimensional Hilbert spaces (formalised in `T6b_InfiniteHilbert.lean` and `T6_GeneralTheorem.lean`):** For arbitrary (possibly infinite-dimensional or non-separable) complex Hilbert spaces, the Born-rule trace $\operatorname{Tr}_\varphi(\rho_x E_{b|y})$ is unconditionally convergent, independent of the choice of Hilbert basis $\varphi$, and nonnegative, yielding $\mathcal{Q}_{\mathbb{C}^2}(\mathbb{S}) \subseteq \mathcal{Q}(\mathbb{S}) \subseteq \mathcal{Q}_\infty(\mathbb{S}) \subseteq \mathcal{C}(\mathbb{S})$ and extending Theorem 1 to $\mathcal{Q}_\infty(\mathbb{S})$; see Appendix B.
+2. **Measurable / infinite ontic spaces (formalised in `T6a_MeasurableOntic.lean` and `T6_GeneralTheorem.lean`):** For every finite scenario $\mathbb{S}$, arbitrary measurable ontic spaces yield no new noncontextual behaviours beyond finite ontic spaces: $\mathcal{NC}_{\mathrm{meas}}(\mathbb{S}) = \mathcal{NC}(\mathbb{S})$, so Theorem 1 and every linear noncontextuality witness hold verbatim for $\mathcal{NC}_{\mathrm{meas}}(\mathbb{S})$; see Appendix A.
 3. **Polynomial-time decidability (unformalised sketch):** Both conditions of Theorem 2 can be checked in polynomial time in the description size of $(\mathcal{E}_P, \mathcal{E}_M)$ via linear programming, by counting the distinct extreme points of $\Sigma_P$ (comparing with $n_P - r_P$) and the distinct extreme rays of $K_{\mathrm{eff}}$ (comparing with $k_M$).
 4. **Relation to prior work:**
-   - The unnormalised cone version ($K_1^* \otimes_{\min} K_2 = K_1^* \otimes_{\max} K_2$ iff $K_1$ or $K_2$ is simplicial) is Aubrun–Lami–Palazuelos–Plávala, *Entangleability of cones*, GAFA 31, 181 (2021), arXiv:1911.09663 (Theorem A, Corollary 1). Problem #36 notes that imposing normalisation changes the question; Theorem 1 Part 1 settles the normalised (channel) version. We did not find the normalised version or the single-qubit existential result in arXiv:1911.09663, Aubrun–Lami–Palazuelos–Plávala (PRL 128, 160402, 2022, arXiv:2109.04446), Bluhm–Nechita–Schmidt (JMP 64, 122201, 2023, arXiv:2304.10920), or Aubrun–La Piana–Müller-Hermes (*Factorization through Lorentz cones*, arXiv:2606.27825, 2026 — which asks the complementary universal question of when *every* positive map factors through a direct sum of Lorentz cones).
+   - The unnormalised cone version — the minimal and maximal tensor products of the cone of nonnegative affine functions on $\Sigma_P$ and the cone over $\Xi_M$ coincide if and only if one of the two cones is simplicial — is Aubrun–Lami–Palazuelos–Plávala, *Entangleability of cones*, GAFA 31, 181 (2021), arXiv:1911.09663 (Theorem A, Corollary 1). Problem #36 notes that imposing normalisation changes the question; Theorem 1 Part 1 settles the normalised (channel) version. We did not find the normalised version or the single-qubit existential result in arXiv:1911.09663, Aubrun–Lami–Palazuelos–Plávala (PRL 128, 160402, 2022, arXiv:2109.04446), Bluhm–Nechita–Schmidt (JMP 64, 122201, 2023, arXiv:2304.10920), or Aubrun–La Piana–Müller-Hermes (*Factorization through Lorentz cones*, arXiv:2606.27825, 2026 — which asks the complementary universal question of when *every* positive map factors through a direct sum of Lorentz cones).
    - Plávala, *All measurements in a probabilistic theory are compatible if and only if the state space is a simplex*, PRA 94, 042108 (2016) is the special case of Part 1 where $\Xi_M$ is a square (two binary measurements with no effect equivalences).
    - Theorem 2 makes precise the geometric conditions already stated in the Background of Problem #36, adding the null-effect quotient $Z$ and the explicit LP-checkable / parent-measurement equivalence.
+
+---
+
+## Appendix: Proofs of the Extensions
+
+### Appendix A. Measurable Ontic Spaces
+
+In the definition of $\mathcal{NC}_{\mathrm{meas}}(\mathbb{S})$, preparation noncontextuality holds on every measurable set: $\sum_x d_x \mu_x(A) = 0$ for every $A \in \Sigma$ and every $\sum_x d_x P_x \simeq 0$ in $\mathcal{E}_P$. Response functions take values $\xi_\lambda \in \Xi_M$ for every $\lambda \in \Lambda$.
+
+**Proposition.** *For every finite scenario $\mathbb{S}$, $\mathcal{NC}_{\mathrm{meas}}(\mathbb{S}) = \mathcal{NC}(\mathbb{S})$.*
+
+*Proof.*
+
+(i) $\mathcal{NC} \subseteq \mathcal{NC}_{\mathrm{meas}}$. Give a finite model the discrete $\sigma$-algebra and set $\mu_x := \sum_\lambda \mu(x,\lambda)\,\delta_\lambda$. Then $\sum_x d_x \mu_x(A) = \sum_{\lambda \in A} \sum_x d_x \mu(x,\lambda) = 0$.
+
+(ii) $\mathcal{NC}_{\mathrm{meas}} \subseteq \overline{\mathcal{NC}}$. Fix a measurable model of $p$ and an integer $N \ge 1$. Every response $\xi_\lambda(b|y)$ lies in $[0,1]$.
+- Let $I_k := [k/N, (k+1)/N)$ for $0 \le k < N$, and $I_N := \{1\}$.
+- For every label $g \in \{0, \dots, N\}^{N_E}$, let $A_g \subseteq \Lambda$ be the set of $\lambda$ with $\xi_\lambda(b|y) \in I_{g(b,y)}$ for every effect $(b,y)$. The cells $A_g$ are measurable, pairwise disjoint, and cover $\Lambda$.
+- On the finite ontic space of labels, set $\mu^N(x,g) := \mu_x(A_g)$ and $\xi^N_g := \xi_{\lambda_g}$ for a chosen $\lambda_g \in A_g$. If $A_g$ is empty, any fixed value of $\xi$ will do.
+
+This is a finite noncontextual model:
+- $\sum_g \mu^N(x,g) = \mu_x(\Lambda) = 1$;
+- $\sum_x d_x \mu^N(x,g) = \sum_x d_x \mu_x(A_g) = 0$, because $A_g$ is measurable;
+- $\xi^N_g \in \Xi_M$, because it is a value of $\xi$.
+
+Two points of one cell have each response in the same $I_k$, so $|\xi_\lambda(b|y) - \xi^N_g(b|y)| \le 1/N$ for $\lambda \in A_g$. Splitting the integral over the cells,
+$$
+|p(b|x,y) - p^N(b|x,y)| \le \sum_g \int_{A_g} |\xi_\lambda(b|y) - \xi^N_g(b|y)|\,d\mu_x \le \frac{1}{N} \sum_g \mu_x(A_g) = \frac{1}{N}.
+$$
+Hence $p \in \overline{\mathcal{NC}}$.
+
+(iii) $\mathcal{NC}$ is compact.
+- Let $K_1 := \{u \in \mathbb{R}_{\ge 0}^{n_P} : \sum_x d_x u_x = 0 \text{ for every relation in } \mathcal{E}_P, \text{ and } \sum_x u_x = 1\}$.
+- $K_1$ and $\Xi_M$ are bounded and cut out by finitely many affine inequalities. By Minkowski–Weyl, $K_1 = \operatorname{conv} G$ and $\Xi_M = \operatorname{conv} V$ for finite sets $G$ and $V$.
+- Every finite model reduces to one on $G \times V$. Write $\mu(\cdot,\lambda) = \sum_g \alpha_\lambda(g)\,g$ with $\alpha_\lambda \ge 0$, and $\xi_\lambda = \sum_v \beta_\lambda(v)\,v$ with $\beta_\lambda$ a probability vector. The weights $w(g,v) := \sum_\lambda \alpha_\lambda(g)\beta_\lambda(v)$ satisfy $\sum_{(g,v)} w(g,v)\,g_x = 1$ for every $x$, and reproduce $p$.
+- Conversely, every $w \ge 0$ with this property is a finite model, with $\mu(x,(g,v)) := w(g,v)\,g_x$ and response $v$. It is preparation-noncontextual because $g \in K_1$.
+- So $\mathcal{NC} = L(W)$, where $W$ is the set of such $w$ and $L(w)(b|x,y) := \sum_{(g,v)} w(g,v)\,g_x\,v(b|y)$.
+- $W$ is closed and bounded, since $\sum_x g_x = 1$ gives $\sum_{(g,v)} w(g,v) = n_P$. $L$ is continuous, so $\mathcal{NC}$ is compact.
+
+By (ii) and (iii), $\mathcal{NC}_{\mathrm{meas}} \subseteq \overline{\mathcal{NC}} = \mathcal{NC}$, and (i) gives the reverse inclusion. $\square$
+
+### Appendix B. Infinite-Dimensional Hilbert Spaces
+
+For a Hilbert basis $\varphi = (\varphi_i)_{i \in I}$ and a bounded operator $T$, write $\operatorname{Tr}_\varphi T := \sum_i \langle \varphi_i, T \varphi_i \rangle$ when the sum converges unconditionally. A realisation in $\mathcal{Q}_\infty(\mathbb{S})$ fixes a Hilbert basis $\varphi$ and requires $\operatorname{Tr}_\varphi \rho_x = 1$ and $\operatorname{Tr}_\varphi(\rho_x E_{b|y}) = p(b|x,y)$.
+
+**Lemma.** *Let $\rho \ge 0$ be bounded with $\operatorname{Tr}_\varphi \rho < \infty$, let $A$ be bounded, and let $\psi = (\psi_j)_{j \in J}$ be a Hilbert basis. Then $\operatorname{Tr}_\varphi(\rho A)$ and $\sum_j \langle \sqrt{\rho}\,\psi_j, A\sqrt{\rho}\,\psi_j \rangle$ both converge, and they are equal.*
+
+*Proof.* Let $S := \sqrt{\rho}$, so $S = S^*$ and $S^2 = \rho$. Then $\sum_i \|S \varphi_i\|^2 = \operatorname{Tr}_\varphi \rho < \infty$.
+- $g(i,j) := |\langle S \varphi_i, \psi_j \rangle|^2$ is nonnegative, with row sums $\|S \varphi_i\|^2$ by Parseval in $\psi$. By Tonelli it is summable on $I \times J$. Its column sums are $\|S \psi_j\|^2$ by Parseval in $\varphi$, so $\sum_j \|S \psi_j\|^2 < \infty$.
+- $h(i,j) := |\langle \psi_j, S A \varphi_i \rangle|^2$ is nonnegative, with column sums $\|A^* S \psi_j\|^2 \le \|A\|^2 \|S \psi_j\|^2$. So $h$ is summable too.
+- $f(i,j) := \langle S \varphi_i, \psi_j \rangle \langle \psi_j, S A \varphi_i \rangle$ satisfies $|f| \le \frac{1}{2}(g + h)$, so it is absolutely summable and Fubini applies.
+
+Summing $f$ over $j$ first, Parseval gives $\langle S \varphi_i, S A \varphi_i \rangle = \langle \varphi_i, \rho A \varphi_i \rangle$. Summing over $i$ first gives $\langle A^* S \psi_j, S \psi_j \rangle = \langle S \psi_j, A S \psi_j \rangle$. $\square$
+
+*Consequences:*
+- With $\psi = \varphi$, $\operatorname{Tr}_\varphi(\rho A)$ converges.
+- The proof gives $\operatorname{Tr}_\psi \rho = \sum_j \|S \psi_j\|^2 < \infty$, so the lemma also applies with $(\psi, \psi)$. Hence $\operatorname{Tr}_\varphi(\rho A) = \operatorname{Tr}_\psi(\rho A)$, and the basis chosen in the definition of $\mathcal{Q}_\infty$ does not matter.
+- If $E \ge 0$ and $\operatorname{Tr}_\varphi(\rho E) = r \in \mathbb{R}$, then $r = \sum_i \langle S \varphi_i, E S \varphi_i \rangle$ is a sum of nonnegative terms, so $r \ge 0$.
+
+*Inclusions:*
+- $\mathcal{Q}_{\mathbb{C}^2} \subseteq \mathcal{Q}$ holds by definition.
+- $\mathcal{Q} \subseteq \mathcal{Q}_\infty$: a $d$-dimensional realisation acts on $\mathbb{C}^d$, whose standard basis turns every trace into a finite sum.
+- $\mathcal{Q}_\infty \subseteq \mathcal{C}$:
+  - Nonnegativity is the last consequence above.
+  - Normalisation holds term by term in $\varphi$. Since $\sum_b E_{b|y} = \mathbb{I}$, $\sum_b \langle \varphi_i, \rho_x E_{b|y} \varphi_i \rangle = \langle \varphi_i, \rho_x \varphi_i \rangle$, and summing over $i$ gives $\sum_b p(b|x,y) = 1$.
+  - The equivalences follow in the same way from $\sum_x d_x \rho_x = 0$ and $\sum_{y,b} c_{b,y} E_{b|y} = 0$.
+
+*Theorem 1 for $\mathcal{Q}_\infty$:*
+- If (4) holds, Theorem 1 gives $\mathcal{NC} = \mathcal{C}$, and $\mathcal{NC} \subseteq \mathcal{Q} \subseteq \mathcal{Q}_\infty \subseteq \mathcal{C}$ forces $\mathcal{Q}_\infty = \mathcal{NC}$.
+- If $\mathcal{Q}_\infty \subseteq \mathcal{NC}$, then $\mathcal{Q}_{\mathbb{C}^2} \subseteq \mathcal{NC}$, which is condition (3), and Theorem 1 gives (4).

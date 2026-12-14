@@ -339,11 +339,7 @@ if __name__ == "__main__":
     # Vertices: v0=(-1,0), v1=(1,0), v2=(1/100, 1), v3=(-1/100, 1); diagonal v0--v2 with c=(1, 3/2)
     # Values of c.v: -1, 1, 151/100, 149/100 => min=-1 at v0, max=151/100 at v2
     # X(x,y) = 2*(x + 3/2*y + 1)/(251/100) - 1; Y(x,y) = (x - (101/100)*y + 1)/2 (vanishes at v0, v2; Y(v1)=1)
-    # m = (v0+v2)/2 = (-99/200, 1/2); v1=(1,0), t2 = (-299/100, ...)? Exact:
-    # (1/101)*v0 + (100/101)*v2 = (0, 100/101) = (1/101)*v1 + (100/101)*v3 -> wait: m = (v0+v2)/2 = (-99/200, 1/2)
-    # Solve delta*v1 + (1-delta)*t2 = m with t2 on edge [v0, v3] (1 + x - (99/100)*y = 0):
-    # At m: 1 + (-99/200) - (99/200) = 1/100 > 0; at v1: 2 > 0; along m - s*(v1 - m), s_max = (1/100)/(2 - 1/100) = 1/199
-    # So delta = (1/199)/(1 + 1/199) = 1/200, t2 = m - (1/199)*(v1 - m) = (-19900? exact check below)
+    # delta = 1/200, and t2 := (m - delta * v1) / (1 - delta), which lies on the edge [v0, v3]
     Vq = [(Fraction(-1), Fraction(0)), (Fraction(1), Fraction(0)), (eps_q, Fraction(1)), (-eps_q, Fraction(1))]
     # Facets of trapezoid: y >= 0, 1 - y >= 0, 1 - x - (99/100)y >= 0, 1 + x - (99/100)y >= 0
     Fq = [
