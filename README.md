@@ -10,7 +10,7 @@ This repository collects completely autoresearched, Lean 4 + Mathlib (`v4.36.0`)
 
 ## Formalised Problems
 
-| Problem | Question | Answer | Lean modules | Docs & writeup | Audited theorems |
+| Problem | Question | Answer | Lean modules | Docs & writeup | Lean axiom-audited theorems |
 |---|---|---|---|---|---:|
 | **[#36](https://www.open-contexts.com/problems/which-scenarios-do-not-admit-contextuality-at-all)** | *Which scenarios do not admit contextuality at all?* (Emmanuel Zambrini Cruzeiro) | Complete characterisation ($\Xi_M = \emptyset$ or $\Sigma_P$ or $\Xi_M$ is a simplex) + real-qubit witness for every remaining scenario (incl. measurable ontic spaces & arbitrary Hilbert spaces) | `Contextuality/Problem36/` | [`problems/problem36/`](problems/problem36/) (`open-contexts-36` tag) | 85 |
 | **[#43](https://www.open-contexts.com/problems/can-robust-contextuality-always-be-certified-from-a-small-fr)** | *Can robust contextuality always be certified from a small fragment of a COPE matrix?* (Farid Shahandeh & Mina Doosti) | **No** — finite, quantum-realisable, extremal-distinct spherical COPE matrices of rank $r = d + 1$ with $d_{\mathrm{NC}}(C) \ge \delta = 1/d$ whose every contextual rank-$r$ fragment requires $\max(k_P, k_M) \ge \frac{1}{4 d^2} \exp((d - 4/d)/8)$ ($\exp(\Omega(\delta^{-1}))$ along $r = \delta^{-1} + 1$) | `Contextuality/Problem43/` | [`problems/problem43/`](problems/problem43/) | 49 |
@@ -44,7 +44,7 @@ For a finite COPE matrix $`C`$ with noncontextual comparison class $`\mathcal{N}
 - **Corollary 1 & Main Theorem** (`problem43_exponential_lower_bound`, `main_theorem_problem43_poly_bound`, `main_theorem_problem43`): Setting $`s = 4/d`$ ($`\delta := 1/d`$, $`r = \delta^{-1} + 1`$) forces every contextual rank-$`r`$ fragment to satisfy
   $$\max(|\mathcal{P}_F|, |\mathcal{M}_F|) \ge \frac{1}{4 d^2} \exp\!\left(\frac{d - 4/d}{8}\right) = \exp\bigl(\Omega(\delta^{-1})\bigr) \quad \text{along } r = \delta^{-1} + 1$$
   (quantitatively exceeding $`d + 1`$ for $`d \ge 128`$), refuting every universal bivariate polynomial $`q(r, \delta^{-1}) : \mathrm{MvPolynomial}\,(\mathrm{Fin}\,2)\,\mathbb{R}`$. Note that fixed-constant-$`\delta`$ bounds such as $`\operatorname{poly}(r)\,e^{O(1/\delta)}`$ are not ruled out by this construction.
-- **Human audit surface:** 1 self-contained, proof-free file (`Contextuality/Scenario/COPEDefs.lean`, 152 lines, definitions C1–C6). See [`problems/problem43/DESIGN.md`](problems/problem43/DESIGN.md) and [`problems/problem43/proof.md`](problems/problem43/proof.md).
+- **Human audit surface:** 1 self-contained, proof-free file (`Contextuality/Scenario/COPEDefs.lean`, 152 lines, 11 declarations covering C1–C6). See [`problems/problem43/DESIGN.md`](problems/problem43/DESIGN.md), [`problems/problem43/proof.md`](problems/problem43/proof.md), and [`problems/problem43/writeup/main.tex`](problems/problem43/writeup/main.tex).
 
 ---
 
@@ -86,7 +86,8 @@ AutoContexts/
 │   └── problem43/                         # Problem #43 specs, proof, Python checks, LaTeX writeup
 │       ├── DESIGN.md
 │       ├── proof.md
-│       └── verify_controls.py
+│       ├── verify_controls.py
+│       └── writeup/{main.tex, main.pdf, submission.md}
 └── scripts/
     ├── check.sh                           # Gate: forbidden constructs, layers, 0 warnings, axiom audit
     ├── Audit.lean                         # #print axioms for all 134 public theorems
@@ -97,7 +98,7 @@ AutoContexts/
 
 ## Verification
 
-- **Lean 4 gate:** `./scripts/check.sh` verifies zero `sorry`/forbidden constructs (including `debug.skipKernelTC`), strict layer and cross-problem isolation, a zero-warning `lake build`, and that all **134 audited theorems** in `scripts/Audit.lean` depend exclusively on `[propext, Classical.choice, Quot.sound]`.
+- **Lean 4 gate:** `./scripts/check.sh` verifies zero `sorry`/forbidden constructs (including `debug.skipKernelTC`), strict layer and cross-problem isolation, a zero-warning `lake build`, and via `scripts/Audit.lean` that all **134 public theorems** depend exclusively on Lean's three standard axioms `[propext, Classical.choice, Quot.sound]`. ("Axiom-audited" refers strictly to this mechanical Lean check, not to human review.)
 - **Independent Python checks (stdlib `fractions`):**
   - `python3 problems/problem36/verify_controls.py`
   - `python3 problems/problem43/verify_controls.py`
