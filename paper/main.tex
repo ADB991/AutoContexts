@@ -5,6 +5,8 @@
 \usepackage{array,booktabs}
 \usepackage{enumitem}
 \usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
 \usepackage[hidelinks]{hyperref}
 
 \newtheorem{theorem}{Theorem}
@@ -348,7 +350,116 @@ This work was produced through an AI-assisted mathematical autoresearch and form
 Running \texttt{./scripts/check.sh} in \texttt{ADB991/AutoContexts} verifies: (i)~zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, or unsafe escape hatches; (ii)~strict 3-layer separation (\texttt{Math/} $\leftarrow$ \texttt{Scenario/} $\leftarrow$ \texttt{Results/}); (iii)~a zero-warning \texttt{lake build} (6,434 jobs); and (iv)~via a strict axiom parser over \texttt{scripts/Audit.lean}, that all \textbf{85 audited theorems} depend exclusively on the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. An independent exact-rational Python script (\texttt{scripts/verify\_controls.py}) cross-checks the numerical polytope and scenario controls.
 
 \paragraph{Human audit surface and responsibility.}
-Because Lean's kernel verifies every proof step once the definitions are trusted, human mathematical verification reduces to inspecting \textbf{26 declarations ($\approx 276$ lines including docstrings)} across five locations (and only \textbf{16 definitions / $\approx 210$ lines} for Theorem~\ref{thm:main} alone), summarised in Table~\ref{tab:audit}. Only Remark~1 (polynomial-time LP decidability) remains unformalised. As human author, Andrea Di Biagio is responsible for auditing this specification layer and the mathematical writeup before any public submission to OpenContexts.
+Because Lean's kernel verifies every proof step once the definitions are trusted, human mathematical verification reduces to inspecting \textbf{26 declarations ($\approx 276$ lines including docstrings)} across five locations (and only \textbf{16 definitions / $\approx 210$ lines} for Theorem~\ref{thm:main} alone), summarised in Table~\ref{tab:audit} and illustrated in the layered dependency architecture of Figure~\ref{fig:architecture}. Only Remark~1 (polynomial-time LP decidability) remains unformalised. As human author, Andrea Di Biagio is responsible for auditing this specification layer and the mathematical writeup before any public submission to OpenContexts.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >=Stealth,
+  mod/.style={
+    rectangle, rounded corners=2.5pt, draw, line width=0.65pt,
+    align=center, inner sep=4pt, minimum height=10.5mm
+  },
+  mathmod/.style={mod, fill=blue!5, draw=blue!55!black},
+  auditmod/.style={mod, fill=orange!10, draw=orange!70!black, line width=1.0pt},
+  resmod/.style={mod, fill=teal!6, draw=teal!55!black},
+  mainmod/.style={mod, fill=teal!15, draw=teal!75!black, line width=1.15pt},
+  layerbox/.style={rectangle, rounded corners=4pt, draw=black!35, dashed, inner sep=6pt},
+  arr/.style={->, line width=0.65pt, draw=black!75},
+  auditarr/.style={->, line width=0.65pt, draw=orange!65!black}
+]
+
+% --- Layer 1: Math (y = 0) ---
+\node[auditmod, text width=3.7cm] (pdefs) at (0, 0)
+  {\textbf{\texttt{PolytopeDefs}}\\[-1pt]{\scriptsize \texttt{IsVPolytope}, \texttt{IsGeometricSimplex}, \texttt{unitDisk}}};
+\node[mathmod, text width=4.0cm] (pfaces) at (4.9, 0)
+  {\textbf{\texttt{PolytopeFaces}}\\[-1pt]{\scriptsize Minkowski--Weyl duality,\\[-1pt]faces, diamond property}};
+\node[mathmod, text width=4.0cm] (antipodal) at (10.0, 0)
+  {\textbf{\texttt{AntipodalNonFace}}\\[-1pt]{\scriptsize \textbf{Lemma~\ref{lem:antipodal}}\\[-1pt](\texttt{antipodal\_nonface\_lemma})}};
+
+% --- Layer 2: Scenario / Audit Layer (y = -2.35) ---
+\node[auditmod, text width=5.4cm] (defs) at (2.8, -2.35)
+  {\textbf{\texttt{Scenario/Defs}}\\[-1pt]{\scriptsize \texttt{ContextualityScenario}, $\Cset$, $\NC$, $\Qset$, $\Qbit$, $\Sigma_P$, $\Xi_M$}};
+\node[auditmod, text width=5.2cm] (ext) at (9.4, -2.35)
+  {\textbf{\texttt{Scenario/Extensions}}\\[-1pt]{\scriptsize $\NCmeas$ (\texttt{MeasurableNoncontextualSet}),\\[-1pt]$\Qinf$ (\texttt{QuantumSetArbDim})}};
+
+% --- Layer 3: Results ---
+% Row 1 (y = -4.95): T5 on left, T4 center-left, T1 center-right; right corridor open!
+\node[resmod, text width=3.3cm] (t5) at (-0.1, -4.95)
+  {\textbf{\texttt{T5\_Controls}}\\[-1pt]{\scriptsize Asymmetric controls\\[-1pt]($1/36$, $3/625$, $\Xi_M=\emptyset$)}};
+\node[resmod, text width=3.9cm] (t4) at (4.1, -4.95)
+  {\textbf{\texttt{T4\_DirectCriterion}}\\[-1pt]{\scriptsize \textbf{Theorem~\ref{thm:direct}} ($B_P$, $W_M$,\\[-1pt]null effects $Z$, parent POVM)}};
+\node[resmod, text width=3.4cm] (t1) at (8.3, -4.95)
+  {\textbf{\texttt{T1\_AffineQubit}}\\[-1pt]{\scriptsize Affine/simplex factors,\\[-1pt]real-qubit $D_2$ embedding}};
+
+% Row 2 (y = -7.05): T3_MainTheorem
+\node[mainmod, text width=7.2cm] (t3) at (5.6, -7.05)
+  {\textbf{\texttt{T3\_MainTheorem} \textemdash{} Theorem~\ref{thm:main} (finite)}\\[-1pt]{\scriptsize \texttt{main\_theorem\_problem36}, real-qubit linear witness, Thms.~1+2}};
+
+% Row 3 (y = -9.25): T6a and T6b
+\node[resmod, text width=5.3cm] (t6a) at (2.4, -9.25)
+  {\textbf{\texttt{T6a\_MeasurableOntic}}\\[-1pt]{\scriptsize Prop.~\ref{prop:measurable} ($\NCmeas = \NC$),\\[-1pt]uncountable $[0,1]$ Lebesgue control}};
+\node[resmod, text width=5.3cm] (t6b) at (8.8, -9.25)
+  {\textbf{\texttt{T6b\_InfiniteHilbert}}\\[-1pt]{\scriptsize Prop.~\ref{prop:hilbert} (basis-indep.\ $\Qinf$),\\[-1pt]infinite-rank $\ell^2(\N)$ control}};
+
+% Row 4 (y = -11.25): T6_GeneralTheorem
+\node[mainmod, text width=8.8cm] (t6) at (5.6, -11.25)
+  {\textbf{\texttt{T6\_GeneralTheorem} \textemdash{} Theorem~\ref{thm:main} (6-way equivalence)}\\[-1pt]{\scriptsize \texttt{main\_theorem\_problem36\_general}, \texttt{quantumArb\_eq\_measurableNC\_iff\_direct\_criterion}}};
+
+% --- Layer background boxes with clean top title bars ---
+\begin{scope}[on background layer]
+  \coordinate (L1top) at (-1.95, 1.25);
+  \coordinate (L1bot) at (12.25, -0.78);
+  \node[layerbox, fill=blue!2, fit=(L1top)(L1bot)] (L1) {};
+  \node[font=\scriptsize\bfseries, text=blue!55!black, anchor=north west] at ([xshift=4pt,yshift=-2pt]L1.north west)
+    {Layer 1: \texttt{Contextuality/Math/}};
+
+  \coordinate (L2top) at (-1.95, -1.20);
+  \coordinate (L2bot) at (12.25, -3.18);
+  \node[layerbox, fill=orange!3, fit=(L2top)(L2bot)] (L2) {};
+  \node[font=\scriptsize\bfseries, text=orange!65!black, anchor=north west] at ([xshift=4pt,yshift=-2pt]L2.north west)
+    {Layer 2: \texttt{Scenario/} (Audit Layer)};
+
+  \coordinate (L3top) at (-1.95, -3.65);
+  \coordinate (L3bot) at (12.25, -12.00);
+  \node[layerbox, fill=teal!2, fit=(L3top)(L3bot)] (L3) {};
+  \node[font=\scriptsize\bfseries, text=teal!55!black, anchor=north west] at ([xshift=4pt,yshift=-2pt]L3.north west)
+    {Layer 3: \texttt{Contextuality/Results/}};
+\end{scope}
+
+% --- Exact Lean module dependency arrows (zero overlaps) ---
+\draw[arr] (pdefs) -- (pfaces);
+\draw[arr] (pfaces) -- (antipodal);
+\draw[auditarr] (pdefs.south) -- ++(0,-0.25) -| ([xshift=4mm]defs.north);
+\draw[auditarr] (defs) -- (ext);
+
+% Defs -> T4 and T1; T4 -> T5
+\draw[auditarr] (defs.south) -- ++(0,-0.45) -| (t4.north);
+\draw[auditarr] (defs.south) -- ++(0,-0.45) -| ([xshift=-6mm]t1.north);
+\draw[arr] (t4.west) -- (t5.east);
+
+% T4, T1, Antipodal -> T3
+\draw[arr] (t4.south) -- ++(0,-0.35) -| ([xshift=-15mm]t3.north);
+\draw[arr] (t1.south) -- ++(0,-0.35) -| ([xshift=15mm]t3.north);
+\draw[arr] (antipodal.east) -- ++(0.45,0) |- (t3.east);
+
+% T3 -> T6a and T6b
+\draw[arr] (t3.south) -- ++(0,-0.30) -| ([xshift=6mm]t6a.north);
+\draw[arr] (t3.south) -- ++(0,-0.30) -| ([xshift=-6mm]t6b.north);
+
+% Extensions -> T6b and T6a via the clean open right corridor (x = 11.1)
+\draw[auditarr] ([xshift=17mm]ext.south) -- (11.1, -8.25) -| ([xshift=16mm]t6b.north);
+\draw[auditarr] (11.1, -8.25) -- (0.9, -8.25) -- ([xshift=-15mm]t6a.north);
+
+% T6a and T6b -> T6 (straight vertical arrows into top of T6)
+\draw[arr] (t6a.south) -- (t6a.south |- t6.north);
+\draw[arr] (t6b.south) -- (t6b.south |- t6.north);
+
+\end{tikzpicture}
+\caption{Exact Lean~4 module dependency graph of \texttt{ADB991/AutoContexts} across the three mechanically enforced layers (\texttt{Math/} $\leftarrow$ \texttt{Scenario/} $\leftarrow$ \texttt{Results/}). Orange-bordered boxes and arrows mark the human-auditable specification layer (together with 6 effect-space definitions in \texttt{T4\_DirectCriterion} and 2 face definitions in \texttt{PolytopeFaces}); shaded teal boxes highlight the main exported theorems.}
+\label{fig:architecture}
+\end{figure}
 
 \begin{table}[ht]
 \centering

@@ -82,7 +82,51 @@ Applying Lemma 1 to both $`\Sigma_P`$ and $`\Xi_M`$ constructs an affine factori
 
 ## Repository Structure
 
-The Lean codebase (~9,950 lines across 12 modules) enforces a strict 3-layer dependency order (`Math/` ← `Scenario/` ← `Results/`), checked mechanically by `scripts/check.sh`:
+The Lean codebase (~9,950 lines across 12 modules) enforces a strict 3-layer dependency order (`Math/` ← `Scenario/` ← `Results/`), checked mechanically by `scripts/check.sh`. The diagram below shows the exact Lean module dependencies leading to Theorem 1 (`main_theorem_problem36` and `main_theorem_problem36_general`):
+
+```mermaid
+flowchart TD
+    subgraph L1["Layer 1: Contextuality/Math/"]
+        PDefs["PolytopeDefs.lean (49 ll., Audit)<br/>IsVPolytope, IsGeometricSimplex, unitDisk"]
+        PFaces["PolytopeFaces.lean (1,607 ll.)<br/>Minkowski–Weyl duality, faces, diamond property"]
+        Antipodal["AntipodalNonFace.lean (1,676 ll.)<br/>Lemma 1 (antipodal_nonface_lemma)"]
+        PDefs --> PFaces --> Antipodal
+    end
+
+    subgraph L2["Layer 2: Contextuality/Scenario/ (Human Audit Layer)"]
+        Defs["Defs.lean (126 ll., Audit)<br/>ContextualityScenario, C, NC, Q, Qubit, SigmaP, XiM"]
+        Ext["Extensions.lean (64 ll., Audit)<br/>MeasurableNoncontextualSet, QuantumSetArbDim"]
+        Defs --> Ext
+    end
+
+    subgraph L3["Layer 3: Contextuality/Results/"]
+        T1["T1_AffineQubit.lean (1,005 ll.)<br/>Affine/simplex factors & real-qubit D₂ embedding"]
+        T4["T4_DirectCriterion.lean (1,757 ll.)<br/>Theorem 2 (B_P, W_M, null effects Z, parent POVM)"]
+        T5["T5_Controls.lean (928 ll.)<br/>Asymmetric controls (1/36, 3/625, empty XiM)"]
+        T3["T3_MainTheorem.lean (1,051 ll.)<br/>Theorem 1 (finite): main_theorem_problem36 & linear witness"]
+        T6a["T6a_MeasurableOntic.lean (838 ll.)<br/>NC_meas = NC + [0,1] Lebesgue control"]
+        T6b["T6b_InfiniteHilbert.lean (756 ll.)<br/>Basis-independent Q_∞ + l²(N) control"]
+        T6["T6_GeneralTheorem.lean (79 ll.)<br/>Theorem 1 (general 6-way): main_theorem_problem36_general"]
+
+        T4 --> T5
+        T1 --> T3
+        T4 --> T3
+        T3 --> T6a --> T6
+        T3 --> T6b --> T6
+    end
+
+    PDefs --> Defs
+    Defs --> T1
+    Defs --> T4
+    Antipodal --> T3
+    Ext --> T6a
+    Ext --> T6b
+
+    classDef audit fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#111;
+    classDef main fill:#e0f2f1,stroke:#00695c,stroke-width:2.5px,color:#111;
+    class PDefs,Defs,Ext audit;
+    class T3,T6 main;
+```
 
 | Path | Lines | Role |
 |---|---:|---|
