@@ -368,7 +368,7 @@ To rule out vacuity and stress-test asymmetric regimes, the formalisation proves
 %==============================================================================
 
 \paragraph{AI-assisted autoresearch workflow.}
-This work was produced through an AI-assisted mathematical autoresearch and formal-verification pipeline overseen by Andrea Di Biagio. The formalisation was built as six targets: T1 (\texttt{T1\_AffineQubit}), T2 (\texttt{PolytopeFaces}, \texttt{AntipodalNonFace}), T3 (\texttt{T3\_MainTheorem}), T4 (\texttt{T4\_DirectCriterion}), T5 (\texttt{T5\_Controls}), and T6 (\texttt{T6a\_MeasurableOntic}, \texttt{T6b\_InfiniteHilbert}, \texttt{T6\_GeneralTheorem}); see Figure~\ref{fig:architecture}:
+This work was produced through an AI-assisted mathematical autoresearch and formal-verification pipeline overseen by Andrea Di Biagio, following a layered Lean~4 autoformalisation workflow inspired by~\cite{McCorvie2026,Yin2026}. The formalisation was built as six targets: T1 (\texttt{T1\_AffineQubit}), T2 (\texttt{PolytopeFaces}, \texttt{AntipodalNonFace}), T3 (\texttt{T3\_MainTheorem}), T4 (\texttt{T4\_DirectCriterion}), T5 (\texttt{T5\_Controls}), and T6 (\texttt{T6a\_MeasurableOntic}, \texttt{T6b\_InfiniteHilbert}, \texttt{T6\_GeneralTheorem}); see Figure~\ref{fig:architecture}:
 \begin{itemize}[nosep]
   \item \textbf{Proof discovery and Lean~4 formalisation:} Gemini~4~Neon conceived the mathematical proof (including Lemma~\ref{lem:antipodal}, the $\sqrt{\tau}$-vs.-$\tau$ inscribed-ellipse single-qubit construction, Theorem~\ref{thm:direct}, and Propositions~\ref{prop:measurable}--\ref{prop:hilbert}) and authored the complete Lean~4 + Mathlib (\texttt{v4.36.0}) formalisation in the repository \texttt{ADB991/AutoContexts} (9,950 lines across 12 modules, using parallel isolated worktrees and independent 3-role review panels prior to merging each target).
   \item \textbf{Adversarial cross-model review:} Claude~Opus~5.5 conducted an independent adversarial review of targets T1--T5 (commit \texttt{2b92d52}, 13~Dec 2026), checking the proof by hand, comparing the Lean definitions against the OpenContexts~\#36 source text, recomputing both asymmetric controls exactly, and identifying 9 concrete issues (including a blind axiom grep in \texttt{scripts/check.sh}, two unformalised finiteness restrictions, unexported real-qubit/linear-witness statements, and audit-surface completeness). All 9 items were fixed in commit \texttt{9a9ae47}.
@@ -612,7 +612,7 @@ Writeup step & Lean declaration & Route \\
 
 \FloatBarrier
 %==============================================================================
-\begin{thebibliography}{9}\setlength{\itemsep}{1pt}\small
+\begin{thebibliography}{10}\setlength{\itemsep}{1pt}\small
 
 \bibitem{OpenContexts36}
 E.~Zambrini Cruzeiro,
@@ -660,6 +660,16 @@ J.\ Math.\ Phys.\ \textbf{64}, 122201 (2023),
 G.~Aubrun, M.~La Piana, and A.~M\"uller-Hermes,
 \emph{Factorization through Lorentz cones},
 \href{https://arxiv.org/abs/2606.27825}{arXiv:2606.27825} (2026).
+
+\bibitem{McCorvie2026}
+R.~McCorvie \emph{et al.},
+\emph{riemann-masullo: Lean~4 formalisation repository},
+\url{https://github.com/mccorvie/riemann-masullo} (2026).
+
+\bibitem{Yin2026}
+W.~W.~Yin, J.~M.~Taylor, D.~R.~Englund, and F.~H.~L.~Koppens,
+\emph{Autonomous formalisation of finite-dimensional quantum mechanics grounded in axiomatic foundations},
+\href{https://arxiv.org/abs/2612.02353}{arXiv:2612.02353} (2026).
 
 \end{thebibliography}
 
