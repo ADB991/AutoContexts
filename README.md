@@ -44,7 +44,7 @@ For a finite COPE matrix $`C`$ with noncontextual comparison class $`\mathcal{N}
 - **Corollary 1 & Main Theorem** (`problem43_exponential_lower_bound`, `main_theorem_problem43_poly_bound`, `main_theorem_problem43`): Setting $`s = 4/d`$ ($`\delta := 1/d`$, $`r = \delta^{-1} + 1`$) forces every contextual rank-$`r`$ fragment to satisfy
   $$\max(|\mathcal{P}_F|, |\mathcal{M}_F|) \ge \frac{1}{4 d^2} \exp\!\left(\frac{d - 4/d}{8}\right) = \exp\bigl(\Omega(\delta^{-1})\bigr) \quad \text{along } r = \delta^{-1} + 1$$
   (quantitatively exceeding $`d + 1`$ for $`d \ge 128`$), refuting every universal bivariate polynomial $`q(r, \delta^{-1}) : \mathrm{MvPolynomial}\,(\mathrm{Fin}\,2)\,\mathbb{R}`$. Note that fixed-constant-$`\delta`$ bounds such as $`\operatorname{poly}(r)\,e^{O(1/\delta)}`$ are not ruled out by this construction.
-- **Human audit surface:** 1 self-contained, proof-free file (`Contextuality/Scenario/COPEDefs.lean`, 152 lines, 11 declarations covering C1–C6). See [`problems/problem43/DESIGN.md`](problems/problem43/DESIGN.md), [`problems/problem43/proof.md`](problems/problem43/proof.md), and [`problems/problem43/writeup/main.tex`](problems/problem43/writeup/main.tex).
+- **Human audit surface:** 1 self-contained, proof-free file (`Contextuality/Scenario/COPEDefs.lean`, 157 lines, 11 declarations covering C1–C6) together with the exported theorem statements in `Contextuality/Problem43/T3_FragmentNoncontextual.lean`. See [`problems/problem43/DESIGN.md`](problems/problem43/DESIGN.md), [`problems/problem43/proof.md`](problems/problem43/proof.md), and [`problems/problem43/writeup/main.tex`](problems/problem43/writeup/main.tex).
 
 ---
 
@@ -98,7 +98,7 @@ AutoContexts/
 
 ## Verification
 
-- **Lean 4 gate:** `./scripts/check.sh` verifies zero `sorry`/forbidden constructs (including `debug.skipKernelTC`), strict layer and cross-problem isolation, a zero-warning `lake build`, and via `scripts/Audit.lean` that all **134 public theorems** depend exclusively on Lean's three standard axioms `[propext, Classical.choice, Quot.sound]`. ("Axiom-audited" refers strictly to this mechanical Lean check, not to human review.)
+- **Lean 4 gate:** `./scripts/check.sh` verifies zero `sorry`/forbidden constructs (including `debug.skipKernelTC`), strict layer and cross-problem isolation (parsed per module token, also blocking bare root imports), a zero-warning `lake build`, and via `scripts/Audit.lean` that every exported `theorem` declaration (**134 total**: 85 for Problem #36, 49 for Problem #43; public `lemma` helpers are covered transitively) depends exclusively on Lean's three standard axioms `[propext, Classical.choice, Quot.sound]`. ("Axiom-audited" refers strictly to this mechanical Lean check, not to human review.)
 - **Independent Python checks (stdlib `fractions`):**
   - `python3 problems/problem36/verify_controls.py`
   - `python3 problems/problem43/verify_controls.py`

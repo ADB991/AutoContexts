@@ -20,8 +20,9 @@ This is the short, proof-free dictionary a physicist audits by reading for OpenC
   preparations and whole measurements (retaining every outcome of each selected measurement)
 - `COPEMatrix.IsQuantumRealisable`: exact finite-dimensional quantum realisation respecting all
   operational equivalences of `C`
-- `COPEMatrix.IsExtremalDistinct`: distinct extreme preparation columns and pairwise distinct
-  measurements (even up to outcome relabelling), matching Assumption 3 of `arXiv:2512.10000`
+- `COPEMatrix.IsExtremalDistinct`: distinct extreme preparation columns, pairwise distinct
+  measurements (even up to outcome relabelling), and extreme effect rows, matching
+  Assumption 3 of `arXiv:2512.10000`
 -/
 
 @[expose] public section
@@ -137,15 +138,19 @@ def IsQuantumRealisable : Prop :=
 
 /-- C6: Extremal-distinctness (Assumption 3 of Shahandeh–Yianni–Doosti, `arXiv:2512.10000`):
 (1) all preparation columns are pairwise distinct, (2) no preparation column is a convex
-combination of the remaining columns, and (3) no two distinct measurements have identical outcome
-probability rows even up to outcome permutation. -/
+combination of the remaining columns, (3) no two distinct measurements have identical outcome
+probability rows even up to outcome permutation, and (4) no effect row is a convex combination
+of the remaining rows. -/
 def IsExtremalDistinct : Prop :=
   Function.Injective (fun j e => C.entry e j) ∧
   (∀ (j₀ : Fin C.nP) (w : Fin C.nP → ℝ),
     (∀ j, 0 ≤ w j) → w j₀ = 0 → (∑ j, w j = 1) →
     ¬ (∀ e, C.entry e j₀ = ∑ j, w j * C.entry e j)) ∧
   (∀ x₁ x₂ : Fin C.nM, x₁ ≠ x₂ → ∀ σ : Fin (C.o x₁) ≃ Fin (C.o x₂),
-    ∃ (k : Fin (C.o x₁)) (j : Fin C.nP), C.entry ⟨x₁, k⟩ j ≠ C.entry ⟨x₂, σ k⟩ j)
+    ∃ (k : Fin (C.o x₁)) (j : Fin C.nP), C.entry ⟨x₁, k⟩ j ≠ C.entry ⟨x₂, σ k⟩ j) ∧
+  (∀ (e₀ : C.RowIdx) (w : C.RowIdx → ℝ),
+    (∀ e, 0 ≤ w e) → w e₀ = 0 → (∑ e, w e = 1) →
+    ¬ (∀ j, C.entry e₀ j = ∑ e, w e * C.entry e j))
 
 end COPEMatrix
 

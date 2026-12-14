@@ -41,8 +41,9 @@ realisability (P43-T4) into the complete negative resolution:
    of OpenContexts Problem #43 for every polynomial bound `B (r + δ⁻¹)^K` and every bivariate
    polynomial `q : MvPolynomial (Fin 2) ℝ`.
 7. `control_rational_d4_via_small_fragment_theorem`: end-to-end strict-fragment control embedding
-   the `d = 4, s = 1 / 20` rational `6 × 6` COPE matrix inside a `7 × 7` spherical COPE matrix and
-   deriving `dNC = 0` directly via `sphericalCOPE_small_fragment_noncontextual`.
+   the `d = 4, s = 1 / 20` rational 6-preparation, 6-measurement (`12 × 6`) COPE matrix inside a
+   7-preparation, 7-measurement (`14 × 7`) spherical COPE matrix and deriving `dNC = 0` directly
+   via `sphericalCOPE_small_fragment_noncontextual`.
 -/
 
 @[expose] public section
@@ -441,10 +442,10 @@ private lemma affine_span_of_has_pm_basis {d n : ℕ} (hd : 0 < d) (v : Fin n �
 
 /-- **Theorem 1 of `problems/problem43/proof.md` (Parametric Fragment Gap):**
 For every integer `d ≥ 8` and visibility `s ∈ [4 / d, 1 / 2]`, there exists a finite,
-quantum-realisable, extremal-distinct COPE matrix `C` of rank `d + 1` with entries in
-`[1 / 4, 3 / 4]` and `d_NC(C) ≥ s / 2 - 512 / (961 d) > s / 3`, such that every rank-`(d + 1)`
-fragment `F` satisfying `2 s √(log(4 d² kP) * log(4 d² kM)) + s / d < 1` is strictly
-noncontextual (`d_NC(C_F) = 0`).
+quantum-realisable, extremal-distinct, binary-outcome (`∀ x, C.o x = 2`) COPE matrix `C` of rank
+`d + 1` with entries in `[1 / 4, 3 / 4]` and `d_NC(C) ≥ s / 2 - 512 / (961 d) > s / 3`, such that
+every rank-`(d + 1)` fragment `F` satisfying `2 s √(log(4 d² kP) * log(4 d² kM)) + s / d < 1` is
+strictly noncontextual (`d_NC(C_F) = 0`).
 
 Note: for `s = 4 / d`, the fragment size condition becomes non-vacuous for rank-`(d + 1)`
 fragments (`max(kP, kM) ≥ d + 1`) starting at `d ≥ 128` (where the exponential lower bound is
@@ -454,6 +455,7 @@ theorem is still non-vacuous at smaller `s` (demonstrated end-to-end at `d = 4, 
 theorem problem43_parametric_gap (d : ℕ) (hd : 8 ≤ d) (s : ℝ)
     (hs_lo : 4 / (d : ℝ) ≤ s) (hs_hi : s ≤ 1 / 2) :
     ∃ C : COPEMatrix,
+      (∀ x, C.o x = 2) ∧
       C.rank = d + 1 ∧
       s / 2 - 512 / (961 * (d : ℝ)) ≤ C.dNC ∧
       s / 3 < C.dNC ∧
@@ -491,19 +493,20 @@ theorem problem43_parametric_gap (d : ℕ) (hd : 8 ≤ d) (s : ℝ)
     sphericalCOPE_isExtremalDistinct hnP hnM v hv a ha s hs0 hs1 hv_inj ha_dist hspanA hspanV
   have hentry : ∀ e j, (1 / 4 : ℝ) ≤ C.entry e j ∧ C.entry e j ≤ 3 / 4 :=
     sphericalCOPE_entry_mem_Icc hnP hnM v hv a ha s (le_of_lt hs0) hs_hi
-  refine ⟨C, hrank, hdNC_lo, hdNC_gt, hQ, hext, hentry, fun F hFrank hsmall => ?_⟩
+  refine ⟨C, fun _ => rfl, hrank, hdNC_lo, hdNC_gt, hQ, hext, hentry, fun F hFrank hsmall => ?_⟩
   exact sphericalCOPE_small_fragment_noncontextual (by omega : 2 ≤ d) hnP hnM
     v hv a ha s hs0 hs1 F hFrank hsmall
 
 /-- **Corollary 1 of `problems/problem43/proof.md` (Exponential Fragment Size Lower Bound):**
 For every integer `d ≥ 8`, specialising `problem43_parametric_gap` to `s = 4 / d` yields a finite,
-quantum-realisable, extremal-distinct COPE matrix `C` with entries in `[1 / 4, 3 / 4]`,
-`rank C = d + 1`, and `d_NC(C) ≥ 1 / d` (so `δ = 1 / d` and `r = δ⁻¹ + 1`), such that every
-rank-`(d + 1)` fragment `F` with `d_NC(C_F) > 0` satisfies
+quantum-realisable, extremal-distinct, binary-outcome (`∀ x, C.o x = 2`) COPE matrix `C` with
+entries in `[1 / 4, 3 / 4]`, `rank C = d + 1`, and `d_NC(C) ≥ 1 / d` (so `δ = 1 / d` and
+`r = δ⁻¹ + 1`), such that every rank-`(d + 1)` fragment `F` with `d_NC(C_F) > 0` satisfies
 `max (F.kP) (F.kM) ≥ (1 / (4 d²)) * exp ((d - 4 / d) / 8)` (`exp(Ω(δ⁻¹))` along `r = δ⁻¹ + 1`;
 quantitatively nontrivial beyond `d + 1` for `d ≥ 128`). -/
 theorem problem43_exponential_lower_bound (d : ℕ) (hd : 8 ≤ d) :
     ∃ C : COPEMatrix,
+      (∀ x, C.o x = 2) ∧
       C.rank = d + 1 ∧
       (1 : ℝ) / (d : ℝ) ≤ C.dNC ∧
       C.IsQuantumRealisable ∧
@@ -519,14 +522,14 @@ theorem problem43_exponential_lower_bound (d : ℕ) (hd : 8 ≤ d) :
   have hs_hi : 4 / (d : ℝ) ≤ 1 / 2 := by
     rw [div_le_div_iff₀ hd_pos (by norm_num)]
     linarith
-  obtain ⟨C, hrank, _, hdNC_gt, hQ, hext, hentry, hfrag⟩ :=
+  obtain ⟨C, hbin, hrank, _, hdNC_gt, hQ, hext, hentry, hfrag⟩ :=
     problem43_parametric_gap d hd (4 / (d : ℝ)) le_rfl hs_hi
   have hdNC_ge : (1 : ℝ) / (d : ℝ) ≤ C.dNC := by
     have h1 : (1 : ℝ) / (d : ℝ) < (4 / (d : ℝ)) / 3 := by
       rw [div_div, div_lt_div_iff₀ hd_pos (by positivity)]
       linarith
     exact (lt_trans h1 hdNC_gt).le
-  refine ⟨C, hrank, hdNC_ge, hQ, hext, hentry, fun F hFrank hpos => ?_⟩
+  refine ⟨C, hbin, hrank, hdNC_ge, hQ, hext, hentry, fun F hFrank hpos => ?_⟩
   by_contra hlt
   push Not at hlt
   set M : ℝ := max (F.kP : ℝ) (F.kM : ℝ)
@@ -648,12 +651,13 @@ private lemma exists_dim_poly_lt_exp (B : ℝ) (K : ℕ) :
 
 /-- **Negative Resolution of OpenContexts Problem #43 (Explicit Polynomial-Growth Form):**
 For every real constant `B` and degree `K : ℕ`, there exist a finite, quantum-realisable,
-extremal-distinct COPE matrix `C` (with entries in `[1 / 4, 3 / 4]`) and `δ > 0` with
-`δ ≤ C.dNC`, such that every full-rank fragment `F` of size at most `B * (C.rank + δ⁻¹) ^ K`
-satisfies `(C.fragment F).dNC = 0` (and hence `< δ / 2`). -/
+extremal-distinct, binary-outcome (`∀ x, C.o x = 2`) COPE matrix `C` (with entries in
+`[1 / 4, 3 / 4]`) and `δ > 0` with `δ ≤ C.dNC`, such that every full-rank fragment `F` of size
+at most `B * (C.rank + δ⁻¹) ^ K` satisfies `(C.fragment F).dNC = 0` (and hence `< δ / 2`). -/
 theorem main_theorem_problem43_poly_bound (B : ℝ) (K : ℕ) :
     ∃ (C : COPEMatrix) (δ : ℝ),
       0 < δ ∧
+      (∀ x, C.o x = 2) ∧
       δ ≤ C.dNC ∧
       C.IsQuantumRealisable ∧
       C.IsExtremalDistinct ∧
@@ -665,8 +669,8 @@ theorem main_theorem_problem43_poly_bound (B : ℝ) (K : ℕ) :
         (C.fragment F).dNC = 0 ∧ (C.fragment F).dNC < δ / 2 := by
   obtain ⟨d, hd8, hlt⟩ := exists_dim_poly_lt_exp B K
   have hd_pos : (0 : ℝ) < (d : ℝ) := by exact_mod_cast (by omega : 0 < d)
-  obtain ⟨C, hrank, hdNC, hQ, hext, hentry, hexp⟩ := problem43_exponential_lower_bound d hd8
-  refine ⟨C, (1 : ℝ) / (d : ℝ), by positivity, hdNC, hQ, hext, hentry, fun F hkP hkM hFrank => ?_⟩
+  obtain ⟨C, hbin, hrank, hdNC, hQ, hext, hentry, hexp⟩ := problem43_exponential_lower_bound d hd8
+  refine ⟨C, (1 : ℝ) / (d : ℝ), by positivity, hbin, hdNC, hQ, hext, hentry, fun F hkP hkM hFrank => ?_⟩
   have hinv : ((1 : ℝ) / (d : ℝ))⁻¹ = (d : ℝ) := by field_simp [hd_pos.ne']
   have hrank_cast : (C.rank : ℝ) = (d + 1 : ℝ) := by rw [hrank]; push_cast; rfl
   rw [hinv, hrank_cast] at hkP hkM
@@ -712,13 +716,14 @@ private lemma mvPolynomial_eval_le_sum_abs_mul_pow (q : MvPolynomial (Fin 2) ℝ
 
 /-- **Main Theorem (Complete Negative Resolution of OpenContexts Problem #43):**
 For every universal bivariate polynomial `q : MvPolynomial (Fin 2) ℝ`, there exist a finite,
-quantum-realisable, extremal-distinct COPE matrix `C` (with entries in `[1 / 4, 3 / 4]`) and
-`δ > 0` with `δ ≤ C.dNC`, such that every full-rank fragment `F` of `C` with
-`F.kP ≤ q(rank C, δ⁻¹)` and `F.kM ≤ q(rank C, δ⁻¹)` is strictly noncontextual:
+quantum-realisable, extremal-distinct, binary-outcome (`∀ x, C.o x = 2`) COPE matrix `C` (with
+entries in `[1 / 4, 3 / 4]`) and `δ > 0` with `δ ≤ C.dNC`, such that every full-rank fragment
+`F` of `C` with `F.kP ≤ q(rank C, δ⁻¹)` and `F.kM ≤ q(rank C, δ⁻¹)` is strictly noncontextual:
 `(C.fragment F).dNC = 0` and `(C.fragment F).dNC < δ / 2`. -/
 theorem main_theorem_problem43 (q : MvPolynomial (Fin 2) ℝ) :
     ∃ (C : COPEMatrix) (δ : ℝ),
       0 < δ ∧
+      (∀ x, C.o x = 2) ∧
       δ ≤ C.dNC ∧
       C.IsQuantumRealisable ∧
       C.IsExtremalDistinct ∧
@@ -732,8 +737,8 @@ theorem main_theorem_problem43 (q : MvPolynomial (Fin 2) ℝ) :
   let K : ℕ := q.totalDegree
   obtain ⟨d, hd8, hlt⟩ := exists_dim_poly_lt_exp B K
   have hd_pos : (0 : ℝ) < (d : ℝ) := by exact_mod_cast (by omega : 0 < d)
-  obtain ⟨C, hrank, hdNC, hQ, hext, hentry, hexp⟩ := problem43_exponential_lower_bound d hd8
-  refine ⟨C, (1 : ℝ) / (d : ℝ), by positivity, hdNC, hQ, hext, hentry, fun F hkP hkM hFrank => ?_⟩
+  obtain ⟨C, hbin, hrank, hdNC, hQ, hext, hentry, hexp⟩ := problem43_exponential_lower_bound d hd8
+  refine ⟨C, (1 : ℝ) / (d : ℝ), by positivity, hbin, hdNC, hQ, hext, hentry, fun F hkP hkM hFrank => ?_⟩
   have hinv : ((1 : ℝ) / (d : ℝ))⁻¹ = (d : ℝ) := by field_simp [hd_pos.ne']
   have hrank_cast : (C.rank : ℝ) = (d + 1 : ℝ) := by rw [hrank]; push_cast; rfl
   rw [hinv, hrank_cast] at hkP hkM

@@ -2,10 +2,10 @@
 
 Formalises our complete negative resolution of [OpenContexts Problem #43](https://www.open-contexts.com/problems/can-robust-contextuality-always-be-certified-from-a-small-fr) (*Can robust contextuality always be certified from a small fragment of a COPE matrix?*, posed by Farid Shahandeh and Mina Doosti, 2 Dec 2026). Full mathematical proof: `problems/problem43/proof.md`. Independent exact-rational & numerical verification: `problems/problem43/verify_controls.py`.
 
-## Audit-layer definitions (~150 lines total)
+## Audit-layer definitions (157 lines total)
 
-Every load-bearing definition appearing in the exported statements of Problem #43 lives in one tiny, proof-free, self-contained file for human audit (no imports from Problem #36 or `Scenario/Defs.lean`):
-1. `Contextuality/Scenario/COPEDefs.lean` (~150 lines): C1–C6 (`COPEMatrix`, `COPEMatrix.rank`, `COPEMatrix.NoncontextualClass`, `COPEMatrix.tvDist`, `COPEMatrix.dNC`, `COPEMatrix.Fragment`, `COPEMatrix.fragment`, `COPEMatrix.IsQuantumRealisable`, `COPEMatrix.IsExtremalDistinct`).
+Every load-bearing definition appearing in the exported statements of Problem #43 lives in one tiny, proof-free, self-contained file for human audit (no imports from Problem #36 or `Scenario/Defs.lean`), audited together with the exported theorem statements in `T3_FragmentNoncontextual.lean`:
+1. `Contextuality/Scenario/COPEDefs.lean` (157 lines): C1–C6 (`COPEMatrix`, `COPEMatrix.rank`, `COPEMatrix.NoncontextualClass`, `COPEMatrix.tvDist`, `COPEMatrix.dNC`, `COPEMatrix.Fragment`, `COPEMatrix.fragment`, `COPEMatrix.IsQuantumRealisable`, `COPEMatrix.IsExtremalDistinct`).
 
 Definitions C1–C6:
 - **C1 (`COPEMatrix`, `rank`):** Finite matrix `C_{(k,x), j} = p(k | M_x, P_j) ≥ 0` with `nP ≥ 1`, `nM ≥ 1`, `o x ≥ 1`, `∑_k C_{(k,x), j} = 1`, and real matrix rank `C.rank := C.toMatrix.rank`.
@@ -13,7 +13,7 @@ Definitions C1–C6:
 - **C3 (`tvDist`, `dNC` $d_{\mathrm{NC}}(C)$):** `C.tvDist D = max_{j, x} (1/2) ∑_k |C_{(k,x), j} - D_{(k,x), j}|`, and `C.dNC = sInf {C.tvDist D | D ∈ C.NoncontextualClass}`.
 - **C4 (`Fragment`, `fragment` $C_F$):** Injective selections `selP : Fin kP ↪ Fin C.nP` (`kP ≥ 1`) and `selM : Fin kM ↪ Fin C.nM` (`kM ≥ 1`), retaining all outcomes of each selected measurement.
 - **C5 (`IsQuantumRealisable`):** Finite-dimensional density operators `ρ_j` and POVM effects `E_{k|x}` obeying `ker C` and `ker Cᵀ` as exact operator identities and reproducing `C` via the Born rule.
-- **C6 (`IsExtremalDistinct`):** Distinct preparation columns, no preparation column a convex combination of the remaining columns, and no two distinct measurements with identical rows even up to any outcome bijection (Assumption 3 of `arXiv:2512.10000`).
+- **C6 (`IsExtremalDistinct`):** Distinct preparation columns, no preparation column a convex combination of the remaining columns, no two distinct measurements with identical rows even up to any outcome bijection, and no effect row a convex combination of the remaining rows (Assumption 3 of `arXiv:2512.10000`).
 
 ## Targets and Controls
 
@@ -52,7 +52,7 @@ Depends on P43-T1, P43-T2, and P43-T4:
 3. `problem43_parametric_gap`: for every `d ≥ 8` and `s ∈ [4 / d, 1 / 2]`, there exists a finite, quantum-realisable, extremal-distinct COPE matrix `C` with entries in `[1/4, 3/4]`, `C.rank = d + 1`, `C.dNC ≥ s / 2 - 512 / (961 * d) > s / 3`, such that every rank-`(d+1)` fragment `F` obeying `2 * s * √(log(4 d² kP) * log(4 d² kM)) + s / d < 1` has `(C.fragment F).dNC = 0`.
 4. `problem43_exponential_lower_bound`: setting `s = 4 / d` (`d ≥ 8`, `r = d + 1`, `δ = 1 / d`, so `r = δ⁻¹ + 1`), `C` is quantum-realisable, extremal-distinct, has entries in `[1/4, 3/4]`, `C.rank = d + 1`, `C.dNC ≥ 1 / d`, and every rank-`(d+1)` fragment `F` with `(C.fragment F).dNC > 0` satisfies `max (F.kP : ℝ) (F.kM : ℝ) ≥ (1 / (4 * d^2)) * Real.exp ((d - 4 / d) / 8)` (`exp(Ω(δ⁻¹))` along `r = δ⁻¹ + 1`; quantitatively nontrivial beyond `d + 1` for `d ≥ 128`).
 5. **`main_theorem_problem43`:** For every bivariate polynomial `q : MvPolynomial (Fin 2) ℝ`, there exists a finite, quantum-realisable, extremal-distinct COPE matrix `C` (with entries in `[1/4, 3/4]`) with `r = C.rank`, `δ > 0`, `C.dNC ≥ δ`, such that every fragment `F : C.Fragment` satisfying `(F.kP : ℝ) ≤ MvPolynomial.eval ![ (r : ℝ), δ⁻¹ ] q`, `(F.kM : ℝ) ≤ MvPolynomial.eval ![ (r : ℝ), δ⁻¹ ] q`, and `(C.fragment F).rank = r` has `(C.fragment F).dNC = 0` (and hence `(C.fragment F).dNC < δ / 2`).
-6. **End-to-End Strict-Fragment Control (`control_rational_d4_via_small_fragment_theorem`):** Embeds `rationalD4COPE` (`d = 4, s = 1/20, 6 × 6`) as a strict fragment of a `7 × 7` rank-5 `sphericalCOPE` parent and derives `(C_F).entry ∈ NoncontextualClass` and `(C_F).dNC = 0` directly via `sphericalCOPE_small_fragment_noncontextual`.
+6. **End-to-End Strict-Fragment Control (`control_rational_d4_via_small_fragment_theorem`):** Embeds `rationalD4COPE` (`d = 4, s = 1/20`, 6-prep/6-meas, `12 × 6` matrix) as a strict fragment of a 7-prep/7-meas (`14 × 7`) rank-5 `sphericalCOPE` parent and derives `(C_F).entry ∈ NoncontextualClass` and `(C_F).dNC = 0` directly via `sphericalCOPE_small_fragment_noncontextual`.
 
 ### P43-T4 — Quantum Realisability (Clifford Spinors) and Concrete Controls (`Contextuality/Problem43/T4_QuantumAndControls.lean`)
 1. `exists_clifford_anticommuting`: for every `k ≥ 1`, constructs `2 * k + 1` anticommuting Hermitian unitary traceless matrices in `Matrix (Fin (2 ^ k)) (Fin (2 ^ k)) ℂ` via Jordan–Wigner Kronecker products with Pauli `X, Y, Z`.

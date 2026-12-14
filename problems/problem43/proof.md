@@ -12,7 +12,7 @@ The **noncontextual comparison class** $\mathcal{N}_C$ consists of all matrices 
 
 $$\ker C \subseteq \ker P', \qquad \ker C^{\mathsf{T}} \subseteq \ker (R')^{\mathsf{T}}.$$
 
-*(Remark on ontic-space cardinality: Problem #43 defines $\mathcal{N}_C$ via nonnegative matrix factorisations with unrestricted finite inner dimension, and as noted in footnote 9 of Shahandeh–Yianni–Doosti (`arXiv:2512.10000`), arbitrary measurable/infinite linear ontic models are limits of finite ones. In our proof of Step 2, the geometric norm bounds hold pointwise for each ontic state $\lambda$, so the lower bound on $d_{\mathrm{NC}}(C)$ carries over verbatim to integral mixtures over arbitrary measurable ontic spaces.)*
+*(Unformalised remark on ontic-space cardinality: Problem #43 defines $\mathcal{N}_C$ via nonnegative matrix factorisations with unrestricted finite inner dimension — formalised via `Fin Λ` in Lean — and as noted in footnote 9 of Shahandeh–Yianni–Doosti (`arXiv:2512.10000`), arbitrary measurable/infinite linear ontic models are limits of finite ones. In our proof of Step 2, the geometric norm bounds hold pointwise for each ontic state $\lambda$, so the lower bound on $d_{\mathrm{NC}}(C)$ also extends to integral mixtures over arbitrary measurable ontic spaces with almost-everywhere qualifiers via Radon–Nikodym densities against $\sum_j \mu_j$; this measurable-ontic extension is not formalised in Lean.)*
 
 The **noncontextual deviation** of $C$ is
 
@@ -81,9 +81,9 @@ Since the binary TV distance at $(x_0, v)$ equals $|C_{(0,x_0), v} - D_{(0,x_0),
 ### Step 3: Bipolar Duality for Rank-$(d+1)$ Fragments (Lemma 3)
 Let $F = (\mathcal{P}_F, \mathcal{M}_F)$ have $\operatorname{rank} C_F = d + 1$, $n = |\mathcal{P}_F|$, $m = |\mathcal{M}_F|$. Set
 
-$$\tilde{P}_F := \operatorname{conv}\{\pm s v : v \in \mathcal{P}_F\} \subseteq s B_1^d, \qquad Q_F := \{w \in \mathbb{R}^d : |a_x \cdot w| \le 1\ \forall x \in \mathcal{M}_F\} \supseteq B_1^d,$$
+$$\tilde{P}_F := \operatorname{conv}\{\pm s v : v \in \mathcal{P}_F\} \subseteq s B_2^d, \qquad Q_F := \{w \in \mathbb{R}^d : |a_x \cdot w| \le 1\ \forall x \in \mathcal{M}_F\} \supseteq B_2^d,$$
 
-and $\tilde{P}_F^\circ := \{u \in \mathbb{R}^d : |u \cdot y| \le 1\ \forall y \in \tilde{P}_F\} \supseteq \frac{1}{s} B_1^d$. By Lemma 1, $\tilde{P}_F, \tilde{P}_F^\circ, Q_F$ are compact, convex, centrally symmetric bodies with $0$ in their interior, so $K := \operatorname{conv}\{w u^{\mathsf{T}} : w \in Q_F,\, u \in \tilde{P}_F^\circ\} \subset \mathbb{R}^{d \times d}$ is compact, convex, symmetric, and contains $0$ in its interior.
+and $\tilde{P}_F^\circ := \{u \in \mathbb{R}^d : |u \cdot y| \le 1\ \forall y \in \tilde{P}_F\} \supseteq \frac{1}{s} B_2^d$. By Lemma 1, $\tilde{P}_F, \tilde{P}_F^\circ, Q_F$ are compact, convex, centrally symmetric bodies with $0$ in their interior, so $K := \operatorname{conv}\{w u^{\mathsf{T}} : w \in Q_F,\, u \in \tilde{P}_F^\circ\} \subset \mathbb{R}^{d \times d}$ is compact, convex, symmetric, and contains $0$ in its interior.
 
 Suppose every $M \in \mathbb{R}^{d \times d}$ with $M(Q_F) \subseteq \tilde{P}_F$ satisfies $\operatorname{Tr}(M) \le 1$. If $I_d \notin K$, strict hyperplane separation yields $M \in \mathbb{R}^{d \times d}$ with $\sup_{A \in K} \operatorname{Tr}(M A) \le 1 < \operatorname{Tr}(M)$. For every $w \in Q_F$ and $u \in \tilde{P}_F^\circ$, $u^{\mathsf{T}} M w = \operatorname{Tr}(M (w u^{\mathsf{T}})) \le 1$, so by separation for $\tilde{P}_F$, $M w \in \tilde{P}_F$; thus $M(Q_F) \subseteq \tilde{P}_F$ while $\operatorname{Tr}(M) > 1$, contradiction.
 

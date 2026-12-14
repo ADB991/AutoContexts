@@ -1179,10 +1179,10 @@ theorem sphericalCOPE_entry_mem_Icc {d nP nM : ℕ} (hnP : 0 < nP) (hnM : 0 < nM
   split_ifs <;> constructor <;> linarith
 
 /-- Under the same distinctness and spanning hypotheses as `control_distinct_sphericalCOPE`,
-`sphericalCOPE` satisfies `COPEMatrix.IsExtremalDistinct`: all preparation columns are pairwise
-distinct and extreme (no column is a convex combination of the remaining columns, by strict
-convexity of the unit sphere `S^{d-1}`), and no two distinct measurements have identical rows
-even up to outcome permutation. -/
+`sphericalCOPE` satisfies `COPEMatrix.IsExtremalDistinct` (Assumption 3 of `arXiv:2512.10000`):
+all preparation columns are pairwise distinct and extreme, no two distinct measurements have
+identical rows even up to outcome permutation, and every effect row is extreme (by strict
+convexity of the unit sphere `S^{d-1}`). -/
 theorem sphericalCOPE_isExtremalDistinct {d nP nM : ℕ} (hnP : 0 < nP) (hnM : 0 < nM)
     (v : Fin nP → (Fin d → ℝ)) (hv : ∀ j, ∑ i, (v j i) ^ 2 = 1)
     (a : Fin nM → (Fin d → ℝ)) (ha : ∀ x, ∑ i, (a x i) ^ 2 = 1)
@@ -1195,7 +1195,7 @@ theorem sphericalCOPE_isExtremalDistinct {d nP nM : ℕ} (hnP : 0 < nP) (hnM : 0
   let C := sphericalCOPE hnP hnM v hv a ha s (le_of_lt hs0) hs1
   obtain ⟨hinj, hmeas⟩ :=
     control_distinct_sphericalCOPE hnP hnM v hv a ha s hs0 hs1 hv_inj ha_dist hspanA hspanV
-  refine ⟨hinj, ?_, ?_⟩
+  refine ⟨hinj, ?_, ?_, ?_⟩
   · intro (j₀ : Fin nP) (w : Fin nP → ℝ) hw_nonneg hw0 hw_sum heq
     have hw_sum' : ∑ j : Fin nP, w j = 1 := hw_sum
     -- Recover the vector identity `v j₀ = ∑ j, w j • v j` via `span (range a) = ⊤`.
@@ -1313,5 +1313,160 @@ theorem sphericalCOPE_isExtremalDistinct {d nP nM : ℕ} (hnP : 0 < nP) (hnM : 0
       have hσ : σ k₀ = ⟨1, by dsimp [C, sphericalCOPE]; norm_num⟩ := Fin.ext h1
       rw [hσ]
       exact hj
+  · -- Row/effect extremality: signed measurement vectors `u ⟨x, k⟩ = (-1)^k a x` are distinct
+    -- unit vectors on `S^{d-1}`, so none is a convex combination of the others.
+    intro (e₀ : C.RowIdx) (w : C.RowIdx → ℝ) hw_nonneg hw0 hw_sum heq
+    have hw_sum' : ∑ e : C.RowIdx, w e = 1 := hw_sum
+    let u : C.RowIdx → (Fin d → ℝ) := fun e => if e.2.val = 0 then a e.1 else -a e.1
+    have hu_unit : ∀ e : C.RowIdx, ∑ i : Fin d, (u e i) ^ 2 = 1 := fun e => by
+      dsimp only [u]
+      split_ifs
+      · exact ha e.1
+      · simp [ha e.1]
+    have hu_inj : Function.Injective u := by
+      intro ⟨x₁, k₁⟩ ⟨x₂, k₂⟩ hu_eq
+      have hk1 : k₁.val = 0 ∨ k₁.val = 1 := by
+        have : k₁.val < 2 := k₁.isLt; omega
+      have hk2 : k₂.val = 0 ∨ k₂.val = 1 := by
+        have : k₂.val < 2 := k₂.isLt; omega
+      by_cases hx : x₁ = x₂
+      · subst hx
+        have hk_eq : k₁ = k₂ := by
+          rcases hk1 with h1 | h1 <;> rcases hk2 with h2 | h2
+          · exact Fin.ext (by omega)
+          · exfalso
+            simp only [u, h1, ↓reduceIte, h2, one_ne_zero] at hu_eq
+            have hzero : a x₁ = 0 := by
+              ext i
+              have hi := congrFun hu_eq i
+              simp only [Pi.neg_apply, Pi.zero_apply] at hi ⊢
+              linarith
+            have h1' := ha x₁
+            simp [hzero] at h1'
+          · exfalso
+            simp only [u, h1, one_ne_zero, ↓reduceIte, h2] at hu_eq
+            have hzero : a x₁ = 0 := by
+              ext i
+              have hi := congrFun hu_eq i
+              simp only [Pi.neg_apply, Pi.zero_apply] at hi ⊢
+              linarith
+            have h1' := ha x₁
+            simp [hzero] at h1'
+          · exact Fin.ext (by omega)
+        subst hk_eq; rfl
+      · exfalso
+        obtain ⟨hne_eq, hne_neg⟩ := ha_dist x₁ x₂ hx
+        rcases hk1 with h1 | h1 <;> rcases hk2 with h2 | h2
+        · simp only [u, h1, h2, ↓reduceIte] at hu_eq
+          exact hne_eq hu_eq
+        · simp only [u, h1, h2, ↓reduceIte, one_ne_zero] at hu_eq
+          exact hne_neg hu_eq
+        · simp only [u, h1, h2, ↓reduceIte, one_ne_zero] at hu_eq
+          exact hne_neg (neg_eq_iff_eq_neg.mp hu_eq)
+        · simp only [u, h1, h2, ↓reduceIte, one_ne_zero] at hu_eq
+          exact hne_eq (neg_inj.mp hu_eq)
+    have hC_entry : ∀ (e : C.RowIdx) (j : Fin nP),
+        C.entry e j = (1 + s * ∑ i : Fin d, u e i * v j i) / 2 := fun ⟨x, k⟩ j => by
+      dsimp only [C, sphericalCOPE, u]
+      split_ifs
+      · rfl
+      · have hneg : ∑ i : Fin d, (-a x) i * v j i = -(∑ i : Fin d, a x i * v j i) := by
+          rw [← Finset.sum_neg_distrib]
+          refine Finset.sum_congr rfl fun i _ => by simp only [Pi.neg_apply]; ring
+        rw [hneg]; ring
+    have hu_eq : u e₀ - ∑ e : C.RowIdx, w e • u e = 0 :=
+      (span_range_eq_top_iff_orth v).mp hspanV _ fun j => by
+        have hj : C.entry e₀ j = ∑ e : C.RowIdx, w e * C.entry e j := heq j
+        simp_rw [hC_entry] at hj
+        have hrhs : ∑ e : C.RowIdx, w e * ((1 + s * ∑ i : Fin d, u e i * v j i) / 2) =
+            (1 + s * ∑ i : Fin d, (∑ e : C.RowIdx, w e * u e i) * v j i) / 2 := by
+          have h1 : ∀ e : C.RowIdx,
+              w e * ((1 + s * ∑ i : Fin d, u e i * v j i) / 2) =
+              w e / 2 + (s / 2) * ∑ i : Fin d, (w e * u e i) * v j i := fun e => by
+            have h2 : ∑ i : Fin d, (w e * u e i) * v j i =
+                w e * ∑ i : Fin d, u e i * v j i := by
+              rw [Finset.mul_sum]
+              refine Finset.sum_congr rfl fun i _ => by ring
+            rw [h2]; ring
+          simp_rw [h1, Finset.sum_add_distrib, ← Finset.sum_div, hw_sum', ← Finset.mul_sum]
+          rw [Finset.sum_comm]
+          have h3 : ∑ i : Fin d, ∑ e : C.RowIdx, (w e * u e i) * v j i =
+              ∑ i : Fin d, (∑ e : C.RowIdx, w e * u e i) * v j i :=
+            Finset.sum_congr rfl fun i _ => (Finset.sum_mul _ _ _).symm
+          rw [h3]; ring
+        have hmul : s * ∑ i : Fin d, u e₀ i * v j i =
+            s * ∑ i : Fin d, (∑ e : C.RowIdx, w e * u e i) * v j i := by
+          linarith [hj, hrhs]
+        have hdot := mul_left_cancel₀ (ne_of_gt hs0) hmul
+        have hsub : ∑ i : Fin d, v j i * (u e₀ - ∑ e : C.RowIdx, w e • u e) i =
+            (∑ i : Fin d, u e₀ i * v j i) -
+            (∑ i : Fin d, (∑ e : C.RowIdx, w e * u e i) * v j i) := by
+          rw [← Finset.sum_sub_distrib]
+          refine Finset.sum_congr rfl fun i _ => ?_
+          simp only [Pi.sub_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+          ring
+        linarith
+    have hu_coord : ∀ i : Fin d, u e₀ i = ∑ e : C.RowIdx, w e * u e i := fun i => by
+      have hi := congrFun (sub_eq_zero.mp hu_eq) i
+      simpa [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using hi
+    have hdot_sum : ∑ e : C.RowIdx, w e * ∑ i : Fin d, u e₀ i * u e i = 1 := by
+      have h1 : ∑ i : Fin d, u e₀ i * (∑ e : C.RowIdx, w e * u e i) = 1 := by
+        calc ∑ i : Fin d, u e₀ i * (∑ e : C.RowIdx, w e * u e i)
+            = ∑ i : Fin d, (u e₀ i) ^ 2 :=
+              Finset.sum_congr rfl fun i _ => by rw [← hu_coord i, sq]
+          _ = 1 := hu_unit e₀
+      rw [← h1]
+      calc ∑ e : C.RowIdx, w e * ∑ i : Fin d, u e₀ i * u e i
+          = ∑ e : C.RowIdx, ∑ i : Fin d, w e * (u e₀ i * u e i) :=
+            Finset.sum_congr rfl fun e _ => Finset.mul_sum _ _ _
+        _ = ∑ i : Fin d, ∑ e : C.RowIdx, w e * (u e₀ i * u e i) := Finset.sum_comm
+        _ = ∑ i : Fin d, u e₀ i * ∑ e : C.RowIdx, w e * u e i :=
+            Finset.sum_congr rfl fun i _ => by
+              rw [Finset.mul_sum]
+              refine Finset.sum_congr rfl fun e _ => by ring
+    have hdot_le : ∀ e : C.RowIdx, ∑ i : Fin d, u e₀ i * u e i ≤ 1 := fun e =>
+      (abs_le.mp (abs_dot_le_one_of_unit (hu_unit e₀) (hu_unit e))).2
+    have hdot_lt : ∀ e : C.RowIdx, e ≠ e₀ → ∑ i : Fin d, u e₀ i * u e i < 1 := fun e hne => by
+      have hu_ne : u e₀ ≠ u e := fun h => hne (hu_inj h.symm)
+      have hex : ∃ i : Fin d, u e₀ i ≠ u e i := by
+        by_contra hall
+        push Not at hall
+        exact hu_ne (funext hall)
+      obtain ⟨i₁, hi₁⟩ := hex
+      have hsq_pos : 0 < ∑ i : Fin d, (u e₀ i - u e i) ^ 2 := by
+        have h1 : 0 < (u e₀ i₁ - u e i₁) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr hi₁)
+        have h2 : (u e₀ i₁ - u e i₁) ^ 2 ≤ ∑ i : Fin d, (u e₀ i - u e i) ^ 2 :=
+          Finset.single_le_sum (f := fun i => (u e₀ i - u e i) ^ 2) (fun i _ => sq_nonneg _)
+            (Finset.mem_univ i₁)
+        linarith
+      have hexp : ∑ i : Fin d, (u e₀ i - u e i) ^ 2 =
+          (∑ i : Fin d, (u e₀ i) ^ 2) + (∑ i : Fin d, (u e i) ^ 2) -
+          2 * ∑ i : Fin d, u e₀ i * u e i := by
+        have : ∀ i : Fin d, (u e₀ i - u e i) ^ 2 =
+            (u e₀ i) ^ 2 + (u e i) ^ 2 - 2 * (u e₀ i * u e i) := fun i => by ring
+        simp_rw [this, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
+      rw [hu_unit e₀, hu_unit e] at hexp
+      linarith
+    have hex_pos : ∃ e₁ : C.RowIdx, e₁ ≠ e₀ ∧ 0 < w e₁ := by
+      by_contra hall
+      push Not at hall
+      have hzero : ∀ e : C.RowIdx, w e = 0 := fun e => by
+        by_cases he : e = e₀
+        · rw [he, hw0]
+        · exact le_antisymm (hall e he) (hw_nonneg e)
+      have : ∑ e : C.RowIdx, w e = 0 := Finset.sum_eq_zero fun e _ => hzero e
+      linarith [hw_sum']
+    obtain ⟨e₁, he₁_ne, he₁_pos⟩ := hex_pos
+    have hlt_sum : ∑ e : C.RowIdx, w e * ∑ i : Fin d, u e₀ i * u e i < ∑ e : C.RowIdx, w e :=
+      Finset.sum_lt_sum
+        (fun e _ => by
+          calc w e * ∑ i : Fin d, u e₀ i * u e i ≤ w e * 1 :=
+                mul_le_mul_of_nonneg_left (hdot_le e) (hw_nonneg e)
+            _ = w e := mul_one _)
+        ⟨e₁, Finset.mem_univ e₁, by
+          calc w e₁ * ∑ i : Fin d, u e₀ i * u e₁ i < w e₁ * 1 :=
+                mul_lt_mul_of_pos_left (hdot_lt e₁ he₁_ne) he₁_pos
+            _ = w e₁ := mul_one _⟩
+    linarith [hdot_sum, hlt_sum, hw_sum']
 
 end Contextuality

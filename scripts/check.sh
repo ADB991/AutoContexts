@@ -10,16 +10,28 @@ if grep -rnE '(^|[^[:alnum:]_.])(sorry|admit|native_decide)([^[:alnum:]_]|$)|^[[
 fi
 
 echo "== layers"
-if grep -rnE 'import Contextuality\.(Scenario|Problem[0-9]+|Results)' Contextuality/Math --include='*.lean'; then
+extract_imports() {
+  grep -rnE '^[[:space:]]*(public[[:space:]]+)?import[[:space:]]+' "$1" --include='*.lean' \
+    | sed -E 's/^([^:]+:[0-9]+):[[:space:]]*(public[[:space:]]+)?import[[:space:]]+/\1 /' \
+    | while read -r loc rest; do
+        for mod in ${=rest}; do
+          echo "$loc $mod"
+        done
+      done
+}
+if extract_imports Contextuality | grep -E ' Contextuality$'; then
+  echo "FAIL: submodule imports root module Contextuality"; fail=1
+fi
+if extract_imports Contextuality/Math | grep -E ' Contextuality\.(Scenario|Problem[0-9]+|Results)(\.|$)'; then
   echo "FAIL: Math/ imports a physics/problem layer"; fail=1
 fi
-if grep -rnE 'import Contextuality\.(Problem[0-9]+|Results)' Contextuality/Scenario --include='*.lean'; then
+if extract_imports Contextuality/Scenario | grep -E ' Contextuality\.(Problem[0-9]+|Results)(\.|$)'; then
   echo "FAIL: Scenario/ imports a problem layer"; fail=1
 fi
 for d in Contextuality/Problem*; do
   [ -d "$d" ] || continue
   pname="$(basename "$d")"
-  bad_imp="$(grep -rnE 'import Contextuality\.Problem[0-9]+' "$d" --include='*.lean' | grep -vE "import Contextuality\.${pname}(\.|$)" || true)"
+  bad_imp="$(extract_imports "$d" | grep -E ' Contextuality\.Problem[0-9]+(\.|$)' | grep -vE " Contextuality\.${pname}(\.|$)" || true)"
   if [ -n "$bad_imp" ]; then
     echo "$bad_imp"
     echo "FAIL: $pname imports another Problem directory"; fail=1
