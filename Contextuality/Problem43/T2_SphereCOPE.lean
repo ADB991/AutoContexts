@@ -21,7 +21,7 @@ This file proves Target P43-T2 for OpenContexts Problem #43:
    fragment identity (`sphericalCOPE_fragment_eq`), and fragment rank criterion
    (`sphericalCOPE_fragment_rank_iff`, `sphericalCOPE_fragment_prep_span`).
 4. Global noncontextual deviation lower bound (`sphericalCOPE_dNC_lower`, Lemma 2 of
-   `source/proof_43.md`): for `(1/4)`-nets containing the coordinate basis,
+   `problems/problem43/proof.md`): for `(1/4)`-nets containing the coordinate basis,
    `C.rank = d + 1` and `s / 2 - 512 / (961 * d) ≤ C.dNC`.
 5. Controls `control_tomographic_core_noncontextual` and `control_distinct_sphericalCOPE`.
 -/
@@ -588,7 +588,7 @@ theorem sphericalCOPE_fragment_eq {d nP nM : ℕ} (hnP : 0 < nP) (hnM : 0 < nM)
         (fun x => a (F.selM x)) (fun x => ha (F.selM x)) s hs0 hs1 :=
   rfl
 
-/-- Fragment rank criterion (Lemma 1 of `source/proof_43.md`): for `0 < s`, a fragment `F` of
+/-- Fragment rank criterion (Lemma 1 of `problems/problem43/proof.md`): for `0 < s`, a fragment `F` of
 `sphericalCOPE` has rank `d + 1` if and only if `{v (F.selP j)}` affinely spans `ℝ^d` and
 `{a (F.selM x)}` linearly spans `ℝ^d`. -/
 theorem sphericalCOPE_fragment_rank_iff {d nP nM : ℕ} (hnP : 0 < nP) (hnM : 0 < nM)
@@ -629,7 +629,7 @@ private lemma exists_linearMap_comp_eq_of_ker_le {V W : Type*}
   ext x
   simp [LinearMap.quotKerEquivOfSurjective_symm_apply]
 
-/-- Global distance lower bound (Lemma 2 of `source/proof_43.md`): if `v` and `a` are unit-sphere
+/-- Global distance lower bound (Lemma 2 of `problems/problem43/proof.md`): if `v` and `a` are unit-sphere
 `(1/4)`-nets containing the coordinate basis `{±e_i}` (for `v`) and `{e_i}` (for `a`), then the
 spherical COPE matrix `C` has rank `d + 1` and satisfies `d_NC(C) ≥ s / 2 - 512 / (961 * d)`. -/
 theorem sphericalCOPE_dNC_lower {d nP nM : ℕ} (hd : 0 < d) (hnP : 0 < nP) (hnM : 0 < nM)

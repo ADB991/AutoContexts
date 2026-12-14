@@ -68,7 +68,7 @@ theorem sphericalCOPE_isQuantumRealisable {d nP nM : ℕ} (hd : 1 ≤ d) (hnP : 
 
 /-! ## Section 2: From Matrix Convex-Hull Decomposition to Noncontextual Factorisation -/
 
-/-- Step 3 of `source/proof_43.md`: if `F` is a rank-`(d + 1)` fragment of a spherical COPE matrix
+/-- Step 3 of `problems/problem43/proof.md`: if `F` is a rank-`(d + 1)` fragment of a spherical COPE matrix
 `C` (`0 < s ≤ 1`) and the `d × d` identity matrix lies in the convex hull of outer products `w uᵀ`
 with `w ∈ measPolytope (a ∘ F.selM)` and `u ∈ polarSet (symmPrepBody s (v ∘ F.selP))`, then
 `C_F ∈ NoncontextualClass` and `d_NC(C_F) = 0`. -/
@@ -367,7 +367,7 @@ theorem fragment_mem_noncontextualClass_of_id_mem_convexHull {d nP nM : ℕ}
 
 /-! ## Section 3: Small-Fragment Noncontextuality Theorem -/
 
-/-- Small-fragment noncontextuality theorem (combining Lemmas 1, 3, and 4 of `source/proof_43.md`):
+/-- Small-fragment noncontextuality theorem (combining Lemmas 1, 3, and 4 of `problems/problem43/proof.md`):
 for any spherical COPE matrix in dimension `d ≥ 2` with `0 < s ≤ 1`, every rank-`(d + 1)` fragment
 `F` obeying `2 s √(log(4 d² kP) * log(4 d² kM)) + s / d < 1` lies in its own noncontextual class
 and satisfies `d_NC(C_F) = 0`. -/
@@ -439,7 +439,7 @@ private lemma affine_span_of_has_pm_basis {d n : ℕ} (hd : 0 < d) (v : Fin n �
   obtain ⟨hp, _⟩ := hpm i
   linarith
 
-/-- **Theorem 1 of `source/proof_43.md` (Parametric Fragment Gap):**
+/-- **Theorem 1 of `problems/problem43/proof.md` (Parametric Fragment Gap):**
 For every integer `d ≥ 8` and visibility `s ∈ [4 / d, 1 / 2]`, there exists a finite,
 quantum-realisable, extremal-distinct COPE matrix `C` of rank `d + 1` with entries in
 `[1 / 4, 3 / 4]` and `d_NC(C) ≥ s / 2 - 512 / (961 d) > s / 3`, such that every rank-`(d + 1)`
@@ -495,7 +495,7 @@ theorem problem43_parametric_gap (d : ℕ) (hd : 8 ≤ d) (s : ℝ)
   exact sphericalCOPE_small_fragment_noncontextual (by omega : 2 ≤ d) hnP hnM
     v hv a ha s hs0 hs1 F hFrank hsmall
 
-/-- **Corollary 1 of `source/proof_43.md` (Exponential Fragment Size Lower Bound):**
+/-- **Corollary 1 of `problems/problem43/proof.md` (Exponential Fragment Size Lower Bound):**
 For every integer `d ≥ 8`, specialising `problem43_parametric_gap` to `s = 4 / d` yields a finite,
 quantum-realisable, extremal-distinct COPE matrix `C` with entries in `[1 / 4, 3 / 4]`,
 `rank C = d + 1`, and `d_NC(C) ≥ 1 / d` (so `δ = 1 / d` and `r = δ⁻¹ + 1`), such that every

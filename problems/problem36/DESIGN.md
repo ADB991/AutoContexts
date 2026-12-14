@@ -1,6 +1,6 @@
 # DESIGN.md — OpenContexts Problem #36 in Lean 4
 
-Formalises our complete resolution of [OpenContexts Problem #36](https://www.open-contexts.com/problems/which-scenarios-do-not-admit-contextuality-at-all) (*Which scenarios do not admit contextuality at all?*). Full mathematical proof: `source/proof.md`. Independent numerical verification: `scripts/verify_controls.py`.
+Formalises our complete resolution of [OpenContexts Problem #36](https://www.open-contexts.com/problems/which-scenarios-do-not-admit-contextuality-at-all) (*Which scenarios do not admit contextuality at all?*). Full mathematical proof: `problems/problem36/proof.md`. Independent numerical verification: `problems/problem36/verify_controls.py`.
 
 ## Audit-layer definitions (~276 lines total)
 
@@ -8,10 +8,10 @@ Every load-bearing definition appearing in the exported statements of Theorems 1
 1. `Contextuality/Scenario/Defs.lean` (126 lines): D1–D5 (`ContextualityScenario`, `OperationalSet`, `NoncontextualSet`, `QuantumSetOfDim`, `QuantumSet`, `QubitSet`, `SigmaP`, `XiM`).
 2. `Contextuality/Scenario/Extensions.lean` (64 lines): D7–D8 (`MeasurableNoncontextualSet` over arbitrary measurable ontic spaces `(Λ, Σ)` and `QuantumSetArbDim` over arbitrary complex Hilbert spaces `H`).
 3. `Contextuality/Math/PolytopeDefs.lean` (49 lines): D6 (`IsVPolytope`, `IsGeometricSimplex`, `unitDisk`).
-4. `Contextuality/Results/T4_DirectCriterion.lean:375–405` (~30 lines): the Theorem 2 effect-space definitions (`effectRelSubspace`, `nullEffects`, `nullSpan`, `effectQuot`, `effectClass`, `unitEffect`).
+4. `Contextuality/Problem36/T4_DirectCriterion.lean:375–405` (~30 lines): the Theorem 2 effect-space definitions (`effectRelSubspace`, `nullEffects`, `nullSpan`, `effectQuot`, `effectClass`, `unitEffect`).
 5. `Contextuality/Math/PolytopeFaces.lean:790–796` (~7 lines): the Lemma 1 face definitions (`IsPolytopeFace`, `minimalFace`).
 
-Scope note: Both extensions (arbitrary measurable ontic spaces and arbitrary, possibly infinite-dimensional / non-separable complex Hilbert spaces) are **fully formalised in Lean 4** (`T6a_MeasurableOntic.lean`, `T6b_InfiniteHilbert.lean`, `T6_GeneralTheorem.lean`). Only the polynomial-time LP complexity remark (`source/proof.md` §6.3) remains unformalised.
+Scope note: Both extensions (arbitrary measurable ontic spaces and arbitrary, possibly infinite-dimensional / non-separable complex Hilbert spaces) are **fully formalised in Lean 4** (`T6a_MeasurableOntic.lean`, `T6b_InfiniteHilbert.lean`, `T6_GeneralTheorem.lean`). Only the polynomial-time LP complexity remark (`problems/problem36/proof.md` §6.3) remains unformalised.
 
 Definitions D1–D6:
 
@@ -43,7 +43,7 @@ Definitions D1–D6:
 
 ## Targets and Controls
 
-### T1 — Affine Equivalence, Simplex Factorisation, Real-Qubit Embedding (`Contextuality/Results/T1_AffineQubit.lean`)
+### T1 — Affine Equivalence, Simplex Factorisation, Real-Qubit Embedding (`Contextuality/Problem36/T1_AffineQubit.lean`)
 1. `nc_subset_quantum`, `qubit_subset_quantum`, `quantum_subset_operational`: $\mathcal{NC}(\mathbb{S}) \subseteq \mathcal{Q}(\mathbb{S}) \subseteq \mathcal{C}(\mathbb{S})$ and $\mathcal{Q}_{\mathbb{C}^2}(\mathbb{S}) \subseteq \mathcal{Q}(\mathbb{S})$ (note $\mathcal{NC} \not\subseteq \mathcal{Q}_{\mathbb{C}^2}$ in general, e.g. 3 distinguishable preparations).
 2. `operational_iff_affineMap`: `p ∈ S.OperationalSet` iff there exists an affine map `Φ : S.prepQuot →ᵃ[ℝ] (EffectIdx S → ℝ)` with `Φ '' S.SigmaP ⊆ S.XiM` and `∀ x, Φ (S.prepVec x) = p x`.
 3. `noncontextual_iff_simplex_factor`: `p ∈ S.NoncontextualSet` iff the corresponding affine map factors through a finite standard simplex $\Delta_\Lambda$.
@@ -68,22 +68,22 @@ Definitions D1–D6:
 - Deliberately asymmetric thin trapezoid `conv{(-1,0), (1,0), (1/100, 1), (-1/100, 1)}`: not a simplex, diagonal `(-1,0)–(1/100, 1)` gives `G = P ⊄ aff(F₋ ∪ F₊)`.
 - Triangle (2-simplex): satisfies `IsGeometricSimplex`, confirming non-simpliciality hypothesis is necessary.
 
-### T3 — Main Theorem: Resolution of Problem #36 (`Contextuality/Results/T3_MainTheorem.lean`)
+### T3 — Main Theorem: Resolution of Problem #36 (`Contextuality/Problem36/T3_MainTheorem.lean`)
 1. `non_simplex_implies_real_qubit_linear_witness`, `non_simplex_implies_linear_nc_witness`, and `non_simplex_implies_qubit_contextual`: assuming `S.XiM.Nonempty`, `¬ IsGeometricSimplex S.SigmaP`, and `¬ IsGeometricSimplex S.XiM`, exports an explicit linear noncontextuality inequality `∃ c b, (∀ p ∈ S.NoncontextualSet, ∑ x, ∑ e, c x e * p x e ≤ b)` strictly violated by an explicit single-qubit behaviour realised with **real symmetric** `2 × 2` density operators and POVM effects (`im = 0`, `M i j = M j i`), with `∃ p ∈ S.QubitSet, p ∉ S.NoncontextualSet` as an immediate corollary.
 2. **`main_theorem_problem36` (Theorem 1):** Equivalence of all four conditions:
    `S.NoncontextualSet = S.OperationalSet ↔ S.QuantumSet = S.NoncontextualSet ↔ S.QubitSet ⊆ S.NoncontextualSet ↔ (S.XiM = ∅ ∨ IsGeometricSimplex S.SigmaP ∨ IsGeometricSimplex S.XiM)`.
 
-### T4 — Direct Algebraic Criterion in Terms of $(\mathcal{E}_P, \mathcal{E}_M)$ (`Contextuality/Results/T4_DirectCriterion.lean`)
+### T4 — Direct Algebraic Criterion in Terms of $(\mathcal{E}_P, \mathcal{E}_M)$ (`Contextuality/Problem36/T4_DirectCriterion.lean`)
 1. `sigmaP_isSimplex_iff`: `IsGeometricSimplex S.SigmaP` iff there exists `B : Finset (Fin S.nP)` of cardinality `S.nP - finrank ℝ S.prepSubspace` such that every `x ∉ B` is equivalent modulo `S.prepSubspace` to a convex combination of `{Pi.single i 1 | i ∈ B}`.
 2. `xiM_eq_empty_iff`: `S.XiM = ∅` iff `W_M` contains an entrywise strictly positive vector.
 3. `xiM_isSimplex_iff`: for `S.XiM.Nonempty`, `IsGeometricSimplex S.XiM` iff the quotient effect cone `K_eff` in `V_eff` is simplicial, iff there exist `k_M = finrank ℝ V_eff` active effects forming a basis of `V_eff` that generate every effect nonnegatively (equivalently, a single `k_M`-outcome parent measurement of which all `M_y` are stochastic post-processings).
 
-### T5 — End-to-End Controls (`Contextuality/Results/T5_Controls.lean`)
+### T5 — End-to-End Controls (`Contextuality/Problem36/T5_Controls.lean`)
 All concrete scenarios proved as standalone Lean theorems (no hidden assumptions):
 1. **No-prep-equivalence control:** Any scenario with `rP = 0` has `IsGeometricSimplex S.SigmaP` and `NC = C`.
 2. **At-most-3-preparations control:** Any scenario with `nP ≤ 3` has `IsGeometricSimplex S.SigmaP` and `NC = C`.
 3. **Empty-$\Xi_M$ control:** $n_M = 2$, $o_1 = 3$, $o_2 = 2$, with $[0|1] \simeq [1|1] \simeq [2|1] \simeq \frac{1}{2}[0|2] + \frac{1}{2}[1|2]$ has `S.XiM = ∅`, hence `NC = C`.
-4. **Deliberately asymmetric contextual control (single measurement, 5 preparations):** 3D bipyramid preparation equivalence $\frac{1}{2} P_0 + \frac{1}{2} P_1 \simeq \frac{1}{3} P_2 + \frac{1}{3} P_3 + \frac{1}{3} P_4$ (`nP = 5`, `rP = 1`) with **one single 4-outcome measurement** (`nM = 1`, `o 0 = 4`) and `[0|1] + [2|1] ≃ [1|1] + [3|1]`: explicit $2\times 2$ qubit matrices `ρ_x`, `E_b` satisfy exact operator identities and achieve exact violation `1/36 > 0` of the NC inequality (verified numerically in `scripts/verify_controls.py`).
+4. **Deliberately asymmetric contextual control (single measurement, 5 preparations):** 3D bipyramid preparation equivalence $\frac{1}{2} P_0 + \frac{1}{2} P_1 \simeq \frac{1}{3} P_2 + \frac{1}{3} P_3 + \frac{1}{3} P_4$ (`nP = 5`, `rP = 1`) with **one single 4-outcome measurement** (`nM = 1`, `o 0 = 4`) and `[0|1] + [2|1] ≃ [1|1] + [3|1]`: explicit $2\times 2$ qubit matrices `ρ_x`, `E_b` satisfy exact operator identities and achieve exact violation `1/36 > 0` of the NC inequality (verified numerically in `problems/problem36/verify_controls.py`).
 5. **Deliberately asymmetric 4-preparation control:** unequal weights $\frac{1}{3} P_0 + \frac{2}{3} P_1 \simeq \frac{1}{5} P_2 + \frac{4}{5} P_3$ with two binary measurements (`rM = 0`): strictly contextual in `S.QubitSet`.
 
 ### T6 — Infinite-Dimensional Hilbert Spaces & Arbitrary Measurable Ontic Spaces (`T6a_MeasurableOntic.lean`, `T6b_InfiniteHilbert.lean`, `T6_GeneralTheorem.lean`)

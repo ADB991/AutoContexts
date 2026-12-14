@@ -13,7 +13,7 @@ import Mathlib.Tactic.Ring
 /-!
 # P43-T4: Quantum Realisability via Clifford Spinors and End-to-End Controls
 
-Formalises the quantum realisability of spherical COPE matrices (Step 5 of `source/proof_43.md`)
+Formalises the quantum realisability of spherical COPE matrices (Step 5 of `problems/problem43/proof.md`)
 together with the three concrete end-to-end controls for OpenContexts Problem #43:
 
 1. **Jordan–Wigner Clifford spinors (`cliffordGamma`, `exists_clifford_anticommuting`):**
@@ -796,7 +796,7 @@ private lemma rationalD4_dot_abs_le_one (x j : Fin 6) :
     simp [rationalD4Meas, rationalD4Prep, Fin.sum_univ_four] <;> norm_num
 
 /-- Control 1 COPE matrix: exact rational `d = 4`, `nP = 6`, `nM = 6`, binary-outcome spherical
-COPE matrix with visibility `s = 1 / 20` (matching `scripts/verify_controls_43.py`). -/
+COPE matrix with visibility `s = 1 / 20` (matching `problems/problem43/verify_controls.py`). -/
 def rationalD4COPE : COPEMatrix where
   nP := 6
   hnP := by omega

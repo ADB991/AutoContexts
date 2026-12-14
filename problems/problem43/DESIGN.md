@@ -1,6 +1,6 @@
-# DESIGN_43.md — OpenContexts Problem #43 in Lean 4
+# DESIGN.md — OpenContexts Problem #43 in Lean 4
 
-Formalises our complete negative resolution of [OpenContexts Problem #43](https://www.open-contexts.com/problems/can-robust-contextuality-always-be-certified-from-a-small-fr) (*Can robust contextuality always be certified from a small fragment of a COPE matrix?*, posed by Farid Shahandeh and Mina Doosti, 2 Dec 2026). Full mathematical proof: `source/proof_43.md`. Independent exact-rational & numerical verification: `scripts/verify_controls_43.py`.
+Formalises our complete negative resolution of [OpenContexts Problem #43](https://www.open-contexts.com/problems/can-robust-contextuality-always-be-certified-from-a-small-fr) (*Can robust contextuality always be certified from a small fragment of a COPE matrix?*, posed by Farid Shahandeh and Mina Doosti, 2 Dec 2026). Full mathematical proof: `problems/problem43/proof.md`. Independent exact-rational & numerical verification: `problems/problem43/verify_controls.py`.
 
 ## Audit-layer definitions (~150 lines total)
 
