@@ -88,3 +88,12 @@ import Contextuality
 #print axioms Contextuality.quantumArb_subset_measurableNC_iff
 #print axioms Contextuality.main_theorem_problem36_general
 #print axioms Contextuality.quantumArb_eq_measurableNC_iff_direct_criterion
+#print axioms Contextuality.cliffordGamma_isHermitian
+#print axioms Contextuality.cliffordGamma_trace
+#print axioms Contextuality.cliffordGamma_anticomm
+#print axioms Contextuality.cliffordGamma_one_eq_pauli
+#print axioms Contextuality.exists_clifford_anticommuting
+#print axioms Contextuality.clifford_quantum_realisable
+#print axioms Contextuality.rational_d4_fragment_control
+#print axioms Contextuality.chsh_square_contextual_control
+#print axioms Contextuality.qubit_clifford_d3_control
