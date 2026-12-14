@@ -265,7 +265,9 @@ lemma affineMap_mapsTo_convexHull {E F : Type*} [AddCommGroup E] [Module ℝ E]
 
 /-- Canonical bijection `C(𝕊) ≅ Aff(Σ_P, Ξ_M)`: a behaviour belongs to `S.OperationalSet` iff it
 arises from an affine map `Φ : S.prepQuot →ᵃ[ℝ] (S.EffectIdx → ℝ)` mapping `S.SigmaP` into `S.XiM`
-with `Φ (S.prepVec x) = p x`. -/
+with `Φ (S.prepVec x) = p x`.
+
+Paper: §2 (behaviours as affine maps Σ_P → Ξ_M). -/
 theorem operational_iff_affineMap (S : ContextualityScenario) (p : S.Behavior) :
     p ∈ S.OperationalSet ↔
       ∃ Φ : S.prepQuot →ᵃ[ℝ] (S.EffectIdx → ℝ),
@@ -312,7 +314,9 @@ theorem operational_iff_affineMap (S : ContextualityScenario) (p : S.Behavior) :
 /-! ### 3. Simplex-factorisation characterisation of `NoncontextualSet` -/
 
 /-- A behaviour belongs to `S.NoncontextualSet` iff it factors affinely through a finite standard
-simplex `Δ_Λ` into `S.XiM`. -/
+simplex `Δ_Λ` into `S.XiM`.
+
+Paper: §2 (noncontextual behaviours iff affine simplex factorisation). -/
 theorem noncontextual_iff_simplex_factor (S : ContextualityScenario) (p : S.Behavior) :
     p ∈ S.NoncontextualSet ↔
       ∃ (Λ : ℕ) (μ : S.prepQuot →ᵃ[ℝ] (Fin Λ → ℝ)) (ξ : Fin Λ → (S.EffectIdx → ℝ)),
@@ -462,7 +466,9 @@ lemma rebitMat_real_symm (c a b : ℝ) (i j : Fin 2) :
 
 /-- Any behaviour factoring affinely through the closed unit disk `D₂` is realisable on a single
 real qubit: the density operators `ρ x` and POVM effects `E e` are real symmetric `2 × 2`
-positive semidefinite matrices satisfying all operational equivalences as exact operator identities. -/
+positive semidefinite matrices satisfying all operational equivalences as exact operator identities.
+
+Paper: §2 (real-qubit Bloch-disk embedding). -/
 theorem disk_factor_mem_real_qubit (S : ContextualityScenario)
     (α : S.prepQuot →ᵃ[ℝ] (ℝ × ℝ))
     (β : (ℝ × ℝ) →ᵃ[ℝ] (S.EffectIdx → ℝ))

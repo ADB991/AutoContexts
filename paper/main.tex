@@ -2,13 +2,17 @@
 
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
-\usepackage{array,booktabs}
+\usepackage{array,booktabs,longtable}
 \usepackage{enumitem}
 \usepackage{microtype}
 \usepackage{placeins}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
 \usepackage[hidelinks]{hyperref}
+
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+\newcommand{\lean}[1]{\par\smallskip\noindent{\footnotesize\raggedright\emph{Lean:} #1\par}\smallskip}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
@@ -79,6 +83,7 @@ Let $V_P := \operatorname{span}\{d : d \in \mathcal{E}_P\} \subseteq \{v \in \R^
   \Xi_M &:= \left\{ \xi \in \R_{\ge 0}^{N_E} \;\middle|\; \forall y \in [n_M],\, \sum_{b=1}^{o_y} \xi(b \mid y) = 1,\ \text{and } \forall c \in \mathcal{E}_M,\, \sum_{y,b} c_{b,y}\,\xi(b \mid y) = 0 \right\}.
 \end{align}
 \end{definition}
+\lean{\texttt{SigmaP}, \texttt{XiM} (\texttt{Scenario/Defs.lean}).}
 
 Note that $\Sigma_P$ is always nonempty, whereas $\Xi_M$ may be empty if the prescribed effect equivalences $\mathcal{E}_M$ are inconsistent with positivity and normalisation (in which case $\Cset(\Scen) = \Qinf(\Scen) = \NCmeas(\Scen) = \emptyset$).
 
@@ -103,6 +108,7 @@ Whenever $\Xi_M \neq \emptyset$ and neither $\Sigma_P$ nor $\Xi_M$ is a simplex,
 \end{equation}
 strictly violated by a single-qubit behaviour $p \in \Qbit(\Scen)$ realised with real symmetric $2 \times 2$ density operators and POVM effects obeying $\mathcal{E}_P$ and $\mathcal{E}_M$ as exact operator identities.
 \end{theorem}
+\lean{$\NCmeas = \NC$: \texttt{measurableNC\_eq\_nc} (\texttt{T6a}). Conditions (1)--(6): \texttt{main\_theorem\_problem36\_general} (\texttt{T6}); finite conditions (2), (4), (5$'$), (6): \texttt{main\_theorem\_problem36} (\texttt{T3}). Inequality and real-qubit violation: \texttt{non\_simplex\_implies\_real\_qubit\_linear\_witness\_measurable} (\texttt{T6a}) for $\NCmeas$, \texttt{non\_simplex\_implies\_real\_qubit\_linear\_witness} (\texttt{T3}) for $\NC$.}
 
 \begin{theorem}[Direct algebraic criterion in terms of $\mathcal{E}_P$ and $\mathcal{E}_M$]
 \label{thm:direct}
@@ -110,9 +116,9 @@ Let $r_P := \dim(V_P)$, and define the effect-relation subspace
 \begin{equation}
   W_M := \operatorname{span}\!\left( \left\{ \sum_{b=1}^{o_y} e_{b,y} - \sum_{b=1}^{o_1} e_{b,1} \right\}_{y=2}^{n_M} \cup \{ c : c \in \mathcal{E}_M \} \right) \subseteq \R^{N_E},
 \end{equation}
-the set of \emph{null effects} $Z := \{(b,y) : \exists w \in W_M \cap \R_{\ge 0}^{N_E} \text{ with } w_{b,y} > 0\}$, and the operational effect space
+the set of \emph{null effects} $Z := \{(b,y) : \exists w \in W_M \cap \R_{\ge 0}^{N_E} \text{ with } w_{b,y} > 0\}$, the null-effect span $U_Z := W_M + \operatorname{span}\{e_{b,y} : (b,y) \in Z\}$, and the operational effect space
 \begin{equation}
-  V_{\mathrm{eff}} := \R^{N_E} \big/ \bigl(W_M + \operatorname{span}\{e_{b,y} : (b,y) \in Z\}\bigr), \qquad k_M := \dim(V_{\mathrm{eff}}),
+  V_{\mathrm{eff}} := \R^{N_E} / U_Z, \qquad k_M := \dim(V_{\mathrm{eff}}),
 \end{equation}
 writing $[b \mid y] \in V_{\mathrm{eff}}$ for the class of effect $(b, y)$. Then:
 \begin{enumerate}[label=\textup{(\arabic*)},nosep]
@@ -121,6 +127,7 @@ writing $[b \mid y] \in V_{\mathrm{eff}}$ for the class of effect $(b, y)$. Then
   \item $\Xi_M$ is a nonempty simplex if and only if $k_M \ge 1$ and there exist $k_M$ active effects $(b_1, y_1), \dots, (b_{k_M}, y_{k_M}) \notin Z$ whose classes form a basis of $V_{\mathrm{eff}}$ and generate every effect $[b \mid y]$ nonnegatively in $V_{\mathrm{eff}}$. Equivalently, rescaling these $k_M$ effects to sum to the unit effect $u := \sum_b [b \mid 1]$ produces a single $k_M$-outcome parent measurement of which every $M_y$ is a classical stochastic post-processing.
 \end{enumerate}
 \end{theorem}
+\lean{(1)~\texttt{sigmaP\_isSimplex\_iff} (\texttt{T4}); (2)~\texttt{xiM\_eq\_empty\_iff} (\texttt{T4}) and ($k_M = 0$) \texttt{xiM\_nonempty\_iff\_finrank\_effectQuot\_pos} (\texttt{T3}); (3)~\texttt{xiM\_isSimplex\_iff\_direct} (\texttt{T3}), \texttt{xiM\_isSimplex\_iff} (\texttt{T4}, assuming $\Xi_M \neq \emptyset$), and parent measurement \texttt{xiM\_isSimplex\_iff\_parent\_measurement} (\texttt{T4}). Theorems~\ref{thm:main} and~\ref{thm:direct} combined: \texttt{nc\_eq\_operational\_iff\_direct\_criterion}, \texttt{quantum\_eq\_nc\_iff\_direct\_criterion} (\texttt{T3}); \texttt{quantumArb\_eq\_measurableNC\_iff\_direct\_criterion} (\texttt{T6}).}
 
 \paragraph{Relation to prior work.}
 The unnormalised cone version of the simplex dichotomy---the minimal and maximal tensor products of the cone of nonnegative affine functions on $\Sigma_P$ and the cone over $\Xi_M$ coincide if and only if one of the two cones is simplicial---is due to Aubrun, Lami, Palazuelos, and Pl\'avala~\cite{Aubrun2021} (Theorem~A, Corollary~1). Problem~\#36~\cite{OpenContexts36} notes that imposing normalisation changes the question; Theorem~\ref{thm:main} resolves the normalised (channel) version together with the existential single-qubit separation. We did not find the normalised channel theorem or the universal real-qubit separation in~\cite{Aubrun2021,Aubrun2022,Bluhm2023,Aubrun2026} (note that~\cite{Aubrun2026} studies the complementary universal question of when \emph{every} positive map factors through a direct sum of Lorentz cones). Pl\'avala's theorem~\cite{Plavala2016} corresponds to the special case of Theorem~\ref{thm:main} where $\Xi_M$ is a square (two binary measurements with no effect equivalences). Theorem~\ref{thm:direct} makes precise the geometric criteria summarised in the background of Problem~\#36, adding the null-effect quotient $Z$ and the parent-measurement / linear-programming form.
@@ -141,6 +148,7 @@ Any $p \in \Cset(\Scen)$ defines points $p_x^{\mathrm{beh}} := (p(b \mid x, y))_
   Then: (i)~$\Tr(\rho_x) = 1$, $\rho_x$ has eigenvalues $\frac{1}{2}(1 \pm \sqrt{u_x^2 + w_x^2}) \ge 0$, and $\sum_x d_x P_x \simeq 0$ implies $\sum_x d_x = \sum_x d_x u_x = \sum_x d_x w_x = 0$, hence $\sum_x d_x \rho_x = 0$; (ii)~$\min_{(u,w) \in D_2} \beta_{b,y}(u, w) = c_{b,y} - \sqrt{a_{b,y}^2 + b_{b,y}^2} \ge 0$ gives $E_{b|y} \succeq 0$, while matching constant, $u$-, and $w$-coefficients in $\sum_b \beta_{b,y} \equiv 1$ and $\sum_{y,b} c_{b,y}^{(s)} \beta_{b,y} \equiv 0$ on $D_2$ yields $\sum_b E_{b|y} = \I_2$ and $\sum_{y,b} c_{b,y}^{(s)} E_{b|y} = 0$; (iii)~$\Tr(\rho_x E_{b|y}) = c_{b,y} + a_{b,y} u_x + b_{b,y} w_x = (\beta \circ \alpha)(p_x)_{b,y}$.
 \end{itemize}
 Thus every affine factorisation $\Sigma_P \to D_2 \to \Xi_M$ belongs to $\Qbit(\Scen) \subseteq \Qset(\Scen)$ and is realised by real symmetric $2 \times 2$ operators.
+\lean{Behaviours as affine maps: \texttt{operational\_iff\_affineMap} (\texttt{T1}); noncontextual iff simplex factorisation: \texttt{noncontextual\_iff\_simplex\_factor} (\texttt{T1}); real-qubit embedding: \texttt{disk\_factor\_mem\_real\_qubit} (\texttt{T1}).}
 
 %==============================================================================
 \section{The Antipodal Non-Face Lemma}
@@ -149,7 +157,7 @@ Thus every affine factorisation $\Sigma_P \to D_2 \to \Xi_M$ belongs to $\Qbit(\
 
 \begin{lemma}[Antipodal Non-Face Lemma]
 \label{lem:antipodal}
-Let $P \subset \R^d$ ($d \ge 2$) be a $d$-dimensional convex polytope that is not a $d$-simplex. Then there exists a nonconstant affine functional $X : P \to [-1, 1]$ with $\min_{s \in P} X(s) = -1$ and $\max_{s \in P} X(s) = +1$ such that, setting
+Let $P$ be a $d$-dimensional convex polytope ($d \ge 2$) in a finite-dimensional real vector space $E$ that is not a $d$-simplex. Then there exists a nonconstant affine functional $X : E \to \R$ with $\min_{s \in P} X(s) = -1$ and $\max_{s \in P} X(s) = +1$ such that, setting
 \begin{equation}
   F_- := P \cap \{X = -1\}, \qquad F_+ := P \cap \{X = +1\},
 \end{equation}
@@ -158,9 +166,10 @@ and letting $G$ be the minimal face of $P$ containing $F_- \cup F_+$, we have
   G \not\subseteq \aff(F_- \cup F_+).
 \end{equation}
 \end{lemma}
+\lean{\texttt{antipodal\_nonface\_geometric} (\texttt{ANF}); packaged together with the auxiliary data derived in Section~\ref{sec:proof-main}, \texttt{antipodal\_nonface\_lemma} (\texttt{ANF}).}
 
 \begin{proof}
-We proceed by induction on $d \ge 2$, working in $\aff(P) = \R^d$. Fix any facet $H = P \cap \{n_0 \cdot x = b_0\}$ ($n_0 \cdot x \le b_0$ on $P$), let $F_1, \dots, F_r$ be its facets (ridges of $P$ in $H$), and for each $i \in \{1, \dots, r\}$ let $H_i = P \cap \{n_i \cdot x = b_i\}$ ($n_i \cdot x \le b_i$ on $P$) be the unique other facet of $P$ containing $F_i$.
+We proceed by induction on $d \ge 2$, working inside $\aff(P) \cong \R^d$ (extending any affine functional on $\aff(P)$ arbitrarily to $E$). Fix any facet $H = P \cap \{n_0 \cdot x = b_0\}$ ($n_0 \cdot x \le b_0$ on $P$), let $F_1, \dots, F_r$ be its facets (ridges of $P$ in $H$), and for each $i \in \{1, \dots, r\}$ let $H_i = P \cap \{n_i \cdot x = b_i\}$ ($n_i \cdot x \le b_i$ on $P$) be the unique other facet of $P$ containing $F_i$.
 
 \medskip
 \noindent\textbf{Claim A.} \emph{$\bigcap_{i=1}^r \aff(H_i)$ contains at most one point.}
@@ -209,7 +218,7 @@ We first prove the finite-dimensional / finite-ontic equivalence $(2) \Leftright
 For $(5') \Rightarrow (6)$, suppose $\Xi_M \neq \emptyset$ and neither $P := \Sigma_P$ nor $Q := \Xi_M$ is a simplex (hence $\dim P, \dim Q \ge 2$).
 
 \paragraph{Step 1: Preparation map $\alpha : P \to D_2$.}
-Apply Lemma~\ref{lem:antipodal} to $P$ to obtain $X : P \to [-1, 1]$, $F_\pm = P \cap \{X = \pm 1\}$, and minimal face $G_P \not\subseteq \aff(F_- \cup F_+)$. Pick $x_\pm \in \relint(F_\pm)$, so $m_P := \frac{1}{2}(x_- + x_+) \in \relint(G_P)$, and pick $t_1 \in G_P \setminus \aff(F_- \cup F_+)$. Extending from $t_1$ through $m_P$ inside $G_P$ gives $t_2 \in G_P$ and $\delta \in (0, 1)$ with
+In the Lean, the data of Steps~1 and~2 below are produced together with Lemma~\ref{lem:antipodal}, as \texttt{AntipodalNonFaceData} (\texttt{antipodal\_nonface\_lemma}). Apply Lemma~\ref{lem:antipodal} to $P$ to obtain $X : P \to [-1, 1]$, $F_\pm = P \cap \{X = \pm 1\}$, and minimal face $G_P \not\subseteq \aff(F_- \cup F_+)$. Pick $x_\pm \in \relint(F_\pm)$, so $m_P := \frac{1}{2}(x_- + x_+) \in \relint(G_P)$, and pick $t_1 \in G_P \setminus \aff(F_- \cup F_+)$. Extending from $t_1$ through $m_P$ inside $G_P$ gives $t_2 \in G_P$ and $\delta \in (0, 1)$ with
 \begin{equation}
   \delta t_1 + (1 - \delta) t_2 = m_P = \frac{1}{2} x_- + \frac{1}{2} x_+.
 \end{equation}
@@ -276,6 +285,7 @@ We now remove both finiteness restrictions, completing the proof of Theorem~\ref
 \label{prop:measurable}
 For every finite contextuality scenario $\Scen$, $\NCmeas(\Scen) = \NC(\Scen)$.
 \end{proposition}
+\lean{\texttt{measurableNC\_eq\_nc} (\texttt{T6a}).}
 
 \begin{proof}
 (i)~$\NC(\Scen) \subseteq \NCmeas(\Scen)$: equip a finite ontic space $\Lambda = [k]$ with the discrete $\sigma$-algebra and set $\mu_x := \sum_\lambda \mu(x,\lambda)\,\delta_\lambda$. Then $\sum_x d_x \mu_x(A) = \sum_{\lambda \in A} \sum_x d_x \mu(x,\lambda) = 0$.
@@ -305,6 +315,7 @@ Let $\Hilb$ be any (possibly infinite-dimensional or non-separable) complex Hilb
 \end{equation}
 with all sums unconditionally convergent. In particular, the trace in $\Qinf(\Scen)$ is independent of the chosen basis; if $A \ge 0$, the common value is real and nonnegative; and $\Qbit(\Scen) \subseteq \Qset(\Scen) \subseteq \Qinf(\Scen) \subseteq \Cset(\Scen)$.
 \end{proposition}
+\lean{\texttt{trace\_comp\_basis\_independent}, \texttt{trace\_pos\_comp\_pos\_nonneg}, \texttt{quantum\_subset\_quantumArb}, \texttt{quantumArb\_subset\_operational}, \texttt{quantumArb\_eq\_nc\_iff} (\texttt{T6b}).}
 
 \begin{proof}
 Let $S := \sqrt{\rho} \in \mathcal{B}(\Hilb)$ be the positive self-adjoint square root (via the continuous functional calculus on $\mathcal{B}(\Hilb)$), so $S = S^*$ and $S^2 = \rho$, giving $\sum_i \|S \varphi_i\|^2 = \Tr_\varphi \rho < \infty$.
@@ -349,6 +360,7 @@ To rule out vacuity and stress-test asymmetric regimes, the formalisation proves
   \item \textbf{Uncountable measurable ontic control:} On $\Lambda = \R$ with restricted Lebesgue measure on $[0, 1]$ and continuous response function $\xi(\lambda; 0 \mid 0) = \operatorname{clamp}(\lambda, 0, 1)$, explicitly inhabits $\NCmeas$ with behaviour $(1/2, 1/2)$.
   \item \textbf{Infinite-dimensional Hilbert space control:} On the infinite-dimensional space $\Hilb = \ell^2(\N)$, the injective infinite-rank density operator $\rho = \sum_{n=0}^\infty 2^{-(n+1)} |e_n\rangle\langle e_n|$ (whose range is proved infinite-dimensional) and a nontrivial binary POVM explicitly inhabit $\Qinf$ via the Born rule with behaviour $(1/2, 1/2)$.
 \end{enumerate}
+\lean{Controls 1--4: \texttt{bipyramid\_single\_povm\_qubit\_contextual}, \texttt{asymmetric\_four\_prep\_qubit\_contextual} (\texttt{T5}); \texttt{continuous\_ontic\_control} (\texttt{T6a}); \texttt{infinite\_dim\_hilbert\_control} (\texttt{T6b}).}
 
 %==============================================================================
 \section{Methods and Formal Verification Statement}
@@ -356,7 +368,7 @@ To rule out vacuity and stress-test asymmetric regimes, the formalisation proves
 %==============================================================================
 
 \paragraph{AI-assisted autoresearch workflow.}
-This work was produced through an AI-assisted mathematical autoresearch and formal-verification pipeline overseen by Andrea Di Biagio:
+This work was produced through an AI-assisted mathematical autoresearch and formal-verification pipeline overseen by Andrea Di Biagio. The formalisation was built as six targets: T1 (\texttt{T1\_AffineQubit}), T2 (\texttt{PolytopeFaces}, \texttt{AntipodalNonFace}), T3 (\texttt{T3\_MainTheorem}), T4 (\texttt{T4\_DirectCriterion}), T5 (\texttt{T5\_Controls}), and T6 (\texttt{T6a\_MeasurableOntic}, \texttt{T6b\_InfiniteHilbert}, \texttt{T6\_GeneralTheorem}); see Figure~\ref{fig:architecture}:
 \begin{itemize}[nosep]
   \item \textbf{Proof discovery and Lean~4 formalisation:} Gemini~4~Neon conceived the mathematical proof (including Lemma~\ref{lem:antipodal}, the $\sqrt{\tau}$-vs.-$\tau$ inscribed-ellipse single-qubit construction, Theorem~\ref{thm:direct}, and Propositions~\ref{prop:measurable}--\ref{prop:hilbert}) and authored the complete Lean~4 + Mathlib (\texttt{v4.36.0}) formalisation in the repository \texttt{ADB991/AutoContexts} (9,950 lines across 12 modules, using parallel isolated worktrees and independent 3-role review panels prior to merging each target).
   \item \textbf{Adversarial cross-model review:} Claude~Opus~5.5 conducted an independent adversarial review of targets T1--T5 (commit \texttt{2b92d52}, 13~Dec 2026), checking the proof by hand, comparing the Lean definitions against the OpenContexts~\#36 source text, recomputing both asymmetric controls exactly, and identifying 9 concrete issues (including a blind axiom grep in \texttt{scripts/check.sh}, two unformalised finiteness restrictions, unexported real-qubit/linear-witness statements, and audit-surface completeness). All 9 items were fixed in commit \texttt{9a9ae47}.
@@ -364,7 +376,7 @@ This work was produced through an AI-assisted mathematical autoresearch and form
 \end{itemize}
 
 \paragraph{Mechanical verification.}
-Every theorem is formalised in Lean~4 and checked by the kernel. The Lean proofs follow the structure of the proofs in this paper, with different routes at some steps. Running \texttt{./scripts/check.sh} in \texttt{ADB991/AutoContexts} verifies: (i)~zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, or unsafe escape hatches; (ii)~strict 3-layer separation (\texttt{Math/} $\leftarrow$ \texttt{Scenario/} $\leftarrow$ \texttt{Results/}); (iii)~a zero-warning \texttt{lake build} (6,434 jobs); and (iv)~via a strict axiom parser over \texttt{scripts/Audit.lean}, that all \textbf{85 audited theorems} depend exclusively on the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. An independent exact-rational Python script (\texttt{scripts/verify\_controls.py}) cross-checks the numerical polytope and scenario controls.
+Every theorem is formalised in Lean~4 and checked by the kernel. The Lean proofs follow the structure of the proofs in this paper, with different routes at some steps; Appendix~\ref{app:correspondence} gives the full paper-to-Lean symbol dictionary (Table~\ref{tab:dict}) and a step-by-step proof map (Table~\ref{tab:proofmap}) marking where the Lean argues differently. Running \texttt{./scripts/check.sh} in \texttt{ADB991/AutoContexts} verifies: (i)~zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, or unsafe escape hatches; (ii)~strict 3-layer separation (\texttt{Math/} $\leftarrow$ \texttt{Scenario/} $\leftarrow$ \texttt{Results/}); (iii)~a zero-warning \texttt{lake build} (6,434 jobs); and (iv)~via a strict axiom parser over \texttt{scripts/Audit.lean}, that all \textbf{85 audited theorems} depend exclusively on the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. An independent exact-rational Python script (\texttt{scripts/verify\_controls.py}) cross-checks the numerical polytope and scenario controls.
 
 \paragraph{Human audit status and open disclosure.}
 This work is \textbf{completely autoresearched}: proof discovery, mathematical exposition, and Lean~4 formalisation were carried out by AI models under the workflow above. \textbf{Andrea Di Biagio has \emph{not} checked the Lean definitions, theorem statements, or mathematical proofs by hand}, and is sharing and submitting this work openly in that state (not claiming human-verified closure of Problem~\#36). Because Lean's kernel mechanically verifies every proof step once the specifications are trusted, full human mathematical verification reduces to inspecting \textbf{26 declarations ($\approx 276$ lines including docstrings)} across five locations (and only \textbf{16 definitions / $\approx 210$ lines} for Theorem~\ref{thm:main} alone), summarised in Table~\ref{tab:audit} and illustrated in Figure~\ref{fig:architecture}. Only Remark~1 (polynomial-time LP decidability) remains unformalised.
@@ -503,8 +515,104 @@ Lemma~\ref{lem:antipodal} & \texttt{Math/PolytopeFaces.lean} & 2 & \raggedright\
 \end{table}
 
 \FloatBarrier
+\appendix
 %==============================================================================
-\begin{thebibliography}{9}
+\section{Paper-to-Lean Correspondence}
+\label{app:correspondence}
+%==============================================================================
+
+This appendix records the exact correspondence between the notation and proof steps in this paper and the Lean~4 modules in \texttt{ADB991/AutoContexts} (using abbreviations \texttt{ANF} = \texttt{Math/AntipodalNonFace.lean}, \texttt{PF} = \texttt{Math/PolytopeFaces.lean}, and \texttt{T1}, \texttt{T3}, \texttt{T4}, \texttt{T5}, \texttt{T6}, \texttt{T6a}, \texttt{T6b} for the files in \texttt{Results/}).
+
+\subsection{Symbol Dictionary}
+
+\begin{footnotesize}
+\begin{longtable}{@{}p{5.8cm}>{\raggedright\arraybackslash}p{9.2cm}@{}}
+\caption{Paper-to-Lean symbol dictionary.}
+\label{tab:dict}\\
+\toprule
+Paper symbol & Lean identifier \\
+\midrule
+\endfirsthead
+\toprule
+Paper symbol & Lean identifier \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+scenario $\Scen$ & \texttt{S : ContextualityScenario} \\
+$n_P$, $n_M$, $o_y$ & \texttt{S.nP}, \texttt{S.nM}, \texttt{S.o y} \\
+preparation $P_x$, $x = 1, \dots, n_P$ & index \texttt{x : Fin S.nP}, counting from $0$ \\
+effect $(b, y)$ & \texttt{$\langle$y, b$\rangle$ : S.EffectIdx}, with the measurement first \\
+behaviour $p$, with $p(b \mid x, y)$ & \texttt{p : S.Behavior}, with \texttt{p x $\langle$y, b$\rangle$} \\
+$\mathcal{E}_P$; one relation $d$ & \texttt{S.eqP : Fin S.rP $\to$ (Fin S.nP $\to$ $\R$)}; \texttt{S.eqP r} \\
+$\mathcal{E}_M$; one relation $c$ & \texttt{S.eqM : Fin S.rM $\to$ (S.EffectIdx $\to$ $\R$)}; \texttt{S.eqM s} \\
+$\Cset$, $\NC$, $\NCmeas$ & \texttt{OperationalSet}, \texttt{NoncontextualSet}, \texttt{MeasurableNoncontextualSet} \\
+$\Qset$, quantum in dim.\ $d$, $\Qbit$, $\Qinf$ & \texttt{QuantumSet}, \texttt{QuantumSetOfDim d}, \texttt{QubitSet}, \texttt{QuantumSetArbDim} \\
+$V_P$, $r_P$ & \texttt{prepSubspace}, \texttt{Module.finrank $\R$ S.prepSubspace} \\
+$\R^{n_P}/V_P$, $p_x$ & \texttt{prepQuot}, \texttt{prepVec x} \\
+$\Sigma_P$, $\Xi_M$ & \texttt{SigmaP}, \texttt{XiM} \\
+polytope; simplex; $D_2$ & \texttt{IsVPolytope}; \texttt{IsGeometricSimplex}; \texttt{unitDisk} \\
+face; minimal face containing $S$ & \texttt{IsPolytopeFace}; \texttt{minimalFace P S} \\
+$W_M$ & \texttt{effectRelSubspace} \\
+$Z$ & \texttt{nullEffects} \\
+$U_Z := W_M + \operatorname{span}\{e_{b,y} : (b,y) \in Z\}$ & \texttt{nullSpan} \\
+$V_{\mathrm{eff}}$, $[b \mid y]$, $k_M$ & \texttt{effectQuot}, \texttt{effectClass $\langle$y, b$\rangle$}, \texttt{Module.finrank $\R$ S.effectQuot} \\
+unit effect $u = \sum_b [b \mid 1]$ & \texttt{unitEffect}, built from the measurement with index $0$ \\
+Lemma~\ref{lem:antipodal} and \S\ref{sec:proof-main}: $X$, $x_\pm$, $t_1$, $t_2$, $\delta$, $Y$, $h_j$ & fields \texttt{X}, \texttt{xNeg}/\texttt{xPos}, \texttt{t$_1$}, \texttt{t$_2$}, \texttt{$\delta$}, \texttt{Y}, \texttt{h j} of \texttt{AntipodalNonFaceData} (\texttt{ANF}) \\
+\S\ref{sec:proof-main} on $Q = \Xi_M$: $q_\pm$, $w$, $z$ & \texttt{dQ.xNeg}/\texttt{dQ.xPos}, \texttt{dQ.t$_1$}, \texttt{dQ.Y} in \texttt{T3} \\
+\end{longtable}
+\end{footnotesize}
+
+\noindent\textit{Indexing and $W_M$ notes.} (i)~The paper counts from $1$ and the Lean from $0$. (ii)~The Lean's \texttt{effectRelSubspace} spans the differences between each measurement's sum of effects and measurement $0$'s sum, including measurement $0$ itself (giving the zero vector), which yields the same subspace as the paper's $y = 2, \dots, n_M$ against measurement~$1$.
+
+\subsection{Proof Map}
+
+\begin{footnotesize}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{4.7cm}p{6.1cm}@{}}
+\caption{Step-by-step correspondence between the proofs in this paper and the Lean formalisation, marking every step where the Lean takes a different route.}
+\label{tab:proofmap}\\
+\toprule
+Paper step & Lean declaration & Route \\
+\midrule
+\endfirsthead
+\toprule
+Paper step & Lean declaration & Route \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\S\ref{sec:prelim}, behaviours $\leftrightarrow$ affine maps $\Sigma_P \to \Xi_M$ & \raggedright\texttt{operational\_iff\_affineMap} (\texttt{T1}) & Same. Both directions are proved; uniqueness is never stated or used. \\[1pt]
+\S\ref{sec:prelim}, noncontextual $\leftrightarrow$ simplex factorisation & \raggedright\texttt{noncontextual\_iff\_simplex\_factor} (\texttt{T1}) & Same. \\[1pt]
+\S\ref{sec:prelim}, real-qubit embedding (i)--(iii) & \raggedright\texttt{disk\_factor\_mem\_real\_qubit} (\texttt{T1}) & Same matrices. Positivity is shown via the quadratic form rather than eigenvalues; operator identities come from evaluating at $(0,0)$, $(1,0)$, $(0,1) \in D_2$. \\[1pt]
+\S\ref{sec:lemma}, induction on dimension & \raggedright\texttt{antipodal\_nonface\_geometric} (\texttt{ANF}) & Same induction, on $\dim \aff P$, inside an arbitrary ambient space. \\[1pt]
+\S\ref{sec:lemma}, facets $H_i$ next to $H$ & \raggedright inside \texttt{antipodal\_nonface\_geometric} & The $H_i$ are an irredundant subfamily of $P$'s other facet inequalities describing $H$ inside $\aff H$. \\[1pt]
+\S\ref{sec:lemma}, Claim~A & \raggedright\texttt{claimA\_neighbor\_facets\_subsingleton}, \texttt{facet\_normals\_pos\_span} (\texttt{ANF}) & Same. \\[1pt]
+\S\ref{sec:lemma}, Claim~B & \raggedright\texttt{claimB\_pyramid\_of\_common\_vertex} (\texttt{ANF}) & Same three subcases, for $x \in P$. \\[1pt]
+\S\ref{sec:lemma}, Case~1 & \raggedright inside \texttt{antipodal\_nonface\_geometric} & Same perturbation $c = n_0 + \varepsilon n_i$ with explicit $\varepsilon$. For the face step, $G$ lies in some facet (\texttt{proper\_face\_subset\_facet}, \texttt{PF}) and only $H, H_i$ contain the ridge (\texttt{ridge\_not\_subset\_third\_facet}, \texttt{PF}). \\[1pt]
+\S\ref{sec:lemma}, Case~2 & \raggedright inside \texttt{antipodal\_nonface\_geometric} & Same, with any $v_0 \in E$. At $d = 2$ the base case uses that every polytope of dimension $\le 1$ is a simplex. \\[1pt]
+\S\ref{sec:proof-main}, (6) $\Rightarrow$ (2) & \raggedright\texttt{simplex\_or\_empty\_implies\_nc\_eq\_operational} (\texttt{T1}) & Same. \\[1pt]
+\S\ref{sec:proof-main}, (2) $\Rightarrow$ (4) $\Rightarrow$ (5$'$) $\Rightarrow$ (6) & \raggedright\texttt{nc\_eq\_operational\_iff}, \texttt{quantum\_eq\_nc\_iff}, \texttt{qubit\_subset\_nc\_iff}, chained in \texttt{main\_theorem\_problem36} (\texttt{T3}) & Each of (2), (4), (5$'$) is proved equivalent to (6), and the equivalences are chained. \\[1pt]
+\S\ref{sec:proof-main} Steps~1--2: $x_\pm$ ($q_\pm$), $m$, $t_1$, $t_2$, $\delta$, $Y$, $h_j(m) > 0$ & \raggedright\texttt{antipodal\_nonface\_lemma} (\texttt{ANF}) & \textbf{Different route.} Lean avoids relative interiors: it picks $x_\pm \in F_\pm$ such that every face containing $x_\pm$ contains $F_\pm$ (\texttt{exists\_face\_barycenter}, \texttt{PF}), so every face containing $m$ contains $G$, forcing $h_j(m) > 0$. Then $t_2 := m - \varepsilon v$ with $\varepsilon := \min_j h_j(m)/(1 + \sum_j |\tilde{h}_j(v)|)$. \\[1pt]
+\S\ref{sec:proof-main} Step~1: $\alpha$ and $\eta_1$ & \raggedright\texttt{non\_simplex\_implies\_real\_qubit\_linear\_witness} (\texttt{T3}) & Same. Lean takes the minimum over the $p_x$, giving the same value as over the vertices. \\[1pt]
+\S\ref{sec:proof-main} Step~2: $c$ and $\beta_\tau$ & \raggedright same theorem & Same formulas. $\beta_\tau(D_2) \subseteq Q$ uses Cauchy--Schwarz with $h_j \ge 0$, and membership comes from the $h_j$ on $\aff\{q_-, q_+, w\}$. \\[1pt]
+\S\ref{sec:proof-main} Step~3: $h_\pm$, $z$ & \raggedright same theorem & Same. \\[1pt]
+\S\ref{sec:proof-main} Step~3: $C$ & \raggedright same theorem & Lean takes $C := 1 + \sum$ over a finite generating set of $\Xi_M$; any $C \ge$ the paper's maximum suffices. \\[1pt]
+\S\ref{sec:proof-main} Step~3: noncontextual bound \& behaviour inequality & \raggedright same theorem & Same, line by line; same \texttt{coeff} and \texttt{bound} as the paper. \\[1pt]
+\S\ref{sec:proof-main} Step~3: violation at $\tau^*$ & \raggedright same theorem & One bound, $\mathcal{I} \ge \frac{1}{2}\delta c \eta_1 \sqrt{\tau^*} > 0$, covers both branches of the minimum. \\[1pt]
+\S\ref{sec:extensions}, Prop.~\ref{prop:measurable} (i)--(iii) & \raggedright\texttt{nc\_subset\_measurableNC}, \texttt{measurableNC\_subset\_closure\_nc}, \texttt{isCompact\_noncontextualSet}, \texttt{measurableNC\_eq\_nc} (\texttt{T6a}) & Same. \\[1pt]
+\S\ref{sec:extensions}, Prop.~\ref{prop:hilbert}, trace lemma & \raggedright\texttt{trace\_comp\_hasSum\_common}, \texttt{trace\_comp\_basis\_independent}, \texttt{trace\_pos\_comp\_pos\_nonneg} (\texttt{T6b}) & Same. \\[1pt]
+\S\ref{sec:extensions}, Prop.~\ref{prop:hilbert}, inclusions \& Thm.~\ref{thm:main} for $\Qinf$ & \raggedright\texttt{quantum\_subset\_quantumArb}, \texttt{quantumArb\_subset\_operational}, \texttt{quantumArb\_eq\_nc\_iff} (\texttt{T6b}) & Same. Only nonnegativity of the trace is used for $\Qinf \subseteq \Cset$. \\[1pt]
+\S\ref{sec:proof-direct} (1) & \raggedright\texttt{sigmaP\_isSimplex\_iff} (\texttt{T4}) & Same for ($\Rightarrow$). For ($\Leftarrow$), Lean counts linearly in $\R^{n_P}/V_P$. \\[1pt]
+\S\ref{sec:proof-direct} (2) & \raggedright\texttt{xiM\_eq\_empty\_iff} (\texttt{T4}), \texttt{xiM\_nonempty\_iff\_finrank\_effectQuot\_pos} (\texttt{T3}) & Same: Gordan from Farkas (\texttt{farkas\_responseCone}, \texttt{T4}). \\[1pt]
+\S\ref{sec:proof-direct} (3), null effects, $\xi^\circ$, dimension & \raggedright\texttt{mem\_nullEffects\_iff}, \texttt{exists\_relint\_XiM}, \texttt{finrank\_vectorSpan\_XiM} (\texttt{T4}) & Same. $\xi^\circ$ is shown positive outside $Z$. \\[1pt]
+\S\ref{sec:proof-direct} (3), simplicial $\Leftrightarrow$ simplicial dual & \raggedright\texttt{xiM\_isSimplex\_iff} (\texttt{T4}) & \textbf{Different route.} Lean argues with dual bases through $U_Z^\perp \cong V_{\mathrm{eff}}^*$ (\texttt{nullSpanOrthEquivDual}, \texttt{T4}): vertices of a simplex $\Xi_M$ form a basis of $U_Z^\perp$ whose dual basis consists (up to scale) of active effect classes, and conversely. \\[1pt]
+\S\ref{sec:proof-direct} (3), parent measurement & \raggedright\texttt{xiM\_isSimplex\_iff\_parent\_measurement} (\texttt{T4}) & Same, with $\alpha_k := u \cdot \xi^{(k)} > 0$ for the dual-basis vectors $\xi^{(k)}$ in place of $u \in \interior K_{\mathrm{eff}}$. \\
+\end{longtable}
+\end{footnotesize}
+
+\FloatBarrier
+%==============================================================================
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}\small
 
 \bibitem{OpenContexts36}
 E.~Zambrini Cruzeiro,

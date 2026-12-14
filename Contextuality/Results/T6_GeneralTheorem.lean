@@ -39,7 +39,9 @@ are equivalent:
 3. `S.QuantumSetArbDim = S.MeasurableNoncontextualSet` (no arbitrary-dimensional quantum contextuality);
 4. `S.QuantumSet = S.NoncontextualSet` (no finite-dimensional quantum contextuality);
 5. `S.QubitSet ⊆ S.MeasurableNoncontextualSet` (no single-qubit contextuality against measurable `Λ`);
-6. `S.XiM = ∅ ∨ IsGeometricSimplex S.SigmaP ∨ IsGeometricSimplex S.XiM`. -/
+6. `S.XiM = ∅ ∨ IsGeometricSimplex S.SigmaP ∨ IsGeometricSimplex S.XiM`.
+
+Paper: Theorem 1, full six-way equivalence (1)–(6) (§1, §4–§5). -/
 theorem main_theorem_problem36_general (S : ContextualityScenario) :
     (S.MeasurableNoncontextualSet = S.OperationalSet ↔
       S.NoncontextualSet = S.OperationalSet) ∧
@@ -58,7 +60,9 @@ theorem main_theorem_problem36_general (S : ContextualityScenario) :
    qubit_subset_measurableNC_iff S⟩
 
 /-- **Combined General Resolution (Theorems 1 + 2):** `S.QuantumSetArbDim = S.MeasurableNoncontextualSet`
-expressed solely in terms of the algebraic `(E_P, E_M)` conditions of Theorem 2. -/
+expressed solely in terms of the algebraic `(E_P, E_M)` conditions of Theorem 2.
+
+Paper: Theorems 1 and 2 combined for Q_∞ = NC_meas (§1, §5–§6). -/
 theorem quantumArb_eq_measurableNC_iff_direct_criterion (S : ContextualityScenario) :
     S.QuantumSetArbDim = S.MeasurableNoncontextualSet ↔
       (∃ w ∈ S.effectRelSubspace, ∀ e, 0 < w e) ∨

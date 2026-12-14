@@ -723,7 +723,9 @@ theorem bipyramid_behavior_mem_qubitSet : bipyramidBehavior ∈ bipyramidScenari
 
 /-- **Control 4 (`bipyramid_single_povm_qubit_contextual`):** The 5-preparation 3D-bipyramid
 scenario with a single 4-outcome measurement satisfying `[0|0] + [2|0] ≃ [1|0] + [3|0]` admits
-an explicit single-qubit quantum behaviour outside `NoncontextualSet`. -/
+an explicit single-qubit quantum behaviour outside `NoncontextualSet`.
+
+Paper: §7, control 1 (3D bipyramid to single 4-outcome POVM, 1/36 violation). -/
 theorem bipyramid_single_povm_qubit_contextual :
     ∃ p ∈ bipyramidScenario.QubitSet, p ∉ bipyramidScenario.NoncontextualSet := by
   refine ⟨bipyramidBehavior, bipyramid_behavior_mem_qubitSet, fun hnc => ?_⟩
@@ -915,7 +917,9 @@ theorem asymmetric_four_prep_behavior_mem_qubitSet :
 
 /-- **Control 5 (`asymmetric_four_prep_qubit_contextual`):** The unequal-weight 4-preparation
 scenario `(1/3) P_0 + (2/3) P_1 ≃ (1/5) P_2 + (4/5) P_3` with two unconstrained binary
-measurements admits an explicit single-qubit quantum behaviour outside `NoncontextualSet`. -/
+measurements admits an explicit single-qubit quantum behaviour outside `NoncontextualSet`.
+
+Paper: §7, control 2 (unequal-weight 4-preparation scenario, 3/625 violation). -/
 theorem asymmetric_four_prep_qubit_contextual :
     ∃ p ∈ asymmetricFourPrepScenario.QubitSet, p ∉ asymmetricFourPrepScenario.NoncontextualSet := by
   refine ⟨asymmetricFourPrepBehavior, asymmetric_four_prep_behavior_mem_qubitSet, fun hnc => ?_⟩

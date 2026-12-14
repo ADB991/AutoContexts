@@ -224,7 +224,9 @@ theorem trace_comp_summable {ι : Type*} (b : HilbertBasis ι ℂ H)
 /-- **Basis independence of the infinite-dimensional Born-rule trace:** For any positive
 trace-class operator `ρ`, any bounded operator `A`, and any two Hilbert bases `b` and `b'`, the
 trace series `∑_i ⟪b i, (ρ ∘L A) (b i)⟫_ℂ` and `∑_j ⟪b' j, (ρ ∘L A) (b' j)⟫_ℂ` have the exact
-same sum. -/
+same sum.
+
+Paper: Proposition 2, basis independence of the infinite-dimensional trace (§5). -/
 theorem trace_comp_basis_independent {ι ι' : Type*}
     (b : HilbertBasis ι ℂ H) (b' : HilbertBasis ι' ℂ H)
     {ρ : H →L[ℂ] H} (hρ : ρ.IsPositive)
@@ -256,7 +258,9 @@ theorem trace_comp_tsum_basis_independent {ι ι' : Type*}
   exact (((trace_comp_basis_independent b b' hρ hTr A _).mp hsum).tsum_eq).symm
 
 /-- **Positivity of the infinite-dimensional Born-rule trace:** If `ρ` is positive trace-class and
-`E` is positive, and `Tr(ρ E) = r` for `r : ℝ`, then `0 ≤ r`. -/
+`E` is positive, and `Tr(ρ E) = r` for `r : ℝ`, then `0 ≤ r`.
+
+Paper: Proposition 2, nonnegativity of Tr(ρ E) for positive operators (§5). -/
 theorem trace_pos_comp_pos_nonneg {ι : Type*} (b : HilbertBasis ι ℂ H)
     {ρ E : H →L[ℂ] H} (hρ : ρ.IsPositive)
     (hTr : Summable (fun i => ⟪b i, ρ (b i)⟫_ℂ))
@@ -374,7 +378,9 @@ theorem quantumOfDim_subset_quantumArb (S : ContextualityScenario) (d : ℕ) :
       simpa only [Matrix.trace, Matrix.diag_apply] using (hborn x e).symm
     rwa [htr] at hsum
 
-/-- Every finite-dimensional quantum behaviour is realised in `S.QuantumSetArbDim`. -/
+/-- Every finite-dimensional quantum behaviour is realised in `S.QuantumSetArbDim`.
+
+Paper: Proposition 2, inclusion Q ⊆ Q_∞ (§5). -/
 theorem quantum_subset_quantumArb (S : ContextualityScenario) :
     S.QuantumSet ⊆ S.QuantumSetArbDim := by
   rintro p ⟨d, hp⟩
@@ -385,7 +391,9 @@ theorem qubit_subset_quantumArb (S : ContextualityScenario) :
     S.QubitSet ⊆ S.QuantumSetArbDim :=
   quantumOfDim_subset_quantumArb S 2
 
-/-- Every arbitrary-dimensional quantum behaviour belongs to the operational polytope `C(𝕊)`. -/
+/-- Every arbitrary-dimensional quantum behaviour belongs to the operational polytope `C(𝕊)`.
+
+Paper: Proposition 2, inclusion Q_∞ ⊆ C (§5). -/
 theorem quantumArb_subset_operational (S : ContextualityScenario) :
     S.QuantumSetArbDim ⊆ S.OperationalSet := by
   rintro p ⟨H, _, _, _, ι, b, ρ, E, hρ_pos, hρ_tr, hρ_eq, hE_pos, hE_sum, hE_eq, hborn⟩
@@ -469,7 +477,9 @@ section MainTheoremArbDim
 
 /-- **Theorem 1 for Arbitrary-Dimensional Hilbert Spaces:**
 `S.QuantumSetArbDim = S.NoncontextualSet` if and only if `S.XiM = ∅`, or `S.SigmaP` is a
-geometric simplex, or `S.XiM` is a geometric simplex. -/
+geometric simplex, or `S.XiM` is a geometric simplex.
+
+Paper: Theorem 1, arbitrary-dimensional Hilbert space equivalence (§1, §5). -/
 theorem quantumArb_eq_nc_iff (S : ContextualityScenario) :
     S.QuantumSetArbDim = S.NoncontextualSet ↔
       S.XiM = ∅ ∨ IsGeometricSimplex S.SigmaP ∨ IsGeometricSimplex S.XiM := by
@@ -609,7 +619,9 @@ On `H = ℓ²(ℕ)` (which satisfies `¬ FiniteDimensional ℂ H`), the explicit
 trace-1 density operator `ρ = ∑_{n=0}^∞ 2^{-(n+1)} |e_n⟩⟨e_n|` (with
 `¬ FiniteDimensional ℂ (LinearMap.range ρ.toLinearMap)`) and the nontrivial binary POVM `(E₀, E₁)`
 (projection onto `n = 0` and its orthogonal complement) realise the fair coin-flip behaviour
-`p(0 | 0, 0) = p(1 | 0, 0) = 1/2` via the Born rule in `binaryControlScenario.QuantumSetArbDim`. -/
+`p(0 | 0, 0) = p(1 | 0, 0) = 1/2` via the Born rule in `binaryControlScenario.QuantumSetArbDim`.
+
+Paper: §7, control 4 (injective infinite-rank density operator on l²(ℕ)). -/
 theorem infinite_dim_hilbert_control :
     ¬ FiniteDimensional ℂ (lp (fun _ : ℕ => ℂ) 2) ∧
     ∃ (b : HilbertBasis ℕ ℂ (lp (fun _ : ℕ => ℂ) 2))

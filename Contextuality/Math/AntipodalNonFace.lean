@@ -191,7 +191,7 @@ lemma facet_normals_pos_span {P H : Set E} {f₀ : E →ᵃ[ℝ] ℝ} {J_H : Fin
     smul_eq_mul, LinearMap.comp_apply, Submodule.coe_subtype] at hval
   exact hval
 
-/-- **Claim A** (`source/proof.md`, Section 3): The intersection of the neighboring facet
+/-- **Claim A** (Paper: Lemma 1, Claim A, §3): The intersection of the neighboring facet
 hyperplanes `{x ∈ affineSpan ℝ P | ∀ g ∈ J_H, g x = 0}` contains at most one point. -/
 lemma claimA_neighbor_facets_subsingleton {P H : Set E} {f₀ : E →ᵃ[ℝ] ℝ}
     {J_H : Finset (E →ᵃ[ℝ] ℝ)}
@@ -242,7 +242,7 @@ lemma claimA_neighbor_facets_subsingleton {P H : Set E} {f₀ : E →ᵃ[ℝ] �
     exact mul_neg_of_pos_of_neg (hlam_pos g hg) (neg_neg_of_pos (hzpos g hg))
   linarith
 
-/-- **Claim B** (`source/proof.md`, Section 3): If there exists `v₀ ∈ P \ H` lying in every
+/-- **Claim B** (Paper: Lemma 1, Claim B, §3): If there exists `v₀ ∈ P \ H` lying in every
 neighboring facet of `H` (`∀ g ∈ J_H, g v₀ = 0`), then `P = convexHull ℝ (insert v₀ H)`. -/
 lemma claimB_pyramid_of_common_vertex {P H : Set E} {f₀ : E →ᵃ[ℝ] ℝ}
     {J_H : Finset (E →ᵃ[ℝ] ℝ)}
@@ -402,7 +402,8 @@ lemma mem_convexHull_insert_iff_comb {H : Set E} (hH : Convex ℝ H) (hHne : H.N
         abel
   exact hsub hx
 
-/-- **Lemma 1 (Antipodal Non-Face Lemma, geometric form from `source/proof.md`):**
+/-- **Lemma 1 (Antipodal Non-Face Lemma, geometric form):**
+Paper: Lemma 1 (§3).
 Let `P` be a nonempty V-polytope in a finite-dimensional real vector space `E` that is NOT a
 geometric simplex. Then there exists an affine functional `X : E →ᵃ[ℝ] ℝ` with
 `∀ s ∈ P, -1 ≤ X s ∧ X s ≤ 1`, nonempty antipodal faces `F₋ = {s ∈ P | X s = -1}` and
@@ -1013,7 +1014,9 @@ lemma exists_affine_zero_on_affineSpan_eq_one {S : Set E} {x₀ t₁ : E}
 For every finite-dimensional real vector space `E` and nonempty V-polytope `P : Set E` that is
 NOT a geometric simplex, there exists an `AntipodalNonFaceData P` supplying `X`, `xNeg`, `xPos`,
 `t₁`, `t₂`, `δ ∈ (0, 1)`, separating affine functional `Y`, and facet functionals `h : Fin r → _`
-of the minimal face `G`. -/
+of the minimal face `G`.
+
+Paper: Lemma 1 (§3) packaged with the data of §4 Steps 1–2. -/
 theorem antipodal_nonface_lemma {P : Set E} (hP : IsVPolytope P) (hne : P.Nonempty)
     (hns : ¬ IsGeometricSimplex P) : Nonempty (AntipodalNonFaceData P) := by
   classical
