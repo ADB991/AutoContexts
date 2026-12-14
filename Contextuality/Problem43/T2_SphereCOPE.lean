@@ -115,38 +115,48 @@ theorem le_dNC (C : COPEMatrix) {b : ℝ}
   exact le_csInf ⟨C.tvDist D0, D0, hD0, rfl⟩ fun t ⟨D, hD, ht⟩ => ht ▸ hb D hD
 
 /-- For a binary-outcome COPE matrix (`∀ x, C.o x = 2`) and any outcome-normalised matrix `D`,
-the total-variation distance at `(j, x)` simplifies to `|C_{(0,x),j} - D_{(0,x),j}|`, which is
-bounded above by `C.tvDist D`. -/
+the total-variation distance `C.tvDist D` equals the maximum over `(j, x)` of the single-outcome
+absolute difference `|C_{(0,x), j} - D_{(0,x), j}|`. -/
 theorem tvDist_binary_eq (C : COPEMatrix) (hbin : ∀ x, C.o x = 2)
+    {D : C.RowIdx → Fin C.nP → ℝ}
+    (hD : ∀ x j, ∑ k : Fin (C.o x), D ⟨x, k⟩ j = 1) :
+    C.tvDist D = Finset.sup' (Finset.univ : Finset (Fin C.nP × Fin C.nM))
+      ⟨(⟨0, C.hnP⟩, ⟨0, C.hnM⟩), Finset.mem_univ _⟩
+      (fun p => |C.entry ⟨p.2, ⟨0, by rw [hbin p.2]; omega⟩⟩ p.1 -
+                 D ⟨p.2, ⟨0, by rw [hbin p.2]; omega⟩⟩ p.1|) := by
+  unfold tvDist
+  refine Finset.sup'_congr _ rfl fun p _ => ?_
+  have hsum_eq : ∀ f : Fin (C.o p.2) → ℝ,
+      ∑ k : Fin (C.o p.2), f k =
+        f ⟨0, by rw [hbin p.2]; omega⟩ + f ⟨1, by rw [hbin p.2]; omega⟩ := fun f => by
+    have h1 := Equiv.sum_comp (finCongr (hbin p.2)).symm f
+    rw [← h1, Fin.sum_univ_two]
+    rfl
+  have hCnorm := hsum_eq (fun k => C.entry ⟨p.2, k⟩ p.1)
+  rw [C.norm p.2 p.1] at hCnorm
+  have hDnorm := hsum_eq (fun k => D ⟨p.2, k⟩ p.1)
+  rw [hD p.2 p.1] at hDnorm
+  have hdiff1 :
+      C.entry ⟨p.2, ⟨1, by rw [hbin p.2]; omega⟩⟩ p.1 -
+        D ⟨p.2, ⟨1, by rw [hbin p.2]; omega⟩⟩ p.1 =
+        -(C.entry ⟨p.2, ⟨0, by rw [hbin p.2]; omega⟩⟩ p.1 -
+          D ⟨p.2, ⟨0, by rw [hbin p.2]; omega⟩⟩ p.1) := by
+    linarith
+  rw [hsum_eq, hdiff1, abs_neg]
+  ring
+
+/-- Corollary of `tvDist_binary_eq`: for a binary-outcome COPE matrix and outcome-normalised `D`,
+each individual entry difference `|C_{(0,x), j} - D_{(0,x), j}|` is bounded above by `C.tvDist D`. -/
+theorem abs_sub_le_tvDist_binary (C : COPEMatrix) (hbin : ∀ x, C.o x = 2)
     {D : C.RowIdx → Fin C.nP → ℝ}
     (hD : ∀ x j, ∑ k : Fin (C.o x), D ⟨x, k⟩ j = 1)
     (j : Fin C.nP) (x : Fin C.nM) :
     |C.entry ⟨x, ⟨0, by rw [hbin x]; omega⟩⟩ j -
       D ⟨x, ⟨0, by rw [hbin x]; omega⟩⟩ j| ≤ C.tvDist D := by
-  have hsum_eq : ∀ f : Fin (C.o x) → ℝ,
-      ∑ k : Fin (C.o x), f k =
-        f ⟨0, by rw [hbin x]; omega⟩ + f ⟨1, by rw [hbin x]; omega⟩ := fun f => by
-    have h1 := Equiv.sum_comp (finCongr (hbin x)).symm f
-    rw [← h1, Fin.sum_univ_two]
-    rfl
-  have hCnorm := hsum_eq (fun k => C.entry ⟨x, k⟩ j)
-  rw [C.norm x j] at hCnorm
-  have hDnorm := hsum_eq (fun k => D ⟨x, k⟩ j)
-  rw [hD x j] at hDnorm
-  have hdiff1 :
-      C.entry ⟨x, ⟨1, by rw [hbin x]; omega⟩⟩ j - D ⟨x, ⟨1, by rw [hbin x]; omega⟩⟩ j =
-        -(C.entry ⟨x, ⟨0, by rw [hbin x]; omega⟩⟩ j - D ⟨x, ⟨0, by rw [hbin x]; omega⟩⟩ j) := by
-    linarith
-  have htv :
-      (1 / 2 : ℝ) * ∑ k : Fin (C.o x), |C.entry ⟨x, k⟩ j - D ⟨x, k⟩ j| =
-        |C.entry ⟨x, ⟨0, by rw [hbin x]; omega⟩⟩ j - D ⟨x, ⟨0, by rw [hbin x]; omega⟩⟩ j| := by
-    rw [hsum_eq, hdiff1, abs_neg]
-    ring
-  rw [← htv]
-  unfold tvDist
+  rw [C.tvDist_binary_eq hbin hD]
   exact Finset.le_sup' (f := fun p : Fin C.nP × Fin C.nM =>
-    (1 / 2 : ℝ) * ∑ k : Fin (C.o p.2), |C.entry ⟨p.2, k⟩ p.1 - D ⟨p.2, k⟩ p.1|)
-    (Finset.mem_univ (j, x))
+    |C.entry ⟨p.2, ⟨0, by rw [hbin p.2]; omega⟩⟩ p.1 -
+     D ⟨p.2, ⟨0, by rw [hbin p.2]; omega⟩⟩ p.1|) (Finset.mem_univ (j, x))
 
 /-- The preparation operational-equivalence kernel `ker C ⊆ ℝ^{n_P}`. -/
 def kerP (C : COPEMatrix) : Submodule ℝ (Fin C.nP → ℝ) :=
@@ -156,11 +166,13 @@ def kerP (C : COPEMatrix) : Submodule ℝ (Fin C.nP → ℝ) :=
 def kerM (C : COPEMatrix) : Submodule ℝ (C.RowIdx → ℝ) :=
   LinearMap.ker C.toMatrix.transpose.mulVecLin
 
+/-- Membership in `C.kerP` is equivalent to annihilating every row of `C`. -/
 theorem mem_kerP_iff (C : COPEMatrix) (z : Fin C.nP → ℝ) :
     z ∈ C.kerP ↔ ∀ e, ∑ j, C.entry e j * z j = 0 := by
   rw [kerP, LinearMap.mem_ker, funext_iff]
   rfl
 
+/-- Membership in `C.kerM` is equivalent to annihilating every column of `C`. -/
 theorem mem_kerM_iff (C : COPEMatrix) (η : C.RowIdx → ℝ) :
     η ∈ C.kerM ↔ ∀ j, ∑ e, η e * C.entry e j = 0 := by
   rw [kerM, LinearMap.mem_ker, funext_iff]
@@ -1034,9 +1046,9 @@ theorem sphericalCOPE_dNC_lower {d nP nM : ℕ} (hd : 0 < d) (hnP : 0 < nP) (hnM
     simp [Pi.single_apply]
     ring
   have htv_p : |C.entry ⟨x0, (0 : Fin 2)⟩ jp - D ⟨x0, (0 : Fin 2)⟩ jp| ≤ C.tvDist D :=
-    C.tvDist_binary_eq (fun _ => rfl) hD_norm jp x0
+    C.abs_sub_le_tvDist_binary (fun _ => rfl) hD_norm jp x0
   have htv_m : |C.entry ⟨x0, (0 : Fin 2)⟩ jm - D ⟨x0, (0 : Fin 2)⟩ jm| ≤ C.tvDist D :=
-    C.tvDist_binary_eq (fun _ => rfl) hD_norm jm x0
+    C.abs_sub_le_tvDist_binary (fun _ => rfl) hD_norm jm x0
   have hdiff :
       (C.entry ⟨x0, (0 : Fin 2)⟩ jp - D ⟨x0, (0 : Fin 2)⟩ jp) -
       (C.entry ⟨x0, (0 : Fin 2)⟩ jm - D ⟨x0, (0 : Fin 2)⟩ jm) =
@@ -1081,7 +1093,7 @@ theorem control_tomographic_core_noncontextual (C : COPEMatrix) (h : C.rank = C.
     simp [hz0]
   exact ⟨hmem, C.dNC_eq_zero_of_mem hmem⟩
 
-/-- Control: when `0 < s`, `v` is injective and affinely spans `ℝ^d`, and `a` has no equal or
+/-- Control: when `0 < s`, `v` is injective and linearly spans `ℝ^d`, and `a` has no equal or
 antipodal pairs and linearly spans `ℝ^d`, the spherical COPE matrix has pairwise distinct columns
 and no two distinct measurements have identical or outcome-swapped rows. -/
 theorem control_distinct_sphericalCOPE {d nP nM : ℕ} (hnP : 0 < nP) (hnM : 0 < nM)
@@ -1091,7 +1103,7 @@ theorem control_distinct_sphericalCOPE {d nP nM : ℕ} (hnP : 0 < nP) (hnM : 0 <
     (hv_inj : Function.Injective v)
     (ha_dist : ∀ x₁ x₂ : Fin nM, x₁ ≠ x₂ → a x₁ ≠ a x₂ ∧ a x₁ ≠ -a x₂)
     (hspanA : Submodule.span ℝ (Set.range a) = ⊤)
-    (haffV : ∀ c₀ : ℝ, ∀ b : Fin d → ℝ, (∀ j, c₀ + ∑ i, b i * v j i = 0) → c₀ = 0 ∧ b = 0) :
+    (hspanV : Submodule.span ℝ (Set.range v) = ⊤) :
     let C := sphericalCOPE hnP hnM v hv a ha s (le_of_lt hs0) hs1
     Function.Injective (fun j e => C.entry e j) ∧
     ∀ x₁ x₂ : Fin nM, x₁ ≠ x₂ →
@@ -1121,30 +1133,34 @@ theorem control_distinct_sphericalCOPE {d nP nM : ℕ} (hnP : 0 < nP) (hnM : 0 <
     constructor
     · by_contra h
       push Not at h
-      have hzero : a x₁ - a x₂ = 0 := (haffV 0 (a x₁ - a x₂) fun j => by
-        have hj := h j
-        simp only [C, sphericalCOPE, ↓reduceIte] at hj
-        have hmul : s * ∑ i : Fin d, a x₁ i * v j i = s * ∑ i : Fin d, a x₂ i * v j i := by
+      have hzero : a x₁ - a x₂ = 0 :=
+        (span_range_eq_top_iff_orth v).mp hspanV (a x₁ - a x₂) fun j => by
+          have hj := h j
+          simp only [C, sphericalCOPE, ↓reduceIte] at hj
+          have hmul : s * ∑ i : Fin d, a x₁ i * v j i = s * ∑ i : Fin d, a x₂ i * v j i := by
+            linarith
+          have hdot := mul_left_cancel₀ (ne_of_gt hs0) hmul
+          have : ∑ i : Fin d, v j i * (a x₁ - a x₂) i =
+              (∑ i : Fin d, a x₁ i * v j i) - (∑ i : Fin d, a x₂ i * v j i) := by
+            rw [← Finset.sum_sub_distrib]
+            refine Finset.sum_congr rfl fun i _ => by simp only [Pi.sub_apply]; ring
           linarith
-        have hdot := mul_left_cancel₀ (ne_of_gt hs0) hmul
-        have : ∑ i : Fin d, (a x₁ - a x₂) i * v j i =
-            (∑ i : Fin d, a x₁ i * v j i) - (∑ i : Fin d, a x₂ i * v j i) := by
-          simp [sub_mul, Finset.sum_sub_distrib]
-        linarith).2
       exact hne_eq (sub_eq_zero.mp hzero)
     · by_contra h
       push Not at h
-      have hzero : a x₁ + a x₂ = 0 := (haffV 0 (a x₁ + a x₂) fun j => by
-        have hj := h j
-        simp only [C, sphericalCOPE, ↓reduceIte, one_ne_zero] at hj
-        have hmul : s * ∑ i : Fin d, a x₁ i * v j i = -(s * ∑ i : Fin d, a x₂ i * v j i) := by
+      have hzero : a x₁ + a x₂ = 0 :=
+        (span_range_eq_top_iff_orth v).mp hspanV (a x₁ + a x₂) fun j => by
+          have hj := h j
+          simp only [C, sphericalCOPE, ↓reduceIte, one_ne_zero] at hj
+          have hmul : s * ∑ i : Fin d, a x₁ i * v j i = -(s * ∑ i : Fin d, a x₂ i * v j i) := by
+            linarith
+          have hdot : ∑ i : Fin d, a x₁ i * v j i = -(∑ i : Fin d, a x₂ i * v j i) :=
+            mul_left_cancel₀ (ne_of_gt hs0) (by linarith)
+          have : ∑ i : Fin d, v j i * (a x₁ + a x₂) i =
+              (∑ i : Fin d, a x₁ i * v j i) + (∑ i : Fin d, a x₂ i * v j i) := by
+            rw [← Finset.sum_add_distrib]
+            refine Finset.sum_congr rfl fun i _ => by simp only [Pi.add_apply]; ring
           linarith
-        have hdot : ∑ i : Fin d, a x₁ i * v j i = -(∑ i : Fin d, a x₂ i * v j i) :=
-          mul_left_cancel₀ (ne_of_gt hs0) (by linarith)
-        have : ∑ i : Fin d, (a x₁ + a x₂) i * v j i =
-            (∑ i : Fin d, a x₁ i * v j i) + (∑ i : Fin d, a x₂ i * v j i) := by
-          simp [add_mul, Finset.sum_add_distrib]
-        linarith).2
       exact hne_neg (eq_neg_of_add_eq_zero_left hzero)
 
 end Contextuality

@@ -97,6 +97,9 @@ import Contextuality
 #print axioms Contextuality.COPEMatrix.dNC_eq_zero_of_mem
 #print axioms Contextuality.COPEMatrix.le_dNC
 #print axioms Contextuality.COPEMatrix.tvDist_binary_eq
+#print axioms Contextuality.COPEMatrix.abs_sub_le_tvDist_binary
+#print axioms Contextuality.COPEMatrix.mem_kerP_iff
+#print axioms Contextuality.COPEMatrix.mem_kerM_iff
 #print axioms Contextuality.COPEMatrix.noncontextualClass_eq_scenario_noncontextualSet
 #print axioms Contextuality.sphericalCOPE_rank_iff
 #print axioms Contextuality.sphericalCOPE_rank_eq_succ
