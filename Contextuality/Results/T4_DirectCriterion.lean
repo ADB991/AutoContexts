@@ -246,7 +246,7 @@ simplex if and only if there exists a subset `B ⊆ Fin S.nP` of cardinality
 `S.nP - finrank ℝ S.prepSubspace` such that every preparation `P_x` is operationally equivalent
 modulo `S.prepSubspace` to a convex combination of `{P_i | i ∈ B}`.
 
-Paper: Theorem 2(1) (§1, §6). -/
+Writeup: Theorem 2(1) (§1, §6). -/
 theorem sigmaP_isSimplex_iff (S : ContextualityScenario) :
     IsGeometricSimplex S.SigmaP ↔
       ∃ B : Finset (Fin S.nP),
@@ -882,7 +882,7 @@ private lemma farkas_responseCone (S : ContextualityScenario) (v : S.EffectIdx �
 only if the effect-relation subspace `W_M = S.effectRelSubspace` contains an entrywise strictly
 positive vector.
 
-Paper: Theorem 2(2) (§1, §6). -/
+Writeup: Theorem 2(2) (§1, §6). -/
 theorem xiM_eq_empty_iff (S : ContextualityScenario) :
     S.XiM = ∅ ↔ ∃ w ∈ S.effectRelSubspace, ∀ e, 0 < w e := by
   constructor
@@ -1258,7 +1258,7 @@ simplex if and only if there exist `k = finrank ℝ S.effectQuot` active effects
 independent (hence form a basis of `S.effectQuot`) and generate every effect class
 `S.effectClass e` as a nonnegative linear combination.
 
-Paper: Theorem 2(3), assuming Ξ_M ≠ ∅ (§1, §6). -/
+Writeup: Theorem 2(3), assuming Ξ_M ≠ ∅ (§1, §6). -/
 theorem xiM_isSimplex_iff (S : ContextualityScenario) (hXi : S.XiM.Nonempty) :
     IsGeometricSimplex S.XiM ↔
       ∃ (B : Fin (Module.finrank ℝ S.effectQuot) → S.EffectIdx),
@@ -1633,7 +1633,7 @@ Assuming `Ξ_M` is nonempty, `Ξ_M` is a geometric simplex if and only if there 
 to form a linearly independent `k`-outcome parent measurement summing to `S.unitEffect`, of which
 every measurement `M_y` is a stochastic post-processing in `V_eff`.
 
-Paper: Theorem 2(3), parent-measurement post-processing equivalence (§1, §6). -/
+Writeup: Theorem 2(3), parent-measurement post-processing equivalence (§1, §6). -/
 theorem xiM_isSimplex_iff_parent_measurement (S : ContextualityScenario) (hXi : S.XiM.Nonempty) :
     IsGeometricSimplex S.XiM ↔
       ∃ (B : Fin (Module.finrank ℝ S.effectQuot) → S.EffectIdx)

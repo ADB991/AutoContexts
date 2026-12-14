@@ -659,7 +659,7 @@ theorem isClosed_noncontextualSet (S : ContextualityScenario) :
 arbitrary measurable ontic spaces realise the exact same set of noncontextual behaviours as
 finite ontic spaces: `NC_meas(𝕊) = NC(𝕊)`.
 
-Paper: Theorem 1 (NC_meas = NC) and Proposition 1 (§1, §5). -/
+Writeup: Theorem 1 (NC_meas = NC) and Proposition 1 (§1, §5). -/
 theorem measurableNC_eq_nc (S : ContextualityScenario) :
     S.MeasurableNoncontextualSet = S.NoncontextualSet :=
   Set.Subset.antisymm
@@ -676,7 +676,7 @@ theorem measurableNC_subset_operational (S : ContextualityScenario) :
 arbitrary-measurable-ontic-space noncontextual models whenever `Ξ_M ≠ ∅` and neither `Σ_P` nor
 `Ξ_M` is a geometric simplex.
 
-Paper: Theorem 1, linear noncontextuality inequality over NC_meas and real-qubit violation (§1, §4–§5). -/
+Writeup: Theorem 1, linear noncontextuality inequality over NC_meas and real-qubit violation (§1, §4–§5). -/
 theorem non_simplex_implies_real_qubit_linear_witness_measurable (S : ContextualityScenario)
     (hne : S.XiM.Nonempty) (hP : ¬ IsGeometricSimplex S.SigmaP)
     (hM : ¬ IsGeometricSimplex S.XiM) :
@@ -754,7 +754,7 @@ response function `ξ l ⟨0, 0⟩ = max 0 (min 1 l)`, `ξ l ⟨0, 1⟩ = 1 - ma
 satisfy every condition of `MeasurableNoncontextualSet` on the uncountable ontic space `ℝ`,
 yielding `p 0 ⟨0, 0⟩ = 1 / 2` and `p 0 ⟨0, 1⟩ = 1 / 2`.
 
-Paper: §7, control 3 (uncountable [0, 1] Lebesgue ontic space). -/
+Writeup: §7, control 3 (uncountable [0, 1] Lebesgue ontic space). -/
 theorem continuous_ontic_control :
     Uncountable ℝ ∧ Infinite ℝ ∧
     let μ : Fin continuousOnticScenario.nP → Measure ℝ :=

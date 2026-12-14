@@ -178,7 +178,7 @@ private lemma affineMap_eq_on_convexHull {E F : Type*} [AddCommGroup E] [Module 
   exact convexHull_min (fun x hx => h x hx) hconv
 
 /-- **Core Constructive Separation:**
-Paper: Theorem 1 (finite noncontextuality inequality and real-qubit violation), §4 Steps 1–3.
+Writeup: Theorem 1 (finite noncontextuality inequality and real-qubit violation), §4 Steps 1–3.
 If `Ξ_M` is nonempty and neither `Σ_P` nor `Ξ_M` is a geometric simplex, then `S` admits a
 single-qubit (real-qubit) quantum behaviour outside `S.NoncontextualSet`, witnessed by an explicit
 linear noncontextuality inequality. -/
@@ -901,7 +901,7 @@ equivalent:
 3. `S.QubitSet ⊆ S.NoncontextualSet` (no single-qubit contextuality);
 4. `S.XiM = ∅ ∨ IsGeometricSimplex S.SigmaP ∨ IsGeometricSimplex S.XiM`.
 
-Paper: Theorem 1, finite conditions (2), (4), (5'), (6) (§1, §4). -/
+Writeup: Theorem 1, finite conditions (2), (4), (5'), (6) (§1, §4). -/
 theorem main_theorem_problem36 (S : ContextualityScenario) :
     (S.NoncontextualSet = S.OperationalSet ↔ S.QuantumSet = S.NoncontextualSet) ∧
     (S.QuantumSet = S.NoncontextualSet ↔ S.QubitSet ⊆ S.NoncontextualSet) ∧
@@ -916,7 +916,7 @@ theorem main_theorem_problem36 (S : ContextualityScenario) :
 /-- `Ξ_M` is nonempty if and only if the operational effect space `V_eff = S.effectQuot` has
 strictly positive dimension (`0 < finrank ℝ S.effectQuot`).
 
-Paper: Theorem 2(2), equivalence Ξ_M = ∅ ↔ k_M = 0 (§1, §6). -/
+Writeup: Theorem 2(2), equivalence Ξ_M = ∅ ↔ k_M = 0 (§1, §6). -/
 theorem xiM_nonempty_iff_finrank_effectQuot_pos (S : ContextualityScenario) :
     S.XiM.Nonempty ↔ 0 < Module.finrank ℝ S.effectQuot := by
   constructor
@@ -998,7 +998,7 @@ theorem xiM_nonempty_iff_finrank_effectQuot_pos (S : ContextualityScenario) :
 /-- Unconditional direct algebraic criterion for `IsGeometricSimplex S.XiM` (combining
 `xiM_nonempty_iff_finrank_effectQuot_pos` and `xiM_isSimplex_iff`).
 
-Paper: Theorem 2(3), unconditional k_M ≥ 1 form (§1, §6). -/
+Writeup: Theorem 2(3), unconditional k_M ≥ 1 form (§1, §6). -/
 theorem xiM_isSimplex_iff_direct (S : ContextualityScenario) :
     IsGeometricSimplex S.XiM ↔
       0 < Module.finrank ℝ S.effectQuot ∧
@@ -1020,7 +1020,7 @@ theorem xiM_isSimplex_iff_direct (S : ContextualityScenario) :
 /-- **Combined Resolution (Theorems 1 + 2):** `S.NoncontextualSet = S.OperationalSet` expressed
 solely in terms of the algebraic `(E_P, E_M)` conditions of Theorem 2.
 
-Paper: Theorems 1 and 2 combined for NC = C (§1, §6). -/
+Writeup: Theorems 1 and 2 combined for NC = C (§1, §6). -/
 theorem nc_eq_operational_iff_direct_criterion (S : ContextualityScenario) :
     S.NoncontextualSet = S.OperationalSet ↔
       (∃ w ∈ S.effectRelSubspace, ∀ e, 0 < w e) ∨
@@ -1041,7 +1041,7 @@ theorem nc_eq_operational_iff_direct_criterion (S : ContextualityScenario) :
 /-- **Combined Quantum Resolution (Theorems 1 + 2):** `S.QuantumSet = S.NoncontextualSet` expressed
 solely in terms of the algebraic `(E_P, E_M)` conditions of Theorem 2.
 
-Paper: Theorems 1 and 2 combined for Q = NC (§1, §6). -/
+Writeup: Theorems 1 and 2 combined for Q = NC (§1, §6). -/
 theorem quantum_eq_nc_iff_direct_criterion (S : ContextualityScenario) :
     S.QuantumSet = S.NoncontextualSet ↔
       (∃ w ∈ S.effectRelSubspace, ∀ e, 0 < w e) ∨

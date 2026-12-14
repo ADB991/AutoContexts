@@ -1,9 +1,9 @@
 .lake/
 .worktrees/
 .DS_Store
-paper/*.aux
-paper/*.log
-paper/*.out
-paper/*.fls
-paper/*.fdb_latexmk
-paper/*.synctex.gz
+writeup/*.aux
+writeup/*.log
+writeup/*.out
+writeup/*.fls
+writeup/*.fdb_latexmk
+writeup/*.synctex.gz
